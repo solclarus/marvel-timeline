@@ -371,7 +371,8 @@ function WorkHeader({
             type="button"
             onClick={onToggle}
             aria-expanded={open}
-            aria-label={open ? t.hideWatchFirst : t.showDetails(titleOf(work))}
+            // The name holds the count it shows, for voice control.
+            aria-label={`${open ? t.hideWatchFirst : t.showDetails(titleOf(work))}: ${t.watchFirstCount(before)}`}
             title={`${t.watchFirst} · ${t.watchFirstCount(before)}`}
             className="group inline-flex h-8 items-center gap-1.5 rounded-full border border-tint/10 bg-tint/5 pr-2.5 pl-3 text-sm whitespace-nowrap text-foreground/85 transition-colors hover:border-tint/20 hover:bg-tint/10 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none aria-expanded:border-marquee/40 aria-expanded:bg-marquee/10"
           >

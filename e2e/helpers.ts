@@ -10,7 +10,7 @@ export function trackErrors(page: Page) {
   return () => expect(errors).toEqual([]);
 }
 
-export const zoomLabel = (page: Page) => page.getByRole("button", { name: "Fit to view" }).first();
+export const zoomLabel = (page: Page) => page.getByRole("button", { name: /^Fit to view: \d+%$/ });
 
 // A trackpad pinch arrives as ctrl+wheel; negative deltaY zooms in.
 export async function pinch(page: Page, deltaY: number, times: number) {
