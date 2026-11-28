@@ -14,6 +14,7 @@
     "check:new": "node --env-file-if-exists=.env.local scripts/check-new-works.ts",
     "fetch:runtimes": "node --env-file-if-exists=.env.local scripts/fetch-runtimes.ts && oxfmt src/data/runtimes.ts",
     "fetch:logos": "node --env-file-if-exists=.env.local scripts/fetch-logos.ts && oxfmt src/data/logos.ts",
+    "fetch:providers": "node --env-file-if-exists=.env.local scripts/fetch-providers.ts && oxfmt src/data/providers.ts",
     "test:e2e": "playwright test",
     "prepare": "simple-git-hooks"
   },

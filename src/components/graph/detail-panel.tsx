@@ -4,9 +4,9 @@ import {
   ChevronLeft,
   Clock,
   Earth,
-  Layers,
   Library,
   ListOrdered,
+  MonitorPlay,
   Shapes,
   Signpost,
   X,
@@ -14,6 +14,7 @@ import {
 import { AnimatePresence, type Variants } from "motion/react";
 import * as m from "motion/react-m";
 
+import { PROVIDER_INFO, PROVIDERS } from "@/data/providers";
 import { ROUTES } from "@/data/routes";
 import {
   EARTH_META,
@@ -283,9 +284,14 @@ function WorkHeader({
       </span>
       {/* What it is, in small labels over their values. On phones it spans
           the card under the poster; wider, it sits beside it. */}
+      {/* With the watch-first list open, narrower screens fold the facts
+          away so the list has the room; the sidebar keeps both. */}
       <m.dl
         variants={ITEM}
-        className="col-span-2 grid grid-cols-2 gap-x-5 gap-y-3.5 rounded-item bg-tint/4 px-3.5 py-3 sm:col-span-1 sm:col-start-2 sm:grid-cols-3 sm:gap-x-8 sm:gap-y-4 sm:bg-transparent sm:p-0 sm:pt-1 lg:col-span-2 lg:col-start-1 lg:grid-cols-2 lg:gap-x-5 lg:gap-y-3.5 lg:bg-tint/4 lg:px-3.5 lg:py-3"
+        className={cn(
+          "col-span-2 grid grid-cols-2 gap-x-5 gap-y-3.5 rounded-item bg-tint/4 px-3.5 py-3 sm:col-span-1 sm:col-start-2 sm:grid-cols-3 sm:gap-x-8 sm:gap-y-4 sm:bg-transparent sm:p-0 sm:pt-1 lg:col-span-2 lg:col-start-1 lg:grid lg:grid-cols-2 lg:gap-x-5 lg:gap-y-3.5 lg:bg-tint/4 lg:px-3.5 lg:py-3",
+          open && "max-lg:hidden",
+        )}
       >
         <Fact icon={Shapes} label={t.factMedium}>
           <MediumIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
@@ -295,13 +301,16 @@ function WorkHeader({
           <span
             className={`size-2 shrink-0 rounded-full ${FRANCHISE_META[work.franchise].colorClass}`}
           />
-          <span className="truncate">{franchiseLabel(work.franchise)}</span>
+          <span className="truncate">
+            {franchiseLabel(work.franchise)}
+            {/* An MCU work's phase goes with its franchise, keeping the facts
+                to pairs: type and franchise, Earth and release, running
+                time and streaming. */}
+            {work.phase !== undefined && (
+              <span className="text-muted-foreground"> · {t.phase(work.phase)}</span>
+            )}
+          </span>
         </Fact>
-        {work.phase !== undefined && (
-          <Fact icon={Layers} label={t.factPhase}>
-            {t.phase(work.phase)}
-          </Fact>
-        )}
         <Fact icon={Earth} label={t.earth}>
           <span className="flex flex-wrap gap-x-2 gap-y-0.5">
             {earthsOf(work).map((earth) => (
@@ -325,6 +334,7 @@ function WorkHeader({
             </span>
           </Fact>
         )}
+        <Streaming work={work} />
       </m.dl>
       {/* What the viewer can do with it, along the card's foot: what to watch
           first on the left, watched on the right. */}
@@ -360,6 +370,37 @@ function WorkHeader({
         <WatchedToggle work={work} />
       </m.div>
     </m.div>
+  );
+}
+
+// Where it streams by subscription in Japan (in either language), linking to
+// TMDB's page of every way to watch it there. The data comes from JustWatch,
+// credited in About.
+function Streaming({ work }: { work: WorkNode }) {
+  const { t } = useI18n();
+  const here = PROVIDERS[work.id]?.JP;
+  if (!here) return null;
+  return (
+    <Fact icon={MonitorPlay} label={t.streaming}>
+      <a
+        href={here.link}
+        target="_blank"
+        rel="noreferrer"
+        aria-label={t.streamingOn(here.ids.map((id) => PROVIDER_INFO[id].name).join(", "))}
+        className="flex flex-wrap items-center gap-1.5 rounded-md focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none"
+      >
+        {here.ids.slice(0, 6).map((id) => (
+          <img
+            key={id}
+            src={`https://image.tmdb.org/t/p/w92${PROVIDER_INFO[id].logo}`}
+            alt=""
+            title={PROVIDER_INFO[id].name}
+            loading="lazy"
+            className="size-7 rounded-md ring-1 ring-tint/10"
+          />
+        ))}
+      </a>
+    </Fact>
   );
 }
 
