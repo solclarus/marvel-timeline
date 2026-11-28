@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useDeferredValue, useEffect, useRef, useState } from "react";
 import {
   TransformComponent,
   TransformWrapper,
@@ -34,6 +34,7 @@ import {
   WORK_BY_ID,
   WORK_GRAPHS,
   graphForMedia,
+  graphForView,
   type MediaFilter,
 } from "@/lib/graph/relations";
 import { routeWorks, watchFirst } from "@/lib/graph/watch-order";
@@ -74,22 +75,30 @@ export function Graph() {
   const { t, groupLabel } = useI18n();
   const [initial] = useState(() => parseUrlState(window.location.search));
   const [mode, setMode] = useState<ViewMode>(initial.mode);
-  const [grouping, setGrouping] = useState<Grouping>({
+  const [liveGrouping, setGrouping] = useState<Grouping>({
     by: initial.groupBy,
     visible: initial.visibleGroups,
   });
-  const [media, setMedia] = useState<MediaFilter>(initial.media);
+  const [liveMedia, setMedia] = useState<MediaFilter>(initial.media);
+  // The filters' own controls answer at once (they get the live values);
+  // the map and list follow a beat later, as soon as they're laid out again,
+  // so a slow device never holds a tap back.
+  const grouping = useDeferredValue(liveGrouping);
+  const media = useDeferredValue(liveMedia);
   const [display, setDisplay] = useDisplay(initial.display);
   const card = useCard(initial);
   const { selectedId } = card;
+  // What to watch first goes by the media filter alone; the map and the
+  // list lay out just the works they show.
   const graph = graphForMedia(media);
+  const viewGraph = graphForView(media, grouping);
   const [zoomPercent, setZoomPercent] = useState(INITIAL_ZOOM);
   const transformRef = useRef<ReactZoomPanPinchRef | null>(null);
 
   // React Compiler memoizes these, which keeps `layout` and `canvas` stable
   // for the selection fit.
   const [art] = useNodeArt();
-  const layout = computeLayout(mode, grouping, graph, art);
+  const layout = computeLayout(mode, grouping, viewGraph, art);
   const nodeSize = layout.metrics.node;
   const canvas = canvasSize(layout);
   const phaseBands = computePhaseBands(mode, layout, grouping);
@@ -131,7 +140,7 @@ export function Graph() {
   // lit up at once was too much to read. The list, a watch order, marks the
   // whole chain.
   const distances = focusId
-    ? getRelatedDistances(focusId, display === "map" ? "immediate" : "chain", graph)
+    ? getRelatedDistances(focusId, display === "map" ? "immediate" : "chain", viewGraph)
     : new Map<string, number>();
   const activeSet = listed
     ? new Set([...listed.map((w) => w.id), ...(selectedId ? [selectedId] : [])])
@@ -141,7 +150,7 @@ export function Graph() {
         focusedPhase: focus.focusedPhase?.phase,
         focusedGroup: focus.focusedCard?.key,
         grouping,
-        graph,
+        graph: viewGraph,
       });
   const mapActiveSet = selectedId && !listed && !showRelatives ? new Set([selectedId]) : activeSet;
   const nodeState = (id: string): NodeState =>
@@ -187,7 +196,7 @@ export function Graph() {
       : null,
     selectedId,
     withRelatives: showRelatives,
-    graph,
+    graph: viewGraph,
     layout,
     canvas,
     node: nodeSize,
@@ -267,8 +276,8 @@ export function Graph() {
     const work = WORK_BY_ID.get(id);
     if (!work) return false;
     setMedia((current) => withMedium(current, mediumOf(work)));
-    const key = groupKeyOf(work, grouping.by);
-    if (!grouping.visible.has(key)) {
+    const key = groupKeyOf(work, liveGrouping.by);
+    if (!liveGrouping.visible.has(key)) {
       setGrouping((current) => ({ ...current, visible: new Set([...current.visible, key]) }));
     }
     return true;
@@ -277,11 +286,11 @@ export function Graph() {
     if (reveal(id)) card.select(id);
   };
 
-  const visibleWorks = graph.works.filter((w) => isWorkVisible(w, grouping));
+  const visibleWorks = viewGraph.works.filter((w) => isWorkVisible(w, grouping));
   const visibleIds = new Set(visibleWorks.map((w) => w.id));
-  const edges = edgesToDraw(mode, graph.edges);
+  const edges = edgesToDraw(mode, viewGraph.edges);
   // Nubs follow the drawn edges, so none show where lines are hidden.
-  const edgeVisibility = computeEdgeVisibility(visibleIds, mapActiveSet, { ...graph, edges });
+  const edgeVisibility = computeEdgeVisibility(visibleIds, mapActiveSet, { ...viewGraph, edges });
 
   const axis: Axis = mode === "recommended" ? "y" : "x";
   const geometry = computeEdgeGeometry(
@@ -437,7 +446,7 @@ export function Graph() {
         <ListView
           mode={mode}
           grouping={grouping}
-          graph={graph}
+          graph={viewGraph}
           selectedId={selectedId}
           activeSet={selectedId || listed ? activeSet : null}
           onSelect={handleSelect}
@@ -463,9 +472,9 @@ export function Graph() {
         onSearchSelect={handleSearchSelect}
         mode={mode}
         onModeChange={setMode}
-        media={media}
+        media={liveMedia}
         onMediaChange={handleMediaChange}
-        grouping={grouping}
+        grouping={liveGrouping}
         onVisibleGroupsChange={handleVisibleGroupsChange}
         onGroupByChange={handleGroupByChange}
       />
