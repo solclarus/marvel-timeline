@@ -8,9 +8,7 @@ test("a poster reached by Tab is brought into view and selectable with Enter", a
   for (let i = 0; i < 40 && !id; i++) {
     await page.keyboard.press("Tab");
     id = await page.evaluate(() =>
-      document.activeElement?.matches("[data-slot=tooltip-trigger]")
-        ? document.activeElement.id
-        : "",
+      document.activeElement?.matches("[data-work-id]") ? document.activeElement.id : "",
     );
   }
   expect(id).toBeTruthy();
