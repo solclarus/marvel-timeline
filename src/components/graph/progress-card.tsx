@@ -33,7 +33,7 @@ export function ProgressHeader() {
         <m.span
           variants={ITEM}
           data-slot="detail-title"
-          className="block text-base/snug font-semibold sm:text-lg"
+          className="block text-base/snug font-semibold sm:text-xl/snug lg:text-lg/snug"
         >
           {t.progress}
         </m.span>
@@ -53,7 +53,7 @@ function Stat({ label, value, detail }: { label: string; value: string; detail?:
   return (
     <div className="flex min-w-0 flex-col gap-0.5 rounded-item bg-tint/5 px-3 py-2.5">
       <span className="truncate text-xs text-muted-foreground">{label}</span>
-      <span className="text-base font-semibold whitespace-nowrap tabular-nums sm:text-2xl">
+      <span className="text-base font-semibold whitespace-nowrap tabular-nums sm:text-xl">
         {value}
       </span>
       {detail && <span className="text-xs text-muted-foreground tabular-nums">{detail}</span>}
