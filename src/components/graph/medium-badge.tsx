@@ -1,4 +1,4 @@
-import { Film, Sparkles, Tv } from "lucide-react";
+import { Film, Palette, Tv } from "lucide-react";
 
 import { mediumOf, type Medium, type WorkNode } from "@/data/works";
 import { useI18n } from "@/lib/i18n";
@@ -10,7 +10,7 @@ export const MEDIUM_META: Record<
 > = {
   movie: { label: "mediumMovie", icon: Film },
   series: { label: "mediumSeries", icon: Tv },
-  animation: { label: "mediumAnimation", icon: Sparkles },
+  animation: { label: "mediumAnimation", icon: Palette },
 };
 
 // Film, series or animation, as an icon and its name.
