@@ -9,6 +9,8 @@ import {
   type WorkNode,
 } from "@/data/works";
 
+import { GROUPS, isWorkVisible, type Grouping } from "./groups";
+
 export type FocusMode = "chain" | "immediate";
 
 // The MCU's sagas, each a run of phases.
@@ -163,6 +165,25 @@ export function graphForMedia(media: MediaFilter): WorkGraph {
   let graph = graphCache.get(key);
   if (!graph) {
     graph = buildWorkGraph((work) => media.includes(mediumOf(work)));
+    graphCache.set(key, graph);
+  }
+  return graph;
+}
+
+// The graph of just what the map shows: the media filter and the visible
+// groups. Hidden works are bridged as for the media filter, and rows are
+// counted among the shown works alone, so a few franchises shown on their
+// own sit together rather than spread over rows kept for the hidden ones.
+// Watch-first lists keep to `graphForMedia`, so hiding a franchise from the
+// map doesn't drop its works from what to watch first.
+export function graphForView(media: MediaFilter, grouping: Grouping): WorkGraph {
+  if (grouping.visible.size >= GROUPS[grouping.by].length) return graphForMedia(media);
+  const key = `${media.join(",")}|${grouping.by}|${[...grouping.visible].sort().join(",")}`;
+  let graph = graphCache.get(key);
+  if (!graph) {
+    graph = buildWorkGraph(
+      (work) => media.includes(mediumOf(work)) && isWorkVisible(work, grouping),
+    );
     graphCache.set(key, graph);
   }
   return graph;

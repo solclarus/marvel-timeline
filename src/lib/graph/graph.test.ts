@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { EARTH_META, earthsOf, EDGES, mediumOf, WORKS } from "@/data/works";
+import { EARTH_META, earthsOf, EDGES, MEDIA, mediumOf, WORKS } from "@/data/works";
 
 import { elbowPath, elbowPieces, mergedPath } from "./edge-path";
 import { computeActiveSet, edgesToDraw } from "./focus";
@@ -23,6 +23,7 @@ import {
   getRelatedDistances,
   INCOMING,
   graphForMedia,
+  graphForView,
   WORK_GRAPHS,
 } from "./relations";
 import {
@@ -729,5 +730,32 @@ describe("mergedPath", () => {
     const a = elbowPieces({ x: 0, y: 0 }, { x: 0, y: 10 }, 1, 5, "y");
     const b = elbowPieces({ x: 0, y: 20 }, { x: 0, y: 30 }, 1, 5, "y");
     expect(mergedPath([a, b])).toBe("M 0 0 L 0 10 M 0 20 L 0 30");
+  });
+});
+
+describe("graphForView", () => {
+  const rowsUsed = (layout: ReturnType<typeof computeLayout>) =>
+    new Set([...layout.positions.values()].map((p) => p.y.toFixed(3))).size;
+
+  for (const id of ["x-men", "daredevil-s1", "spider-man-2002"]) {
+    it(`leaves no empty rows when only ${id}'s franchise shows`, () => {
+      const work = WORKS.find((w) => w.id === id);
+      if (!work) return;
+      const grouping: Grouping = {
+        by: "franchise",
+        visible: new Set([groupKeyOf(work, "franchise")]),
+      };
+      const graph = graphForView(MEDIA, grouping);
+      const layout = computeLayout("recommended", grouping, graph);
+      expect(
+        graph.works.every((w) => groupKeyOf(w, "franchise") === groupKeyOf(work, "franchise")),
+      ).toBe(true);
+      expect(rowsUsed(layout)).toBe(layout.rowCount);
+    });
+  }
+
+  it("is the media filter's graph when every group shows", () => {
+    const grouping: Grouping = { by: "earth", visible: new Set(GROUPS.earth.map((g) => g.key)) };
+    expect(graphForView(MEDIA, grouping)).toBe(graphForMedia(MEDIA));
   });
 });
