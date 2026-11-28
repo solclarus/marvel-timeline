@@ -7,12 +7,14 @@ import type { Display } from "@/lib/url-state";
 import { useWide } from "@/lib/use-wide";
 
 import { AboutDialog } from "./about-dialog";
+import { CommandPalette } from "./command-palette";
 import { FabBar } from "./fab";
 import { SearchBox } from "./search-box";
 import { SettingsMenu } from "./settings-menu";
 import { ViewMenu } from "./view-menu";
 
 interface Props {
+  selectedId: string | null;
   display: Display;
   onDisplayChange: (display: Display) => void;
   onProgressOpen: () => void;
@@ -32,6 +34,7 @@ interface Props {
 // stands apart from the other two; on wide screens search sits alone at
 // the top right with the other two under it, clear of the sidebar card.
 export function CommandBar({
+  selectedId,
   display,
   onDisplayChange,
   onProgressOpen,
@@ -67,7 +70,21 @@ export function CommandBar({
       side={wide ? "left" : "top"}
     />
   );
-  const about = <AboutDialog open={aboutOpen} onOpenChange={setAboutOpen} />;
+  const about = (
+    <>
+      <AboutDialog open={aboutOpen} onOpenChange={setAboutOpen} />
+      <CommandPalette
+        selectedId={selectedId}
+        display={display}
+        onDisplayChange={onDisplayChange}
+        mode={mode}
+        onModeChange={onModeChange}
+        onProgressOpen={onProgressOpen}
+        onAbout={() => setAboutOpen(true)}
+        onSearchSelect={onSearchSelect}
+      />
+    </>
+  );
 
   if (wide) {
     return (
