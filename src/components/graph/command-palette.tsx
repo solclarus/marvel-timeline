@@ -10,17 +10,20 @@ import {
   Map,
   Moon,
   Route,
+  Signpost,
   Sun,
   Type,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { ROUTES } from "@/data/routes";
 import { FRANCHISE_META, type WorkNode } from "@/data/works";
 import type { ViewMode } from "@/lib/graph/layout";
 import { WORK_BY_ID } from "@/lib/graph/relations";
 import { LOCALE_NAMES, useI18n, type Locale } from "@/lib/i18n";
 import { useNodeArt } from "@/lib/node-art";
+import { toggleOverlay, useOverlay } from "@/lib/overlay";
 import { useTheme } from "@/lib/theme";
 import type { Display } from "@/lib/url-state";
 import { cn } from "@/lib/utils";
@@ -36,6 +39,7 @@ interface Props {
   mode: ViewMode;
   onModeChange: (mode: ViewMode) => void;
   onProgressOpen: () => void;
+  onRouteOpen: (id: string) => void;
   onAbout: () => void;
   onSearchSelect: (id: string) => void;
 }
@@ -62,7 +66,7 @@ export function CommandPalette(props: Props) {
   const [art, setArt] = useNodeArt();
   const [theme, setTheme] = useTheme();
   const watched = useWatched();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useOverlay("palette");
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const listRef = useRef<HTMLUListElement>(null);
@@ -72,7 +76,7 @@ export function CommandPalette(props: Props) {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "k" && (event.metaKey || event.ctrlKey)) {
         event.preventDefault();
-        setOpen((was) => !was);
+        toggleOverlay("palette");
         setQuery("");
         setActive(0);
       }
@@ -162,6 +166,13 @@ export function CommandPalette(props: Props) {
       current: locale === value,
       keywords: "language english japanese 言語 英語 日本語",
       run: () => setLocale(value),
+    })),
+    ...ROUTES.map((route) => ({
+      key: `route-${route.id}`,
+      label: `${t.routes}: ${locale === "ja" ? route.titleJa : route.title}`,
+      icon: Signpost,
+      keywords: "route routes ルート 視聴ルート",
+      run: () => props.onRouteOpen(route.id),
     })),
     {
       key: "about",

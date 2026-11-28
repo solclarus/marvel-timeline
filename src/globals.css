@@ -158,3 +158,18 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* While a menu, panel or dialog is open (see src/lib/overlay.ts), nothing
+   beneath competes with it: the map's poster tooltips stay hidden, and on
+   narrow screens, where the panel would cover the card, the card steps
+   aside until it closes. */
+body[data-overlay] [data-slot="tooltip-content"] {
+  display: none;
+}
+@media (width < 64rem) {
+  body:is([data-overlay="view"], [data-overlay="menu"]) [data-slot="detail-card"] {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 150ms;
+  }
+}

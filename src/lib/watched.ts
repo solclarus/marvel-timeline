@@ -35,10 +35,6 @@ export function setWatched(ids: readonly string[], on: boolean) {
   store.set(next);
 }
 
-export function clearWatched() {
-  store.set(new Set());
-}
-
 export function useWatched(): ReadonlySet<string> {
   return store.use()[0];
 }

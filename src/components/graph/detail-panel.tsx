@@ -33,16 +33,10 @@ import { runtimeOf, totalRuntime } from "@/lib/runtime";
 import { cn } from "@/lib/utils";
 import { useWatched } from "@/lib/watched";
 
-import { BulkWatched, ICON_BUTTON, ShareButton, WatchedToggle } from "./card-buttons";
+import { BulkWatched, ICON_BUTTON, ShareProgress, WatchedToggle } from "./card-buttons";
 import { MEDIUM_META } from "./medium-badge";
 import { Poster } from "./poster";
-import {
-  ClearWatched,
-  ProgressBreakdown,
-  ProgressHeader,
-  ProgressStats,
-  RouteList,
-} from "./progress-card";
+import { ProgressBreakdown, ProgressHeader, ProgressStats } from "./progress-card";
 import type { CardView } from "./use-card";
 import { useFlightFromMap } from "./use-flight-from-map";
 import { WorkRow } from "./work-row";
@@ -57,8 +51,6 @@ interface Props {
   onToggle: () => void;
   // A work picked from the card's list.
   onPick: (id: string) => void;
-  // A route picked from the progress card.
-  onPickRoute: (id: string) => void;
 }
 
 // Soft and a little springy, so the card floats in rather than snapping.
@@ -77,16 +69,7 @@ const ITEM: Variants = {
 // The card at the top: the selected work, or a route. A work's card folds
 // out what to watch first; a route's lists its works. Picking from either
 // list moves the card to that work, and ‹ steps back.
-export function DetailPanel({
-  view,
-  previous,
-  graph,
-  onClose,
-  onBack,
-  onToggle,
-  onPick,
-  onPickRoute,
-}: Props) {
+export function DetailPanel({ view, previous, graph, onClose, onBack, onToggle, onPick }: Props) {
   const { t, titleOf, locale } = useI18n();
   const work = view?.kind === "work" ? WORK_BY_ID.get(view.id) : undefined;
   const route = view?.kind === "route" ? ROUTES.find((r) => r.id === view.id) : undefined;
@@ -101,21 +84,22 @@ export function DetailPanel({
   };
 
   // What the card lists, in watch order: a work's prerequisites (when
-  // folded out), a route's works, or what's up next.
+  // folded out) or a route's works.
   const steps = work ? watchFirst(work.id, graph) : [];
   const items = route
     ? routeWorks(route, WORK_GRAPHS.all).map((w) => ({ work: w, direct: false }))
-    : progress
-      ? progress.nextUp.map((w) => ({ work: w, direct: false }))
-      : view?.kind === "work" && view.open
-        ? steps
-        : null;
+    : view?.kind === "work" && view.open
+      ? steps
+      : null;
   const cardKey = view ? (view.kind === "progress" ? view.kind : `${view.kind}:${view.id}`) : "";
 
   return (
     // On wide screens the card is a sidebar on the left, beside the map,
     // stopping above the command bar; narrower, it floats across the top.
-    <div className="pointer-events-none fixed inset-x-0 top-4 z-30 px-4 sm:top-6 md:pr-24 lg:top-4 lg:right-auto lg:left-4 lg:w-lg lg:px-0 lg:pr-0">
+    <div
+      data-slot="detail-card"
+      className="pointer-events-none fixed inset-x-0 top-4 z-30 px-4 sm:top-6 md:pr-24 lg:top-4 lg:right-auto lg:left-4 lg:w-lg lg:px-0 lg:pr-0"
+    >
       <div className="mx-auto max-w-4xl lg:max-w-none">
         {/* The card floats in and out once; moving to another work or route
             only replays its contents, so it stays in place. */}
@@ -133,7 +117,7 @@ export function DetailPanel({
                 transition: { duration: 0.18, ease: "easeIn" },
               }}
               transition={FLOAT}
-              className="pointer-events-auto relative flex flex-col px-4 py-3 lg:max-h-[calc(100dvh-2rem)] lg:px-5 lg:py-4"
+              className="pointer-events-auto relative flex max-h-[calc(100dvh-8.5rem)] flex-col px-4 py-3 sm:max-h-[calc(100dvh-10rem)] lg:max-h-[calc(100dvh-2rem)] lg:px-5 lg:py-4"
             >
               {/* The surface fades in out of a blur on its own, so a poster
                   flying in from the map is in full view the whole way. */}
@@ -147,7 +131,7 @@ export function DetailPanel({
                 {work && <PosterWash work={work} />}
               </m.div>
 
-              <div className="relative flex items-start gap-3">
+              <div className="relative flex shrink-0 items-start gap-3">
                 <div className="min-w-0 flex-1">
                   {previous && (
                     <button
@@ -178,7 +162,7 @@ export function DetailPanel({
                   transition={{ duration: 0.3, delay: 0.15 }}
                   className="absolute top-0 right-0 z-20 flex items-center gap-0.5"
                 >
-                  {!progress && <ShareButton workId={work?.id} />}
+                  {progress && <ShareProgress progress={progress} />}
                   <button
                     type="button"
                     onClick={onClose}
@@ -191,25 +175,9 @@ export function DetailPanel({
               </div>
 
               {progress && (
-                <div className="relative -mx-2 max-h-[min(62dvh,36rem)] overflow-y-auto overscroll-contain lg:max-h-none lg:min-h-0 lg:flex-1">
+                <div className="relative -mx-2 min-h-0 overflow-y-auto overscroll-contain pb-1 lg:flex-1">
                   <ProgressStats progress={progress} />
-                  {items?.length ? (
-                    <CardList
-                      items={items}
-                      label={t.upNext}
-                      heading={t.upNext}
-                      showTotal={false}
-                      bulk={false}
-                      onPick={onPick}
-                    />
-                  ) : (
-                    progress.works.watched > 0 && (
-                      <p className="px-2 pt-3 text-xs text-muted-foreground">{t.allCaughtUp}</p>
-                    )
-                  )}
-                  <RouteList onPick={onPickRoute} />
                   <ProgressBreakdown progress={progress} />
-                  <ClearWatched />
                 </div>
               )}
 
@@ -221,7 +189,7 @@ export function DetailPanel({
                     animate={{ height: "auto", opacity: 1 }}
                     exit={{ height: 0, opacity: 0 }}
                     transition={{ ...FLOAT, opacity: { duration: 0.2 } }}
-                    className="relative -mx-2 overflow-hidden"
+                    className="relative -mx-2 flex min-h-0 flex-col overflow-hidden"
                   >
                     <CardList
                       items={items}
@@ -483,7 +451,7 @@ function CardList({
   const { minutes, missing } = totalRuntime(works);
   const left = totalRuntime(works.filter((w) => !watched.has(w.id)));
   return (
-    <div className="pt-3">
+    <div className="flex min-h-0 flex-col pt-3">
       {(heading || (showTotal && minutes > 0) || bulk) && (
         <div className="flex min-h-7 items-center justify-between gap-2 px-2 pb-1.5">
           <p className="text-xs text-muted-foreground tabular-nums">
@@ -500,7 +468,7 @@ function CardList({
       )}
       <ol
         aria-label={label}
-        className="flex max-h-[min(52dvh,26rem)] flex-col gap-1 overflow-y-auto overscroll-contain px-2 pb-1 lg:max-h-[calc(100dvh-27.5rem)]"
+        className="flex max-h-[min(52dvh,26rem)] min-h-0 flex-col gap-1 overflow-y-auto overscroll-contain px-2 pb-2 lg:max-h-none lg:flex-1"
       >
         {items.map(({ work }, i) => (
           <WorkRow

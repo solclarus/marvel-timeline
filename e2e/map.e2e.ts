@@ -195,7 +195,7 @@ test("settings switch with buttons and filter groups with chips", async ({ page 
 test("a route's card lists its works, and picking one shows it", async ({ page }) => {
   await page.goto("./?media=movie");
   await page.getByRole("button", { name: /^Menu( \(filtered\))?$/ }).click();
-  await page.getByRole("button", { name: "Your watching" }).click();
+  await page.getByRole("button", { name: "Routes" }).click();
   await page.getByRole("button", { name: /The Defenders Saga/ }).click();
   await expect(page).toHaveURL(/list=route%3Adefenders/);
   await expect(page.getByRole("list", { name: "The Defenders Saga" }).locator("li")).toHaveCount(
@@ -277,4 +277,17 @@ test("the command palette runs commands and opens works from the keyboard", asyn
   await page.keyboard.press("ControlOrMeta+k");
   await page.keyboard.press("Escape");
   await expect(page.getByRole("listbox", { name: "Commands" })).toHaveCount(0);
+});
+
+test("only one menu or dialog is open at a time, over a quiet map", async ({ page }) => {
+  await page.goto("./");
+  await page.getByRole("button", { name: /^View:/ }).click();
+  await expect(page.getByRole("menu")).toBeVisible();
+  // The palette takes over from the view menu.
+  await page.keyboard.press("ControlOrMeta+k");
+  await expect(page.getByPlaceholder("Type a command or a title")).toBeFocused();
+  await expect(page.getByRole("menu")).toHaveCount(0);
+  await expect(page.locator("body")).toHaveAttribute("data-overlay", "palette");
+  await page.keyboard.press("Escape");
+  await expect(page.locator("body")).not.toHaveAttribute("data-overlay", /.+/);
 });

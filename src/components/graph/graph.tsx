@@ -452,7 +452,6 @@ export function Graph() {
         onBack={card.back}
         onToggle={card.toggleOpen}
         onPick={(id) => reveal(id) && card.pick(id)}
-        onPickRoute={card.pickRoute}
       />
 
       <CommandBar
@@ -460,6 +459,7 @@ export function Graph() {
         display={display}
         onDisplayChange={setDisplay}
         onProgressOpen={card.openProgress}
+        onRouteOpen={card.openRoute}
         onSearchSelect={handleSearchSelect}
         mode={mode}
         onModeChange={setMode}
