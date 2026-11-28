@@ -5,8 +5,8 @@ import { FRANCHISE_META, type WorkNode } from "@/data/works";
 import { cn } from "@/lib/utils";
 
 // Logos are cut out for any background, and many are black. Each one's ink
-// is measured once it loads; a dark one is drawn white, so it reads on the
-// dark tile. Kept per work across renders and layouts.
+// is measured once it loads; a dark one without color is drawn white, so it
+// reads on the dark tile. Kept per work across renders and layouts.
 const inkIsDark = new Map<string, boolean>();
 
 function measureInk(img: HTMLImageElement): boolean {
@@ -23,15 +23,21 @@ function measureInk(img: HTMLImageElement): boolean {
   const { data } = context.getImageData(0, 0, width, height);
   let ink = 0;
   let light = 0;
+  let colored = 0;
   for (let i = 0; i < data.length; i += 4) {
     const alpha = data[i + 3] / 255;
     if (alpha < 0.2) continue;
     // Relative luminance, near enough.
     const luminance = (0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2]) / 255;
+    const chroma =
+      Math.max(data[i], data[i + 1], data[i + 2]) - Math.min(data[i], data[i + 1], data[i + 2]);
     ink += alpha;
     light += luminance * alpha;
+    if (chroma > 50) colored += alpha;
   }
-  return ink > 0 && light / ink < 0.35;
+  // Only a dark logo without color is redrawn white; a deep red or blue one
+  // keeps its color.
+  return ink > 0 && light / ink < 0.35 && colored / ink < 0.15;
 }
 
 export function logoUrl(path: string) {

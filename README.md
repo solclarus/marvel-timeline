@@ -49,7 +49,7 @@ Everything lives in `src/data/works.ts`: works, dependencies, Earths, release da
 - `animated: true` marks animated films and series, which the media filter treats as animation rather than films or series.
 - Routes live in `src/data/routes.ts`: a list of works, or a goal whose direct prerequisites are taken; the app orders them.
 - `TMDB_TOKEN=… pnpm check:new` lists Marvel Studios works and seasons on TMDB, out in the last year or coming, that the map doesn't have. Each goes into `works.ts`, or into `src/data/reviewed-on-tmdb.ts` with why it's left off (`untilDated` brings an undated one back once TMDB dates it).
-- Title logos are in `src/data/logos.ts`, generated from TMDB by `pnpm fetch:logos`: each work's English logo (a season uses its show's), kept while TMDB still lists it.
+- Title logos are in `src/data/logos.ts`, generated from TMDB by `pnpm fetch:logos`: each work's English logo (a season uses its show's), preferring one in color over plain white, black or gray among the best-voted few (measured in a headless browser, so it needs Playwright's Chromium or `PLAYWRIGHT_CHANNEL=chrome`), and kept while TMDB still lists it. Some works have no logo in color; the app draws a dark one without color white.
 - Running times are in `src/data/runtimes.ts`, generated from TMDB by `pnpm fetch:runtimes` (works without a full runtime yet are left out).
 - `releasePrecision: "month" | "year"` marks works announced only to the month or year; `poster: ""` shows stand-in art until TMDB has one.
 - `titleJa` is the Japanese title (TMDB's ja-JP listing, lightly cleaned up). `earths` lists the Earths a work is set on or crosses into, home first (defaults to its franchise's Earth). `EARTH_META` cites where each Earth number comes from.

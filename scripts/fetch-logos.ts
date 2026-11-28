@@ -1,11 +1,15 @@
 // Fetches every work's English title logo from TMDB and rewrites
 // `src/data/logos.ts`. English in every language, so the map reads the same
-// everywhere. A season uses its show's logo. A logo already chosen stays
-// while TMDB still lists it (TMDB's order changes with its users' votes);
-// otherwise the best-voted one is taken. Needs a TMDB API read access
+// everywhere. A season uses its show's logo. Of the best-voted few, one in
+// color is taken over a plain white, black or gray one (measured in a
+// headless browser: the share of the ink that has color); a logo already
+// chosen stays while TMDB still lists it and nothing more colorful has come.
+// Set PLAYWRIGHT_CHANNEL=chrome to use an installed Chrome. Needs a TMDB API read access
 // token, from the environment or `.env.local` (TMDB_TOKEN=...):
 // pnpm fetch:logos
 import { writeFileSync } from "node:fs";
+
+import { chromium } from "@playwright/test";
 
 import { LOGOS } from "../src/data/logos.ts";
 import { WORKS, type WorkNode } from "../src/data/works.ts";
@@ -21,23 +25,27 @@ interface Logo {
   iso_639_1: string | null;
 }
 
-async function englishLogo(work: WorkNode): Promise<string | null> {
+// The best-voted English logos, a few at most (TMDB lists the best-voted first).
+const CANDIDATES = 10;
+async function englishLogos(work: WorkNode): Promise<string[]> {
   const { type, id } = work.tmdb;
   const path = `/${type === "movie" ? "movie" : "tv"}/${id}/images?include_image_language=en`;
   const response = await fetch(`https://api.themoviedb.org/3${path}`, {
     headers: { Authorization: `Bearer ${token}`, Accept: "application/json" },
   });
-  if (response.status === 404) return null;
+  if (response.status === 404) return [];
   if (!response.ok) throw new Error(`${path}: HTTP ${response.status}`);
   const { logos = [] } = (await response.json()) as { logos?: Logo[] };
-  const english = logos.filter((logo) => logo.iso_639_1 === "en").map((logo) => logo.file_path);
-  const current = LOGOS[work.id];
-  if (current && english.includes(current)) return current;
-  // TMDB lists the best-voted first.
-  return english[0] ?? null;
+  return logos
+    .filter((logo) => logo.iso_639_1 === "en")
+    .map((logo) => logo.file_path)
+    .slice(0, CANDIDATES);
 }
 
-const logos = new Map<string, string>();
+// A logo counts as in color when this share of its ink has color.
+const COLORFUL = 0.15;
+
+const candidates = new Map<string, string[]>();
 const failures: string[] = [];
 // A few at a time, well under TMDB's rate limit.
 const BATCH = 8;
@@ -45,13 +53,74 @@ for (let i = 0; i < WORKS.length; i += BATCH) {
   await Promise.all(
     WORKS.slice(i, i + BATCH).map(async (work) => {
       try {
-        const logo = await englishLogo(work);
-        if (logo) logos.set(work.id, logo);
+        const found = await englishLogos(work);
+        if (found.length > 0) candidates.set(work.id, found);
       } catch (error) {
         failures.push(`${work.id}: ${(error as Error).message}`);
       }
     }),
   );
+}
+
+// How much of each candidate's ink has color, 0 to 1.
+const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL });
+const page = await browser.newPage();
+await page.goto("https://image.tmdb.org/");
+const paths = [...new Set([...candidates.values()].flat())];
+const color = new Map<string, number>();
+for (let i = 0; i < paths.length; i += 24) {
+  const scores = await page.evaluate(
+    (batch) =>
+      Promise.all(
+        batch.map(
+          (path) =>
+            new Promise<number>((resolve) => {
+              const img = new Image();
+              img.crossOrigin = "anonymous";
+              img.onerror = () => resolve(0);
+              img.onload = () => {
+                const width = 64;
+                const ratio = img.naturalWidth > 0 ? img.naturalHeight / img.naturalWidth : 1 / 3;
+                const height = Math.max(1, Math.round(width * ratio));
+                const canvas = document.createElement("canvas");
+                canvas.width = width;
+                canvas.height = height;
+                const context = canvas.getContext("2d")!;
+                context.drawImage(img, 0, 0, width, height);
+                const { data } = context.getImageData(0, 0, width, height);
+                let ink = 0;
+                let colored = 0;
+                for (let p = 0; p < data.length; p += 4) {
+                  if (data[p + 3] < 128) continue;
+                  ink++;
+                  const max = Math.max(data[p], data[p + 1], data[p + 2]);
+                  const min = Math.min(data[p], data[p + 1], data[p + 2]);
+                  if (max - min > 50) colored++;
+                }
+                resolve(ink > 0 ? colored / ink : 0);
+              };
+              img.src = `https://image.tmdb.org/t/p/w185${path}`;
+            }),
+        ),
+      ),
+    paths.slice(i, i + 24),
+  );
+  scores.forEach((score, j) => color.set(paths[i + j], score));
+}
+await browser.close();
+
+const logos = new Map<string, string>();
+for (const work of WORKS) {
+  const found = candidates.get(work.id);
+  if (!found) continue;
+  const colorful = found.filter((path) => (color.get(path) ?? 0) >= COLORFUL);
+  const current = LOGOS[work.id];
+  // Keep the current one while it's listed, unless it's plain and a
+  // colorful one is there; otherwise the best-voted colorful, else the
+  // best-voted.
+  const keep =
+    current && found.includes(current) && (colorful.length === 0 || colorful.includes(current));
+  logos.set(work.id, keep ? current : (colorful[0] ?? found[0]));
 }
 if (failures.length > 0) {
   for (const failure of failures) console.error(`failed  ${failure}`);
@@ -72,4 +141,7 @@ ${entries.join("\n")}
 };
 `,
 );
-console.log(`${logos.size} of ${WORKS.length} works have a logo`);
+const plain = WORKS.filter((w) => logos.has(w.id) && (color.get(logos.get(w.id)!) ?? 0) < COLORFUL);
+console.log(
+  `${logos.size} of ${WORKS.length} works have a logo; ${plain.length} only in plain white, black or gray: ${plain.map((w) => w.id).join(", ")}`,
+);
