@@ -127,6 +127,18 @@ export function GraphNode({
       >
         {art === "logo" ? <Logo work={work} /> : <Poster work={work} />}
       </div>
+      {/* Selected: once the map has come to it, a gold ring spreads from the
+          poster and fades, so the eye finds it. */}
+      {state === "selected" && (
+        <m.span
+          key={`ping-${work.id}`}
+          aria-hidden
+          initial={{ opacity: 0.9, scale: 1 }}
+          animate={{ opacity: 0, scale: 1.35 }}
+          transition={{ duration: 0.8, delay: 0.45, ease: "easeOut" }}
+          className="pointer-events-none absolute -inset-1 rounded-thumb ring-2 ring-marquee"
+        />
+      )}
       {watched && (
         <WatchedMark
           className={`absolute -top-1.5 -right-1.5 ${style.grayscale ? "grayscale" : ""}`}
