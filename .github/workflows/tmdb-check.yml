@@ -48,6 +48,8 @@ jobs:
           git diff -- src/data/runtimes.ts >> runtimes.txt
           echo "changed=$([ -s runtimes.txt ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
           cat runtimes.txt
+      # fetch:logos measures each logo's color in a headless browser.
+      - run: pnpm exec playwright install --with-deps chromium
       - name: Refetch logos
         id: logos
         run: |
