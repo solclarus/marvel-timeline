@@ -131,22 +131,30 @@ test("switching works keeps the detail panel in place", async ({ page }) => {
   await page.goto("./?work=iron-man");
   const panel = page.locator("[data-slot=detail-title]").first();
   await expect(panel).toHaveText("Iron Man");
-  const top = () =>
-    panel.evaluate((el) => el.closest("[class*=pointer-events-auto]")!.getBoundingClientRect().top);
-  // Let the panel's own entrance finish before taking the baseline.
-  let before = await top();
-  await expect
-    .poll(async () => {
-      const now = await top();
-      const settled = now === before;
-      before = now;
-      return settled;
-    })
-    .toBe(true);
+  const corner = () =>
+    panel.evaluate((el) => {
+      const { left, top } = el.closest("[class*=pointer-events-auto]")!.getBoundingClientRect();
+      return [Math.round(left * 10) / 10, Math.round(top * 10) / 10];
+    });
+  // Let the panel's entrance settle: the same place four times running,
+  // 50ms apart (two equal samples can be the turn of a spring's overshoot).
+  let before = await corner();
+  let still = 0;
+  while (still < 4) {
+    await page.waitForTimeout(50);
+    const now = await corner();
+    still = now[0] === before[0] && now[1] === before[1] ? still + 1 : 0;
+    before = now;
+  }
   await page.locator('button[aria-label="Iron Man 2"]').click();
-  // Sampled right away: an entrance replay would start 12px higher.
-  expect(Math.abs((await top()) - before)).toBeLessThan(1);
+  // The same card takes the new work: never a second one coming in (a replay
+  // would add one, 24px to the left as the sidebar or 16px up as the
+  // floating card, while the first leaves).
   await expect(panel).toHaveText("Iron Man 2");
+  expect(await page.locator("[data-slot=detail-title]").count()).toBe(1);
+  const after = await corner();
+  expect(Math.abs(after[0] - before[0])).toBeLessThan(1);
+  expect(Math.abs(after[1] - before[1])).toBeLessThan(1);
 });
 
 test("release order is a calendar with year and month labels", async ({ page }) => {
