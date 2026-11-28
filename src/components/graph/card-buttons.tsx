@@ -43,7 +43,7 @@ export function ShareProgress({ progress }: { progress: Progress }) {
 
   const share = async () => {
     const blob = await progressImage(progress, t, site);
-    const file = new File([blob], "marvel-timeline.png", { type: "image/png" });
+    const file = new File([blob], "tva-progress.png", { type: "image/png" });
     if (matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [file] })) {
       // Dismissing the sheet rejects; nothing to do then.
       await navigator.share({ files: [file], text, url: site }).catch(() => {});
@@ -82,7 +82,7 @@ export function ShareProgress({ progress }: { progress: Progress }) {
           )}
           <p className="mt-3 text-sm text-muted-foreground">{text}</p>
           <div className="mt-4 flex flex-wrap gap-2">
-            <a href={image?.url} download="marvel-timeline.png" className={action}>
+            <a href={image?.url} download="tva-progress.png" className={action}>
               <Download className="size-4" aria-hidden />
               {t.saveImage}
             </a>
@@ -110,7 +110,7 @@ export function ShareProgress({ progress }: { progress: Progress }) {
   );
 }
 
-// Marks the card's work as watched, or not: an eye alone, gold when on.
+// Marks the card's work as watched, or not: an eye alone, orange when on.
 export function WatchedToggle({ work }: { work: WorkNode }) {
   const { t, titleOf } = useI18n();
   const watched = useWatched().has(work.id);

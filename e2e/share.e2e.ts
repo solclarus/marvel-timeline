@@ -20,7 +20,7 @@ test("Your watching shares a picture of the progress, with a line and the site's
   ).toEqual([1200, 630]);
   await expect(dialog.getByRole("link", { name: "Save image" })).toHaveAttribute(
     "download",
-    "marvel-timeline.png",
+    "tva-progress.png",
   );
 
   await dialog.getByRole("button", { name: "Copy text" }).click();

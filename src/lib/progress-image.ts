@@ -8,8 +8,8 @@ export const IMAGE = { width: 1200, height: 630 };
 const COLORS = {
   ground: "#141414",
   card: "#1f1f1f",
-  track: "rgba(212, 160, 23, 0.18)",
-  gold: "#d4a017",
+  track: "rgba(240, 138, 36, 0.18)",
+  accent: "#f08a24",
   text: "#f5f5f5",
   muted: "rgba(245, 245, 245, 0.6)",
 };
@@ -39,7 +39,7 @@ function bar(
   ctx.fillStyle = COLORS.track;
   roundedRect(ctx, x, y, w, h, h / 2);
   if (share > 0) {
-    ctx.fillStyle = COLORS.gold;
+    ctx.fillStyle = COLORS.accent;
     roundedRect(ctx, x, y, Math.max(h, w * share), h, h / 2);
   }
 }
@@ -59,18 +59,18 @@ export async function progressImage(progress: Progress, t: Messages, site: strin
 
   ctx.fillStyle = COLORS.ground;
   ctx.fillRect(0, 0, IMAGE.width, IMAGE.height);
-  // A gold glow in the corner, as the card's poster wash does.
+  // An orange glow in the corner, as the card's poster wash does.
   const glow = ctx.createRadialGradient(140, 90, 0, 140, 90, 520);
-  glow.addColorStop(0, "rgba(212, 160, 23, 0.22)");
-  glow.addColorStop(1, "rgba(212, 160, 23, 0)");
+  glow.addColorStop(0, "rgba(240, 138, 36, 0.22)");
+  glow.addColorStop(1, "rgba(240, 138, 36, 0)");
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, IMAGE.width, IMAGE.height);
 
   const left = 72;
   ctx.textBaseline = "alphabetic";
-  ctx.fillStyle = COLORS.gold;
+  ctx.fillStyle = COLORS.accent;
   ctx.font = `600 28px ${FONT}`;
-  ctx.fillText("Marvel Timeline", left, 96);
+  ctx.fillText("TVA", left, 96);
   ctx.fillStyle = COLORS.muted;
   ctx.font = `400 26px ${FONT}`;
   ctx.fillText(t.progress, left, 136);
@@ -84,7 +84,7 @@ export async function progressImage(progress: Progress, t: Messages, site: strin
   ctx.fillStyle = COLORS.muted;
   ctx.font = `400 48px ${FONT}`;
   ctx.fillText(` / ${works.total}`, left + watchedWidth, 284);
-  ctx.fillStyle = COLORS.gold;
+  ctx.fillStyle = COLORS.accent;
   ctx.font = `600 64px ${FONT}`;
   ctx.textAlign = "right";
   ctx.fillText(`${Math.round(share * 100)}%`, 640, 284);

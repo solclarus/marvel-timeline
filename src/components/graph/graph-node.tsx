@@ -127,7 +127,7 @@ export function GraphNode({
       >
         {art === "logo" ? <Logo work={work} /> : <Poster work={work} />}
       </div>
-      {/* Selected: once the map has come to it, a gold ring spreads from the
+      {/* Selected: once the map has come to it, a orange ring spreads from the
           poster and fades, so the eye finds it. */}
       {state === "selected" && (
         <m.span

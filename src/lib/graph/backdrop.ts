@@ -23,7 +23,7 @@ function decadeTint(step: number) {
 
 // Phases stack without overlapping, so one tint serves them all; their
 // borders and labels tell them apart. A soft blue, clear of the MCU card's
-// rose outline and the slate/gold edges. Per theme, in globals.css.
+// rose outline and the slate/orange edges. Per theme, in globals.css.
 const PHASE_COLOR = { color: "var(--phase-fill)", borderColor: "var(--phase-border)" };
 
 // One outlined card per franchise or Earth, hugging its works like the
