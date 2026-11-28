@@ -39,7 +39,8 @@ export function ZoomFab({ zoom, minZoom, maxZoom, onZoomIn, onZoomOut, onFit }: 
         type="button"
         onClick={onFit}
         className="w-10 rounded-full py-1 text-center text-xs text-muted-foreground tabular-nums hover:bg-muted hover:text-foreground"
-        aria-label={t.fitToView}
+        // The name holds the percentage it shows, for voice control.
+        aria-label={`${t.fitToView}: ${Math.round(zoom * 100)}%`}
       >
         {Math.round(zoom * 100)}%
       </button>
