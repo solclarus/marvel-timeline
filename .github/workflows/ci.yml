@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Weekly, a fresh build of main: where works stream changes often, so the
+  # deploy takes it from TMDB rather than a commit (see "Streaming" below).
+  schedule:
+    - cron: "30 0 * * 1" # Mondays, 09:30 JST, after the TMDB check
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -25,8 +30,16 @@ jobs:
       - run: pnpm format --check
       - run: pnpm lint --deny-warnings
       - run: pnpm test
+      # Streaming: a deploy takes where works stream in Japan fresh from TMDB.
+      # If that fails, the committed copy stands; pull requests use it too.
+      - name: Refresh streaming
+        if: github.event_name != 'pull_request'
+        continue-on-error: true
+        env:
+          TMDB_TOKEN: ${{ secrets.TMDB_TOKEN }}
+        run: pnpm --silent fetch:providers
       - run: pnpm build
-      - if: github.event_name == 'push'
+      - if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v5
         with:
           path: dist
@@ -52,7 +65,7 @@ jobs:
           retention-days: 7
 
   deploy:
-    if: github.event_name == 'push'
+    if: github.event_name != 'pull_request'
     needs: [check, e2e]
     runs-on: ubuntu-latest
     permissions:

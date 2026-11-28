@@ -49,7 +49,7 @@ Everything lives in `src/data/works.ts`: works, dependencies, Earths, release da
 - `animated: true` marks animated films and series, which the media filter treats as animation rather than films or series.
 - Routes live in `src/data/routes.ts`: a list of works, or a goal whose direct prerequisites are taken; the app orders them.
 - `TMDB_TOKEN=… pnpm check:new` lists Marvel Studios works and seasons on TMDB, out in the last year or coming, that the map doesn't have. Each goes into `works.ts`, or into `src/data/reviewed-on-tmdb.ts` with why it's left off (`untilDated` brings an undated one back once TMDB dates it).
-- Streaming in Japan is in `src/data/providers.ts`, generated from TMDB by `pnpm fetch:providers` (subscription services only; a season uses its show's; data by JustWatch, credited in About).
+- Streaming in Japan is in `src/data/providers.ts`, generated from TMDB by `pnpm fetch:providers` (subscription services only; a season uses its show's; data by JustWatch, credited in About). It changes often, so every deploy refreshes it from TMDB instead of waiting for a commit, and main is rebuilt and deployed every Monday; the committed copy is what local builds and pull requests use.
 - Title logos are in `src/data/logos.ts`, generated from TMDB by `pnpm fetch:logos`: each work's English logo (a season uses its show's), preferring one in color over plain white, black or gray among the best-voted few (measured in a headless browser, so it needs Playwright's Chromium or `PLAYWRIGHT_CHANNEL=chrome`), and kept while TMDB still lists it. Some works have no logo in color; the app draws a dark one without color white.
 - Running times are in `src/data/runtimes.ts`, generated from TMDB by `pnpm fetch:runtimes` (works without a full runtime yet are left out).
 - `releasePrecision: "month" | "year"` marks works announced only to the month or year; `poster: ""` shows stand-in art until TMDB has one.
@@ -84,7 +84,7 @@ What a work builds on is only certain once it's out, so a release is worth a pas
 
 Tailwind classes are kept canonical (`better-tailwindcss/enforce-canonical-classes` in `.oxlintrc.json`, e.g. `bg-white/[0.05]` → `bg-white/5`). A pre-commit hook (simple-git-hooks + lint-staged) fixes and formats staged files; `pnpm install` sets it up.
 
-CI (`.github/workflows/ci.yml`) runs format, lint, typecheck, unit tests, build, and the Playwright tests on every push and PR, and deploys `main` to GitHub Pages once both pass. Locally, `PLAYWRIGHT_CHANNEL=chrome pnpm test:e2e` uses an installed Chrome instead of downloading one.
+CI (`.github/workflows/ci.yml`) runs format, lint, typecheck, unit tests, build, and the Playwright tests on every push and PR, and deploys `main` to GitHub Pages once both pass — also every Monday (and on demand), so streaming stays current. Locally, `PLAYWRIGHT_CHANNEL=chrome pnpm test:e2e` uses an installed Chrome instead of downloading one.
 
 ## License & credits
 
