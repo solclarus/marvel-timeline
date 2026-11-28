@@ -49,7 +49,7 @@ interface Item {
   label: string;
   icon?: typeof Map;
   work?: WorkNode;
-  // On now (a current setting): marked in gold.
+  // On now (a current setting): marked in orange.
   current?: boolean;
   // Extra words it answers to, in both languages.
   keywords?: string;

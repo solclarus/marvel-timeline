@@ -51,10 +51,10 @@
   color-scheme: light;
   /* Light is paper rather than white: warm, a little dimmed, with soft
      black type, so it's easy on the eyes. */
-  /* The one accent: the gold of the watch-first lines. Deeper on light
-     surfaces, so gold text still reads (5.8:1 on the cards, 4.7:1 on the
-     canvas). */
-  --marquee: #7a5a00;
+  /* The one accent: a warm retro orange (after the TVA's Miss Minutes), on
+     the watch-first lines. Deeper on light surfaces, so orange text still
+     reads (5.8:1 on the cards, 4.8:1 on the canvas). */
+  --marquee: #9a4600;
   /* The map's and the list's ground, under the cards and posters. */
   --canvas: oklch(0.9 0.007 80);
   /* Faint washes and hairlines over any surface: black on light, white on
@@ -91,7 +91,7 @@
 
 .dark {
   color-scheme: dark;
-  --marquee: #d4a017;
+  --marquee: #f08a24;
   --canvas: oklch(0.269 0 0);
   --tint: #fff;
   --nub: oklch(0.87 0 0);

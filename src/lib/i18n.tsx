@@ -141,9 +141,11 @@ const en = {
   fitToView: "Fit to view",
   // About
   about: "About",
-  aboutTitle: "Marvel Timeline",
+  aboutTitle: "TVA",
+  aboutExpansion: "Timeline Viewing Assistant",
+  aboutUnofficial: "Unofficial fan project",
   aboutLead:
-    "An unofficial map of how Marvel films and series connect, to help decide what to watch before what.",
+    "An unofficial, fan-made map of how Marvel films and series connect, to help decide what to watch before what.",
   aboutData: "Data",
   aboutDataBody:
     "Release dates, posters and running times come from TMDB; where each work streams in Japan comes from JustWatch, via TMDB. Connections between works and Earth designations are compiled by hand; Earth numbers not stated on screen follow the Marvel Database.",
@@ -161,8 +163,7 @@ const en = {
   offMapRemoved: "Was on the map",
   aboutRights: "Rights",
   aboutRightsBody:
-    "This is a fan project, not affiliated with or endorsed by Marvel, Disney, Sony Pictures, Netflix, or 20th Century Studios. Titles, characters, and logos are trademarks of their owners; posters are © their respective studios and are shown via TMDB to identify each work.",
-  aboutLicense: "License",
+    "This is a fan project, not affiliated with or endorsed by Marvel, Disney, Sony Pictures, Netflix, or 20th Century Studios; TVA here stands for Timeline Viewing Assistant. Titles, characters, and logos are trademarks of their owners; posters are © their respective studios and are shown via TMDB to identify each work.",
   aboutLicenseBody:
     "The source code is released under the MIT License. It does not cover the titles, posters, or trademarks above.",
   viewOnGitHub: "View on GitHub",
@@ -290,9 +291,11 @@ const ja: Messages = {
   zoomOut: "縮小",
   fitToView: "全体を表示",
   about: "このサイトについて",
-  aboutTitle: "Marvel Timeline",
+  aboutTitle: "TVA",
+  aboutExpansion: "Timeline Viewing Assistant",
+  aboutUnofficial: "非公式ファンプロジェクト",
   aboutLead:
-    "マーベルの映画・ドラマのつながりを1枚にまとめた非公式マップです。どの作品の前に何を観ればいいかを確かめられます。",
+    "マーベルの映画・ドラマのつながりを1枚にまとめた、ファンによる非公式マップです。どの作品の前に何を観ればいいかを確かめられます。",
   aboutData: "データ",
   aboutDataBody:
     "公開日・ポスター・上映時間は TMDB から、日本での配信情報は TMDB 経由で JustWatch から取得しています。作品同士のつながりとアース番号は手作業でまとめたもので、作中で明示されていないアース番号は Marvel Database に従っています。",
@@ -310,8 +313,7 @@ const ja: Messages = {
   offMapRemoved: "以前は掲載",
   aboutRights: "権利表記",
   aboutRightsBody:
-    "本サイトはファンによる非公式プロジェクトで、Marvel、Disney、Sony Pictures、Netflix、20th Century Studios とは関係がなく、承認も受けていません。作品名・キャラクター・ロゴは各権利者の商標です。ポスターの著作権は各スタジオに帰属し、作品を識別するために TMDB 経由で表示しています。",
-  aboutLicense: "ライセンス",
+    "本サイトはファンによる非公式プロジェクトで、Marvel、Disney、Sony Pictures、Netflix、20th Century Studios とは関係がなく、承認も受けていません。サイト名の TVA は Timeline Viewing Assistant の略です。作品名・キャラクター・ロゴは各権利者の商標です。ポスターの著作権は各スタジオに帰属し、作品を識別するために TMDB 経由で表示しています。",
   aboutLicenseBody:
     "ソースコードは MIT License で公開しています。上記の作品名・ポスター・商標はライセンスの対象外です。",
   viewOnGitHub: "GitHub で見る",

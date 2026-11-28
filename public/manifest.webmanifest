@@ -1,7 +1,7 @@
 {
-  "name": "Marvel Timeline",
-  "short_name": "Marvel Timeline",
-  "description": "An interactive map of how Marvel films and series connect. Pick a work to see what to watch first.",
+  "name": "TVA — Timeline Viewing Assistant",
+  "short_name": "TVA",
+  "description": "For all titles. Always. An unofficial, fan-made map of how Marvel films and series connect. Pick a work to see what to watch first.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
