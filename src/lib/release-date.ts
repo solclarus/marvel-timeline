@@ -11,3 +11,14 @@ export function formatRelease(work: WorkNode, locale: Locale): string {
     day: work.releasePrecision ? undefined : "numeric",
   }).format(new Date(year, month - 1, day));
 }
+
+// Whole days from today (the viewer's) to a work's release, when its day is
+// known: 0 on the day itself, negative once it's out. Null for a date known
+// only to the month or year.
+export function daysUntil(work: WorkNode, today = new Date()): number | null {
+  if (work.releasePrecision) return null;
+  const [year, month, day] = work.releaseDate.split("-").map(Number);
+  const release = Date.UTC(year, month - 1, day);
+  const now = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+  return Math.round((release - now) / 86_400_000);
+}

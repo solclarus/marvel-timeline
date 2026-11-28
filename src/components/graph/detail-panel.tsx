@@ -29,7 +29,7 @@ import { WORK_BY_ID, WORK_GRAPHS, type WorkGraph } from "@/lib/graph/relations";
 import { routeWorks, watchFirst } from "@/lib/graph/watch-order";
 import { useI18n } from "@/lib/i18n";
 import { progressOf } from "@/lib/progress";
-import { formatRelease } from "@/lib/release-date";
+import { daysUntil, formatRelease } from "@/lib/release-date";
 import { runtimeOf, totalRuntime } from "@/lib/runtime";
 import { useWide } from "@/lib/use-wide";
 import { cn } from "@/lib/utils";
@@ -275,6 +275,7 @@ function WorkHeader({
   const { t, titleOf, franchiseLabel, earthLabel, locale } = useI18n();
   const runtime = runtimeOf(work);
   const upcoming = isUpcoming(work);
+  const days = daysUntil(work);
   const MediumIcon = MEDIUM_META[mediumOf(work)].icon;
   return (
     <m.div
@@ -283,14 +284,14 @@ function WorkHeader({
       animate="shown"
       className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3 sm:gap-x-5"
     >
-      <span className="relative z-10 row-span-1 block h-28 w-[4.7rem] shrink-0 overflow-hidden rounded-thumb bg-muted shadow-lg ring-1 shadow-black/20 ring-tint/15 sm:row-span-2 sm:h-44 sm:w-[7.4rem] lg:row-span-1 lg:h-36 lg:w-24 dark:shadow-black/50">
+      <span className="relative z-10 row-span-1 block h-24 w-16 shrink-0 overflow-hidden rounded-thumb bg-muted shadow-lg ring-1 shadow-black/20 ring-tint/15 sm:row-span-2 sm:h-40 sm:w-[6.7rem] lg:row-span-1 lg:h-32 lg:w-[5.35rem] dark:shadow-black/50">
         <Poster key={work.id} work={work} loading="eager" />
       </span>
       <span className="flex min-w-0 flex-col gap-2 self-center sm:self-start sm:pt-1">
         <m.span variants={ITEM} className="block">
           <span
             data-slot="detail-title"
-            className="block pr-16 text-lg/snug font-semibold text-balance sm:text-2xl/tight lg:text-xl/snug"
+            className="block pr-8 text-base/snug font-semibold text-balance sm:text-xl/snug lg:text-lg/snug"
           >
             {titleOf(work)}
           </span>
@@ -339,8 +340,14 @@ function WorkHeader({
           </span>
         </Fact>
         <Fact icon={CalendarDays} label={upcoming ? t.factComing : t.factReleased}>
-          <span className={cn("tabular-nums", upcoming && "text-marquee")}>
+          <span className={cn("flex flex-col tabular-nums", upcoming && "text-marquee")}>
             {formatRelease(work, locale)}
+            {/* How long to wait, for a date known to the day: its own line. */}
+            {days !== null && days >= 0 && (
+              <span className="text-xs whitespace-nowrap">
+                {days === 0 ? t.outToday : t.inDays(days)}
+              </span>
+            )}
           </span>
         </Fact>
         {runtime && (
@@ -467,7 +474,7 @@ function RouteHeader({ route }: { route: (typeof ROUTES)[number] }) {
         <m.span
           variants={ITEM}
           data-slot="detail-title"
-          className="block text-base/snug font-semibold text-balance sm:text-lg"
+          className="block text-base/snug font-semibold text-balance sm:text-xl/snug lg:text-lg/snug"
         >
           {ja ? route.titleJa : route.title}
         </m.span>
