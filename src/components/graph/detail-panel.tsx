@@ -30,6 +30,7 @@ import { useI18n } from "@/lib/i18n";
 import { progressOf } from "@/lib/progress";
 import { formatRelease } from "@/lib/release-date";
 import { runtimeOf, totalRuntime } from "@/lib/runtime";
+import { useWide } from "@/lib/use-wide";
 import { cn } from "@/lib/utils";
 import { useWatched } from "@/lib/watched";
 
@@ -38,7 +39,6 @@ import { MEDIUM_META } from "./medium-badge";
 import { Poster } from "./poster";
 import { ProgressBreakdown, ProgressHeader, ProgressStats } from "./progress-card";
 import type { CardView } from "./use-card";
-import { useFlightFromMap } from "./use-flight-from-map";
 import { WorkRow } from "./work-row";
 
 interface Props {
@@ -71,6 +71,7 @@ const ITEM: Variants = {
 // list moves the card to that work, and ‹ steps back.
 export function DetailPanel({ view, previous, graph, onClose, onBack, onToggle, onPick }: Props) {
   const { t, titleOf, locale } = useI18n();
+  const wide = useWide();
   const work = view?.kind === "work" ? WORK_BY_ID.get(view.id) : undefined;
   const route = view?.kind === "route" ? ROUTES.find((r) => r.id === view.id) : undefined;
   const ja = locale === "ja";
@@ -107,19 +108,19 @@ export function DetailPanel({ view, previous, graph, onClose, onBack, onToggle, 
           {view && (work || route || progress) && (
             <m.div
               key="detail-panel"
-              initial={{ y: -16, scale: 0.96 }}
-              animate={{ y: 0, scale: 1 }}
+              // It comes in from where it lives: the left edge as a sidebar,
+              // the top as a floating card.
+              initial={wide ? { x: -24, opacity: 0 } : { y: -16, scale: 0.96 }}
+              animate={wide ? { x: 0, opacity: 1 } : { y: 0, scale: 1 }}
               exit={{
                 opacity: 0,
-                y: -10,
-                scale: 0.97,
+                ...(wide ? { x: -16 } : { y: -10, scale: 0.97 }),
                 transition: { duration: 0.18, ease: "easeIn" },
               }}
               transition={FLOAT}
               className="pointer-events-auto relative flex max-h-[calc(100dvh-8.5rem)] flex-col px-4 py-3 sm:max-h-[calc(100dvh-10rem)] lg:max-h-[calc(100dvh-2rem)] lg:px-5 lg:py-4"
             >
-              {/* The surface fades in on its own, so a poster
-                  flying in from the map is in full view the whole way. */}
+              {/* The surface fades in on its own. */}
               <m.div
                 aria-hidden
                 initial={{ opacity: 0 }}
@@ -252,8 +253,8 @@ function WorkHeader({
 }) {
   const { t, titleOf, franchiseLabel, earthLabel, locale } = useI18n();
   const runtime = runtimeOf(work);
-  const posterRef = useFlightFromMap(work.id);
   const upcoming = isUpcoming(work);
+  const MediumIcon = MEDIUM_META[mediumOf(work)].icon;
   return (
     <m.div
       variants={CONTENTS}
@@ -261,10 +262,7 @@ function WorkHeader({
       animate="shown"
       className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3 sm:gap-x-5"
     >
-      <span
-        ref={posterRef}
-        className="relative z-10 row-span-1 block h-28 w-[4.7rem] shrink-0 overflow-hidden rounded-thumb bg-muted shadow-lg ring-1 shadow-black/20 ring-tint/15 sm:row-span-2 sm:h-44 sm:w-[7.4rem] lg:row-span-1 lg:h-36 lg:w-24 dark:shadow-black/50"
-      >
+      <span className="relative z-10 row-span-1 block h-28 w-[4.7rem] shrink-0 overflow-hidden rounded-thumb bg-muted shadow-lg ring-1 shadow-black/20 ring-tint/15 sm:row-span-2 sm:h-44 sm:w-[7.4rem] lg:row-span-1 lg:h-36 lg:w-24 dark:shadow-black/50">
         <Poster key={work.id} work={work} loading="eager" />
       </span>
       <span className="flex min-w-0 flex-col gap-2 self-center sm:self-start sm:pt-1">
@@ -290,6 +288,7 @@ function WorkHeader({
         className="col-span-2 grid grid-cols-2 gap-x-5 gap-y-3.5 rounded-item bg-tint/4 px-3.5 py-3 sm:col-span-1 sm:col-start-2 sm:grid-cols-3 sm:gap-x-8 sm:gap-y-4 sm:bg-transparent sm:p-0 sm:pt-1 lg:col-span-2 lg:col-start-1 lg:grid-cols-2 lg:gap-x-5 lg:gap-y-3.5 lg:bg-tint/4 lg:px-3.5 lg:py-3"
       >
         <Fact icon={Shapes} label={t.factMedium}>
+          <MediumIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
           {t[MEDIUM_META[mediumOf(work)].label]}
         </Fact>
         <Fact icon={Library} label={t.franchise}>
