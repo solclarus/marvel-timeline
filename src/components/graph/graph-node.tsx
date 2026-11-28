@@ -1,11 +1,7 @@
 import * as m from "motion/react-m";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 
-import {
-  createTooltipHandle,
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 import { earthsOf, type WorkNode } from "@/data/works";
 import type { Axis } from "@/lib/graph/layout";
 import type { NodeArt } from "@/lib/graph/metrics";
@@ -86,49 +82,44 @@ export function GraphNode({
   const earths = earthsOf(work);
 
   return (
-    <TooltipTrigger
-      handle={posterTooltip}
-      payload={title}
-      render={
-        <m.button
-          type="button"
-          id={work.id}
-          data-work-id={work.id}
-          onClick={(e) => {
-            e.stopPropagation();
-            onSelect(work.id);
-          }}
-          onFocus={(e) => {
-            if (e.currentTarget.matches(":focus-visible")) onKeyboardFocus(work.id);
-          }}
-          className={`absolute rounded-thumb outline-none focus-visible:ring-4 focus-visible:ring-marquee focus-visible:ring-offset-2 focus-visible:ring-offset-canvas ${state === "selected" ? "ring-2 ring-marquee ring-offset-2 ring-offset-canvas" : ""}`}
-          aria-pressed={state === "selected"}
-          style={{
-            left: 0,
-            top: 0,
-            width: size.width,
-            height: size.height,
-            translate: "-50% -50%",
-          }}
-          initial={false}
-          animate={{
-            x,
-            y,
-            opacity: style.opacity,
-            scale: style.scale,
-          }}
-          transition={{
-            // Moves by transform, so a layout change stays smooth.
-            x: MOVE,
-            y: MOVE,
-            opacity: { duration: 0.3, delay },
-            scale: { duration: 0.25, delay, ease: "easeOut" },
-          }}
-          whileHover={{ scale: style.scale * 1.05 }}
-          whileTap={{ scale: style.scale * 0.97 }}
-          aria-label={`${title}${earths.length > 1 ? ` (${earths.map(earthLabel).join(" / ")})` : ""}${watched ? t.watchedSuffix : ""}`}
-        />
-      }
+    <m.button
+      type="button"
+      id={work.id}
+      data-work-id={work.id}
+      onClick={(e) => {
+        e.stopPropagation();
+        onSelect(work.id);
+      }}
+      onFocus={(e) => {
+        if (e.currentTarget.matches(":focus-visible")) onKeyboardFocus(work.id);
+      }}
+      className={`absolute rounded-thumb outline-none focus-visible:ring-4 focus-visible:ring-marquee focus-visible:ring-offset-2 focus-visible:ring-offset-canvas ${state === "selected" ? "ring-2 ring-marquee ring-offset-2 ring-offset-canvas" : ""}`}
+      aria-pressed={state === "selected"}
+      style={{
+        left: 0,
+        top: 0,
+        width: size.width,
+        height: size.height,
+        translate: "-50% -50%",
+      }}
+      initial={false}
+      animate={{
+        x,
+        y,
+        opacity: style.opacity,
+        scale: style.scale,
+      }}
+      transition={{
+        // Moves by transform, so a layout change stays smooth.
+        x: MOVE,
+        y: MOVE,
+        opacity: { duration: 0.3, delay },
+        scale: { duration: 0.25, delay, ease: "easeOut" },
+      }}
+      whileHover={{ scale: style.scale * 1.05 }}
+      whileTap={{ scale: style.scale * 0.97 }}
+      aria-label={`${title}${earths.length > 1 ? ` (${earths.map(earthLabel).join(" / ")})` : ""}${watched ? t.watchedSuffix : ""}`}
+      data-title={title}
     >
       {hasIncoming && <span aria-hidden className={nubClass.incoming} />}
       <div
@@ -148,17 +139,70 @@ export function GraphNode({
           className={`absolute -bottom-2 left-1/2 h-1 w-8 -translate-x-1/2 rounded-full ${markClass}`}
         />
       )}
-    </TooltipTrigger>
+    </m.button>
   );
 }
 
-// One shared popup for every poster instead of one per node.
-const posterTooltip = createTooltipHandle<string>();
-
+// The poster tooltip: one for the whole map, following whichever poster the
+// pointer (or keyboard focus) is on, instead of a tooltip on each of the
+// hundred-odd posters — which made every render of the map slow. It hides
+// as soon as the map moves.
 export function PosterTooltip() {
-  return (
-    <Tooltip handle={posterTooltip}>
-      {({ payload }) => <TooltipContent>{payload}</TooltipContent>}
-    </Tooltip>
+  const [tip, setTip] = useState<{ title: string; x: number; y: number } | null>(null);
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let current: HTMLElement | null = null;
+    const show = (el: HTMLElement) => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        const rect = el.getBoundingClientRect();
+        setTip({ title: el.dataset.title ?? "", x: rect.left + rect.width / 2, y: rect.top });
+      }, 250);
+    };
+    const hide = () => {
+      clearTimeout(timer);
+      current = null;
+      setTip(null);
+    };
+    const onOver = (event: PointerEvent) => {
+      if (event.pointerType === "touch") return;
+      const el = (event.target as Element | null)?.closest<HTMLElement>("[data-title]") ?? null;
+      if (el === current) return;
+      current = el;
+      if (el) show(el);
+      else hide();
+    };
+    const onFocus = (event: FocusEvent) => {
+      const el = (event.target as Element | null)?.closest<HTMLElement>("[data-title]");
+      if (el?.matches(":focus-visible")) {
+        current = el;
+        show(el);
+      }
+    };
+    document.addEventListener("pointerover", onOver);
+    document.addEventListener("focusin", onFocus);
+    document.addEventListener("focusout", hide);
+    document.addEventListener("pointerdown", hide);
+    document.addEventListener("wheel", hide, { passive: true });
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("pointerover", onOver);
+      document.removeEventListener("focusin", onFocus);
+      document.removeEventListener("focusout", hide);
+      document.removeEventListener("pointerdown", hide);
+      document.removeEventListener("wheel", hide);
+    };
+  }, []);
+  if (!tip) return null;
+  return createPortal(
+    <div
+      data-slot="tooltip-content"
+      role="tooltip"
+      style={{ left: tip.x, top: tip.y }}
+      className="pointer-events-none fixed z-50 max-w-xs -translate-x-1/2 -translate-y-[calc(100%+6px)] animate-in rounded-item border bg-card/95 px-3 py-1.5 text-xs text-card-foreground shadow-xl shadow-black/12 duration-150 fade-in-0 zoom-in-95 dark:shadow-black/30"
+    >
+      {tip.title}
+    </div>,
+    document.body,
   );
 }

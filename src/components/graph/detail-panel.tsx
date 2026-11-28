@@ -62,8 +62,8 @@ const CONTENTS: Variants = {
   shown: { transition: { staggerChildren: 0.06, delayChildren: 0.05 } },
 };
 const ITEM: Variants = {
-  hidden: { opacity: 0, y: 6, filter: "blur(4px)" },
-  shown: { opacity: 1, y: 0, filter: "blur(0px)", transition: FLOAT },
+  hidden: { opacity: 0, y: 6 },
+  shown: { opacity: 1, y: 0, transition: FLOAT },
 };
 
 // The card at the top: the selected work, or a route. A work's card folds
@@ -113,20 +113,19 @@ export function DetailPanel({ view, previous, graph, onClose, onBack, onToggle, 
                 opacity: 0,
                 y: -10,
                 scale: 0.97,
-                filter: "blur(4px)",
                 transition: { duration: 0.18, ease: "easeIn" },
               }}
               transition={FLOAT}
               className="pointer-events-auto relative flex max-h-[calc(100dvh-8.5rem)] flex-col px-4 py-3 sm:max-h-[calc(100dvh-10rem)] lg:max-h-[calc(100dvh-2rem)] lg:px-5 lg:py-4"
             >
-              {/* The surface fades in out of a blur on its own, so a poster
+              {/* The surface fades in on its own, so a poster
                   flying in from the map is in full view the whole way. */}
               <m.div
                 aria-hidden
-                initial={{ opacity: 0, filter: "blur(8px)" }}
-                animate={{ opacity: 1, filter: "blur(0px)", transitionEnd: { filter: "none" } }}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
                 transition={{ duration: 0.4, ease: "easeOut" }}
-                className="pointer-events-none absolute inset-0 overflow-hidden rounded-surface border border-tint/10 bg-card/90 shadow-2xl shadow-black/15 backdrop-blur-xl dark:shadow-black/40"
+                className="pointer-events-none absolute inset-0 overflow-hidden rounded-surface border border-tint/10 bg-card/90 shadow-2xl shadow-black/15 backdrop-blur-md dark:shadow-black/40"
               >
                 {work && <PosterWash work={work} />}
               </m.div>

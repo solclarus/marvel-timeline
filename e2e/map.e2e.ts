@@ -9,8 +9,18 @@ test("loads every work without errors", async ({ page }) => {
     "./?show=legacy,x-men,mcu,defenders,marvel-tv,spider-man-legacy,ssu,spider-verse",
   );
   await expect(page.locator('button[aria-label="Iron Man"]')).toBeVisible();
-  expect(await page.locator("[data-slot=tooltip-trigger]").count()).toBeGreaterThan(100);
+  expect(await page.locator("[data-work-id]").count()).toBeGreaterThan(100);
   noErrors();
+});
+
+test("one tooltip names the poster under the pointer", async ({ page }) => {
+  await page.goto("./");
+  const ironMan = page.locator('button[aria-label="Iron Man"]');
+  await expect(ironMan).toBeVisible();
+  await ironMan.hover();
+  await expect(page.getByRole("tooltip")).toHaveText("Iron Man");
+  await page.mouse.move(5, 5);
+  await expect(page.getByRole("tooltip")).toHaveCount(0);
 });
 
 test("restores a shared link", async ({ page }) => {
