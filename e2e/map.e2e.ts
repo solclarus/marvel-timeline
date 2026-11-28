@@ -251,3 +251,30 @@ test("the menu leads to filters and the lines, and back", async ({ page }) => {
   expect(await cursor(page.getByRole("menuitemradio", { name: "Release" }))).toBe("pointer");
   expect(await cursor(page.locator('button[aria-label="Iron Man"]'))).toBe("pointer");
 });
+
+test("the command palette runs commands and opens works from the keyboard", async ({ page }) => {
+  await page.goto("./");
+  await expect(page.locator('button[aria-label="Iron Man"]')).toBeVisible();
+  await page.keyboard.press("ControlOrMeta+k");
+  const input = page.getByPlaceholder("Type a command or a title");
+  await expect(input).toBeFocused();
+
+  // A command, by a word in either language.
+  await page.keyboard.type("release");
+  await expect(page.getByRole("option").first()).toContainText("Order: Release");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/mode=release/);
+
+  // A work, picked with the arrows.
+  await page.keyboard.press("ControlOrMeta+k");
+  await page.keyboard.type("thor");
+  await page.keyboard.press("ArrowDown");
+  const second = await page.getByRole("option").nth(1).textContent();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("[data-slot=detail-title]").first()).toHaveText(second!.trim());
+
+  // Escape closes it.
+  await page.keyboard.press("ControlOrMeta+k");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("listbox", { name: "Commands" })).toHaveCount(0);
+});

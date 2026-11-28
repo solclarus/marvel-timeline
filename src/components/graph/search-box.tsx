@@ -54,16 +54,14 @@ export function SearchBox({ onSelect, side }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const results = searchWorks(query);
 
-  // "/" or Cmd/Ctrl+K jumps to the search box from anywhere.
+  // "/" jumps to the search box from anywhere (Cmd/Ctrl+K opens the command
+  // palette).
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       const typing =
         event.target instanceof HTMLElement &&
         (event.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName));
-      if (
-        (event.key === "/" && !typing) ||
-        (event.key === "k" && (event.metaKey || event.ctrlKey))
-      ) {
+      if (event.key === "/" && !typing) {
         event.preventDefault();
         inputRef.current?.focus();
         inputRef.current?.select();

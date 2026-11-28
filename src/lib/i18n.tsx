@@ -20,9 +20,11 @@ const en = {
   // Command bar
   searchLabel: "Search works",
   searchPlaceholder: "Search",
+  palette: "Commands",
+  palettePlaceholder: "Type a command or a title",
   noMatches: "No matches",
   viewLabel: (mode: string) => `View: ${mode}`,
-  modeRecommended: "Order",
+  modeRecommended: "Recommended",
   modeRelease: "Release",
   modeChronology: "Timeline",
   upcoming: "Coming",
@@ -168,6 +170,8 @@ export type Messages = typeof en;
 const ja: Messages = {
   searchLabel: "作品を検索",
   searchPlaceholder: "検索",
+  palette: "コマンド",
+  palettePlaceholder: "コマンドか作品名を入力",
   noMatches: "見つかりません",
   viewLabel: (mode) => `表示: ${mode}`,
   modeRecommended: "おすすめ順",

@@ -456,6 +456,7 @@ export function Graph() {
       />
 
       <CommandBar
+        selectedId={selectedId}
         display={display}
         onDisplayChange={setDisplay}
         onProgressOpen={card.openProgress}
