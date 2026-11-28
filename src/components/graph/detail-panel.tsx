@@ -132,75 +132,92 @@ export function DetailPanel({ view, previous, graph, onClose, onBack, onToggle, 
                 {work && <PosterWash work={work} />}
               </m.div>
 
-              <div className="relative flex shrink-0 items-start gap-3">
-                <div className="min-w-0 flex-1">
-                  {previous && (
+              {/* Everything in the card, scrolling as one only when even a
+                  shortened list can't fit (a short screen); otherwise just the
+                  list scrolls. */}
+              <div className="relative -mx-4 -my-3 flex min-h-0 flex-col overflow-y-auto overscroll-contain px-4 py-3 lg:-mx-5 lg:-my-4 lg:px-5 lg:py-4">
+                <div className="relative flex shrink-0 items-start gap-3">
+                  <div className="min-w-0 flex-1">
+                    {previous && (
+                      <button
+                        type="button"
+                        onClick={onBack}
+                        aria-label={t.backTo(labelOf(previous))}
+                        className="mb-1.5 -ml-1.5 flex max-w-[calc(100%-4rem)] items-center gap-0.5 rounded-full py-0.5 pr-2 pl-1 text-xs text-muted-foreground transition-colors hover:bg-tint/10 hover:text-foreground"
+                      >
+                        <ChevronLeft className="size-3.5 shrink-0" aria-hidden />
+                        <span className="truncate">{labelOf(previous)}</span>
+                      </button>
+                    )}
+                    {work && view.kind === "work" && (
+                      <WorkHeader
+                        key={work.id}
+                        work={work}
+                        before={steps.length}
+                        open={view.open}
+                        onToggle={onToggle}
+                      />
+                    )}
+                    {route && <RouteHeader key={route.id} route={route} />}
+                    {progress && <ProgressHeader />}
+                  </div>
+                  <m.div
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ duration: 0.3, delay: 0.15 }}
+                    className="absolute top-0 right-0 z-20 flex items-center gap-0.5"
+                  >
+                    {progress && <ShareProgress progress={progress} />}
                     <button
                       type="button"
-                      onClick={onBack}
-                      aria-label={t.backTo(labelOf(previous))}
-                      className="mb-1.5 -ml-1.5 flex max-w-[calc(100%-4rem)] items-center gap-0.5 rounded-full py-0.5 pr-2 pl-1 text-xs text-muted-foreground transition-colors hover:bg-tint/10 hover:text-foreground"
+                      onClick={onClose}
+                      className={ICON_BUTTON}
+                      aria-label={t.clearSelection}
                     >
-                      <ChevronLeft className="size-3.5 shrink-0" aria-hidden />
-                      <span className="truncate">{labelOf(previous)}</span>
+                      <X className="size-4" />
                     </button>
-                  )}
-                  {work && view.kind === "work" && (
-                    <WorkHeader
-                      key={work.id}
-                      work={work}
-                      before={steps.length}
-                      open={view.open}
-                      onToggle={onToggle}
-                    />
-                  )}
-                  {route && <RouteHeader key={route.id} route={route} />}
-                  {progress && <ProgressHeader />}
-                </div>
-                <m.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ duration: 0.3, delay: 0.15 }}
-                  className="absolute top-0 right-0 z-20 flex items-center gap-0.5"
-                >
-                  {progress && <ShareProgress progress={progress} />}
-                  <button
-                    type="button"
-                    onClick={onClose}
-                    className={ICON_BUTTON}
-                    aria-label={t.clearSelection}
-                  >
-                    <X className="size-4" />
-                  </button>
-                </m.div>
-              </div>
-
-              {progress && (
-                <div className="relative -mx-2 min-h-0 overflow-y-auto overscroll-contain pb-1 lg:flex-1">
-                  <ProgressStats progress={progress} />
-                  <ProgressBreakdown progress={progress} />
-                </div>
-              )}
-
-              <AnimatePresence initial={false}>
-                {!progress && items && items.length > 0 && (
-                  <m.div
-                    key={cardKey}
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: "auto", opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={{ ...FLOAT, opacity: { duration: 0.2 } }}
-                    className="relative -mx-2 flex min-h-0 flex-col overflow-hidden"
-                  >
-                    <CardList
-                      items={items}
-                      label={work ? t.watchBefore(titleOf(work)) : labelOf(view)}
-                      showTotal={!!work}
-                      onPick={onPick}
-                    />
                   </m.div>
+                </div>
+
+                {progress && (
+                  <div className="relative -mx-2 min-h-0 overflow-y-auto overscroll-contain pb-1 lg:flex-1">
+                    <ProgressStats progress={progress} />
+                    <ProgressBreakdown progress={progress} />
+                  </div>
                 )}
-              </AnimatePresence>
+
+                <AnimatePresence initial={false}>
+                  {!progress && items && items.length > 0 && (
+                    <m.div
+                      key={cardKey}
+                      // A list of a few keeps at least 10rem as the card
+                      // shortens, so it never folds to nothing; closing takes
+                      // that floor down with it, at once.
+                      initial={{ height: 0, minHeight: 0, opacity: 0 }}
+                      animate={{
+                        height: "auto",
+                        minHeight: items.length > 2 ? 160 : 0,
+                        opacity: 1,
+                      }}
+                      exit={{
+                        height: 0,
+                        minHeight: 0,
+                        opacity: 0,
+                        transition: { duration: 0.2, ease: "easeIn" },
+                      }}
+                      transition={{ ...FLOAT, opacity: { duration: 0.2 } }}
+                      className="relative -mx-2 flex flex-col overflow-hidden"
+                    >
+                      <CardList
+                        items={items}
+                        label={work ? t.watchBefore(titleOf(work)) : labelOf(view)}
+                        showTotal={!!work}
+                        onPick={onPick}
+                      />
+                    </m.div>
+                  )}
+                </AnimatePresence>
+              </div>
             </m.div>
           )}
         </AnimatePresence>
@@ -222,20 +239,23 @@ function PosterWash({ work }: { work: WorkNode }) {
         transition={{ duration: 0.5, ease: "easeOut" }}
       >
         {work.poster ? (
+          // The poster blown up and blurred into a field of its colors…
           <img
             src={posterUrl(work, "w154")}
             alt=""
-            className="absolute top-0 left-0 h-40 w-2/3 scale-125 object-cover opacity-35 blur-2xl saturate-125 dark:opacity-50"
+            className="absolute inset-0 size-full scale-150 object-cover opacity-45 blur-3xl brightness-125 saturate-200 dark:opacity-70 dark:brightness-100 dark:saturate-150"
           />
         ) : (
           <div
             className={cn(
-              "absolute -top-1/2 left-0 size-64 rounded-full opacity-25 blur-3xl",
+              "absolute inset-0 opacity-30 blur-3xl",
               FRANCHISE_META[work.franchise].colorClass,
             )}
           />
         )}
-        <div className="absolute inset-0 bg-linear-to-r from-card/10 via-card/50 to-card/85" />
+        {/* …brightest at the top, by the poster and title, settling into the
+            card toward its foot so the facts and lists read cleanly. */}
+        <div className="absolute inset-0 bg-linear-to-b from-card/25 via-card/70 to-card/95 dark:from-card/10 dark:via-card/60" />
       </m.div>
     </AnimatePresence>
   );
@@ -284,13 +304,10 @@ function WorkHeader({
       </span>
       {/* What it is, in small labels over their values. On phones it spans
           the card under the poster; wider, it sits beside it. */}
-      {/* With the watch-first list open, narrower screens fold the facts
-          away so the list has the room; the sidebar keeps both. */}
       <m.dl
         variants={ITEM}
         className={cn(
           "col-span-2 grid grid-cols-2 gap-x-5 gap-y-3.5 rounded-item bg-tint/4 px-3.5 py-3 sm:col-span-1 sm:col-start-2 sm:grid-cols-3 sm:gap-x-8 sm:gap-y-4 sm:bg-transparent sm:p-0 sm:pt-1 lg:col-span-2 lg:col-start-1 lg:grid lg:grid-cols-2 lg:gap-x-5 lg:gap-y-3.5 lg:bg-tint/4 lg:px-3.5 lg:py-3",
-          open && "max-lg:hidden",
         )}
       >
         <Fact icon={Shapes} label={t.factMedium}>
@@ -387,7 +404,7 @@ function Streaming({ work }: { work: WorkNode }) {
         target="_blank"
         rel="noreferrer"
         aria-label={t.streamingOn(here.ids.map((id) => PROVIDER_INFO[id].name).join(", "))}
-        className="flex flex-wrap items-center gap-1.5 rounded-md focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none"
+        className="flex h-5 flex-wrap items-center gap-1 rounded-md focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none"
       >
         {here.ids.slice(0, 6).map((id) => (
           <img
@@ -396,7 +413,7 @@ function Streaming({ work }: { work: WorkNode }) {
             alt=""
             title={PROVIDER_INFO[id].name}
             loading="lazy"
-            className="size-7 rounded-md ring-1 ring-tint/10"
+            className="size-5 rounded-[5px]"
           />
         ))}
       </a>
@@ -467,7 +484,7 @@ function RouteHeader({ route }: { route: (typeof ROUTES)[number] }) {
   );
 }
 
-// A card's list in watch order, numbered; picking a work moves the card to it.
+// A card's list in watch order; picking a work moves the card to it.
 function CardList({
   items,
   label,
@@ -509,14 +526,8 @@ function CardList({
         aria-label={label}
         className="flex max-h-[min(52dvh,26rem)] min-h-0 flex-col gap-1 overflow-y-auto overscroll-contain px-2 pb-2 lg:max-h-none lg:flex-1"
       >
-        {items.map(({ work }, i) => (
-          <WorkRow
-            key={work.id}
-            id={`card-${work.id}`}
-            work={work}
-            number={i + 1}
-            onSelect={onPick}
-          />
+        {items.map(({ work }) => (
+          <WorkRow key={work.id} id={`card-${work.id}`} work={work} onSelect={onPick} />
         ))}
       </ol>
     </div>

@@ -1,6 +1,6 @@
 import { Check } from "lucide-react";
 
-import { EARTH_META, FRANCHISE_META, notableEarthsOf, type WorkNode } from "@/data/works";
+import { EARTH_META, FRANCHISE_META, mediumOf, notableEarthsOf, type WorkNode } from "@/data/works";
 import { useI18n } from "@/lib/i18n";
 import { useNodeArt } from "@/lib/node-art";
 import { runtimeOf } from "@/lib/runtime";
@@ -8,18 +8,16 @@ import { cn } from "@/lib/utils";
 import { useWatched } from "@/lib/watched";
 
 import { Logo } from "./logo";
-import { MediumBadge } from "./medium-badge";
+import { MEDIUM_META } from "./medium-badge";
 import { Poster } from "./poster";
 import { WatchedMark } from "./watched-mark";
 
 // One work as a card-like row: poster, title, then kind, franchise, phase,
 // year, running time and any Earths besides the franchise's own. Shared by
 // the list view and the watch lists.
-// `number` adds a step number on the left.
 // `check` turns the row into a checkbox, for picking several at once.
 export function WorkRow({
   work,
-  number,
   selected = false,
   dimmed = false,
   check,
@@ -27,7 +25,6 @@ export function WorkRow({
   id,
 }: {
   work: WorkNode;
-  number?: number;
   selected?: boolean;
   dimmed?: boolean;
   check?: { checked: boolean; disabled?: boolean };
@@ -38,6 +35,7 @@ export function WorkRow({
   const { t, titleOf, franchiseLabel, earthLabel } = useI18n();
   const runtime = runtimeOf(work);
   const watched = useWatched().has(work.id);
+  const MediumIcon = MEDIUM_META[mediumOf(work)].icon;
   const [art] = useNodeArt();
   return (
     <li id={id}>
@@ -66,11 +64,6 @@ export function WorkRow({
             <Check className="size-3.5" strokeWidth={3} />
           </span>
         )}
-        {number !== undefined && (
-          <span className="w-5 shrink-0 text-right text-xs text-muted-foreground tabular-nums">
-            {number}
-          </span>
-        )}
         <span
           className={cn(
             "relative block shrink-0 overflow-hidden rounded-thumb bg-muted",
@@ -88,17 +81,27 @@ export function WorkRow({
             {titleOf(work)}
             {watched && <span className="sr-only">{t.watchedSuffix}</span>}
           </span>
+          {/* Kind, franchise, phase, year, running time, other Earths. On
+              phones just the kind's icon, the year and the running time, dotted apart; the
+              kind and franchise names stay for screen readers, and the rest
+              waits for wider screens. */}
           <span className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-muted-foreground">
-            <MediumBadge work={work} />
-            <span
-              className={`size-1.5 shrink-0 rounded-full ${FRANCHISE_META[work.franchise].colorClass}`}
-            />
-            {franchiseLabel(work.franchise)}
-            {work.phase !== undefined && <span>· {t.phase(work.phase)}</span>}
+            <span className="flex items-center gap-1.5" title={franchiseLabel(work.franchise)}>
+              <MediumIcon className="size-3.5 shrink-0" aria-hidden />
+              <span className="sr-only sm:not-sr-only">{t[MEDIUM_META[mediumOf(work)].label]}</span>
+              <span
+                aria-hidden
+                className={`hidden size-1.5 shrink-0 rounded-full sm:block ${FRANCHISE_META[work.franchise].colorClass}`}
+              />
+              <span className="sr-only sm:not-sr-only">{franchiseLabel(work.franchise)}</span>
+            </span>
+            {work.phase !== undefined && (
+              <span className="hidden sm:inline">· {t.phase(work.phase)}</span>
+            )}
             <span className="tabular-nums">· {work.releaseDate.slice(0, 4)}</span>
             {runtime && <span className="tabular-nums">· {t.duration(runtime.minutes)}</span>}
             {notableEarthsOf(work).map((earth) => (
-              <span key={earth} className="flex items-center gap-1">
+              <span key={earth} className="hidden items-center gap-1 sm:flex">
                 · <span className={`size-1.5 rounded-full ${EARTH_META[earth].colorClass}`} />
                 {earthLabel(earth)}
               </span>
