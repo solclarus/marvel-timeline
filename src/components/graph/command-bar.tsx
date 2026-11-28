@@ -1,8 +1,7 @@
-import { useState } from "react";
-
 import type { GroupBy, Grouping } from "@/lib/graph/groups";
 import type { ViewMode } from "@/lib/graph/layout";
 import type { MediaFilter } from "@/lib/graph/relations";
+import { useOverlay } from "@/lib/overlay";
 import type { Display } from "@/lib/url-state";
 import { useWide } from "@/lib/use-wide";
 
@@ -18,6 +17,7 @@ interface Props {
   display: Display;
   onDisplayChange: (display: Display) => void;
   onProgressOpen: () => void;
+  onRouteOpen: (id: string) => void;
   onSearchSelect: (id: string) => void;
   mode: ViewMode;
   onModeChange: (mode: ViewMode) => void;
@@ -38,6 +38,7 @@ export function CommandBar({
   display,
   onDisplayChange,
   onProgressOpen,
+  onRouteOpen,
   onSearchSelect,
   mode,
   onModeChange,
@@ -47,7 +48,7 @@ export function CommandBar({
   onVisibleGroupsChange,
   onGroupByChange,
 }: Props) {
-  const [aboutOpen, setAboutOpen] = useState(false);
+  const [aboutOpen, setAboutOpen] = useOverlay("about");
   const wide = useWide();
   const view = (
     <ViewMenu
@@ -67,6 +68,7 @@ export function CommandBar({
       onGroupByChange={onGroupByChange}
       onAbout={() => setAboutOpen(true)}
       onProgressOpen={onProgressOpen}
+      onRouteOpen={onRouteOpen}
       side={wide ? "left" : "top"}
     />
   );
@@ -80,6 +82,7 @@ export function CommandBar({
         mode={mode}
         onModeChange={onModeChange}
         onProgressOpen={onProgressOpen}
+        onRouteOpen={onRouteOpen}
         onAbout={() => setAboutOpen(true)}
         onSearchSelect={onSearchSelect}
       />

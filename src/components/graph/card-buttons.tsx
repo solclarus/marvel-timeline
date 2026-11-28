@@ -3,17 +3,17 @@ import { useEffect, useState } from "react";
 
 import { isUpcoming, type WorkNode } from "@/data/works";
 import { useI18n } from "@/lib/i18n";
-import { sharePath } from "@/lib/share-pages";
+import type { Progress } from "@/lib/progress";
 import { setWatched, toggleWatched, useWatched } from "@/lib/watched";
 
 export const ICON_BUTTON =
   "rounded-full p-1 text-muted-foreground transition-colors hover:bg-tint/10 hover:text-foreground focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none";
 
-// The link to what's on screen. A work's link goes through its preview page
-// (see `share-pages.ts`), so the post shows that work; a route's is the
-// address as it is. Phones open the share sheet; elsewhere it's copied.
-export function ShareButton({ workId }: { workId: string | undefined }) {
-  const { t, locale } = useI18n();
+// Shares the viewer's progress: a line saying how much they've watched,
+// with the site's address. Phones open the share sheet; elsewhere it's
+// copied.
+export function ShareProgress({ progress }: { progress: Progress }) {
+  const { t } = useI18n();
   const [copied, setCopied] = useState(false);
   useEffect(() => {
     if (!copied) return;
@@ -21,31 +21,31 @@ export function ShareButton({ workId }: { workId: string | undefined }) {
     return () => clearTimeout(timer);
   }, [copied]);
 
-  const linkOf = () => {
-    if (!workId) return location.href;
-    const query = new URLSearchParams(location.search);
-    query.delete("work");
-    const search = query.size > 0 ? `?${query}` : "";
-    return new URL(sharePath(workId, locale) + search, document.baseURI).href;
-  };
-
   const share = async () => {
-    const url = linkOf();
+    const { works, minutes } = progress;
+    const percent = works.total > 0 ? Math.round((works.watched / works.total) * 100) : 0;
+    const text = t.progressShareText(
+      works.watched,
+      works.total,
+      percent,
+      t.duration(minutes.watched),
+    );
+    const url = new URL(location.pathname, location.origin).href;
     if (navigator.share && matchMedia("(pointer: coarse)").matches) {
       // Dismissing the sheet rejects; nothing to do then.
-      await navigator.share({ url }).catch(() => {});
+      await navigator.share({ text, url }).catch(() => {});
       return;
     }
-    await navigator.clipboard.writeText(url);
+    await navigator.clipboard.writeText(`${text} ${url}`);
     setCopied(true);
   };
 
   return (
     <>
-      <button type="button" onClick={share} className={ICON_BUTTON} aria-label={t.shareLink}>
+      <button type="button" onClick={share} className={ICON_BUTTON} aria-label={t.shareProgress}>
         {copied ? <Check className="size-4 text-marquee" /> : <Share className="size-4" />}
       </button>
-      <output className="sr-only">{copied ? t.linkCopied : ""}</output>
+      <output className="sr-only">{copied ? t.copied : ""}</output>
     </>
   );
 }

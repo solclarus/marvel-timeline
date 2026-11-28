@@ -15,6 +15,7 @@ import type { ViewMode } from "@/lib/graph/layout";
 import type { NodeArt } from "@/lib/graph/metrics";
 import { useI18n, type Messages } from "@/lib/i18n";
 import { useNodeArt } from "@/lib/node-art";
+import { useOverlay } from "@/lib/overlay";
 import type { Display } from "@/lib/url-state";
 
 import { fabMenuClass } from "./fab";
@@ -52,9 +53,10 @@ export function ViewMenu({ mode, onModeChange, display, onDisplayChange, side }:
   const shown = DISPLAYS.find((d) => d.value === display)!;
   const label = (key: keyof Messages) => t[key] as string;
   const [art, setArt] = useNodeArt();
+  const [open, setOpen] = useOverlay("view");
 
   return (
-    <DropdownMenu>
+    <DropdownMenu open={open} onOpenChange={setOpen}>
       <DropdownMenuTrigger
         render={<Button variant="ghost" size="icon" />}
         aria-label={t.viewLabel(`${label(shown.label)} · ${label(current.label)}`)}

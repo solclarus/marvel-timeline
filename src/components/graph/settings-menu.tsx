@@ -11,6 +11,7 @@ import {
   Library,
   ListFilter,
   Moon,
+  Signpost,
   Spline,
   Sun,
 } from "lucide-react";
@@ -22,11 +23,13 @@ import { MEDIA, type EdgeKind, type Medium } from "@/data/works";
 import { GROUPS, type GroupBy, type Grouping } from "@/lib/graph/groups";
 import type { MediaFilter } from "@/lib/graph/relations";
 import { LOCALE_NAMES, LOCALES, useI18n, type Locale, type Messages } from "@/lib/i18n";
+import { useOverlay } from "@/lib/overlay";
 import { useTheme, type Theme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
 import { EDGE_STYLE } from "./graph-edges";
 import { MEDIUM_META } from "./medium-badge";
+import { RouteList } from "./progress-card";
 
 interface Props {
   media: MediaFilter;
@@ -36,6 +39,7 @@ interface Props {
   onGroupByChange: (by: GroupBy) => void;
   onAbout: () => void;
   onProgressOpen: () => void;
+  onRouteOpen: (id: string) => void;
   // Where the panel opens: above the bottom bar, or left of the side one.
   side: "top" | "left";
 }
@@ -251,7 +255,7 @@ function GroupChips({ grouping, onVisibleChange }: Pick<Props, "grouping" | "onV
   );
 }
 
-type Page = "menu" | "filter" | "lines" | "settings";
+type Page = "menu" | "routes" | "filter" | "lines" | "settings";
 
 // The bar's last button: a short menu, in three groups. Watching opens the
 // viewer's own card; the map and list's filters and what the lines mean, and
@@ -265,10 +269,11 @@ export function SettingsMenu({
   onGroupByChange,
   onAbout,
   onProgressOpen,
+  onRouteOpen,
   side,
 }: Props) {
   const { t, locale, setLocale } = useI18n();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useOverlay("menu");
   const [page, setPage] = useState<Page>("menu");
   const [theme, setTheme] = useTheme();
   // The bar no longer shows the filters, so the button flags when one is on.
@@ -317,6 +322,7 @@ export function SettingsMenu({
                   onProgressOpen();
                 }}
               />
+              <MenuLink icon={Signpost} label={t.routes} more onClick={() => setPage("routes")} />
             </MenuGroup>
             <MenuGroup label={t.menuView}>
               <MenuLink
@@ -345,6 +351,17 @@ export function SettingsMenu({
               />
             </MenuGroup>
           </nav>
+        )}
+        {page === "routes" && (
+          <>
+            <PageHeader title={t.routes} onBack={() => setPage("menu")} />
+            <RouteList
+              onPick={(id) => {
+                setOpen(false);
+                onRouteOpen(id);
+              }}
+            />
+          </>
         )}
         {page === "filter" && (
           <>

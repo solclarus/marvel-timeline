@@ -12,7 +12,7 @@ describe("watched", () => {
     });
   });
 
-  it("toggles, clears, and remembers works across loads", async () => {
+  it("toggles, marks many at once, and remembers works across loads", async () => {
     window.localStorage.setItem("marvel-timeline:watched", '["iron-man","not-a-work"]');
     const first = await import("./watched");
     const store = () => JSON.parse(window.localStorage.getItem("marvel-timeline:watched")!);
@@ -24,7 +24,10 @@ describe("watched", () => {
 
     vi.resetModules();
     const second = await import("./watched");
-    second.clearWatched();
+    // A later load reads what was saved, and marks or unmarks a whole list.
+    second.setWatched(["iron-man", "thor"], true);
+    expect(store()).toEqual(["thor", "iron-man"]);
+    second.setWatched(["iron-man", "thor"], false);
     expect(store()).toEqual([]);
   });
 

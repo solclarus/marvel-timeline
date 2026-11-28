@@ -1,4 +1,4 @@
-import { ChartColumnBig, ChevronRight, Signpost } from "lucide-react";
+import { ChartColumnBig, ChevronRight } from "lucide-react";
 import * as m from "motion/react-m";
 
 import { ROUTES } from "@/data/routes";
@@ -8,7 +8,6 @@ import { routeWorks } from "@/lib/graph/watch-order";
 import { useI18n } from "@/lib/i18n";
 import type { Progress, Tally } from "@/lib/progress";
 import { totalRuntime } from "@/lib/runtime";
-import { clearWatched, useWatched } from "@/lib/watched";
 
 const ITEM = {
   hidden: { opacity: 0, y: 6 },
@@ -136,20 +135,14 @@ export function ProgressBreakdown({ progress }: { progress: Progress }) {
 }
 
 // Short themed paths, for watching one storyline rather than everything.
-// Picking one moves the card to it; ‹ comes back here.
+// Shown as a page of the menu; picking one opens it as the card.
 export function RouteList({ onPick }: { onPick: (id: string) => void }) {
   const { t, locale } = useI18n();
   const ja = locale === "ja";
   return (
-    <section className="flex flex-col gap-1.5 px-2 pt-4">
-      <div className="flex flex-col gap-0.5">
-        <h3 className="flex items-center gap-1.5 text-xs font-medium text-foreground/80">
-          <Signpost className="size-3.5 text-marquee" aria-hidden />
-          {t.routes}
-        </h3>
-        <p className="text-xs text-muted-foreground">{t.routesIntro}</p>
-      </div>
-      <ul className="grid gap-1.5 sm:grid-cols-2 lg:grid-cols-1">
+    <div className="flex flex-col gap-2">
+      <p className="px-1 text-xs text-muted-foreground">{t.routesIntro}</p>
+      <ul className="flex flex-col gap-1.5">
         {ROUTES.map((route) => {
           // Routes span every kind of work, whatever the map's filters.
           const works = routeWorks(route, WORK_GRAPHS.all);
@@ -176,26 +169,6 @@ export function RouteList({ onPick }: { onPick: (id: string) => void }) {
           );
         })}
       </ul>
-    </section>
-  );
-}
-
-// Forgets every watched mark, after a confirm. Only there once something is.
-export function ClearWatched() {
-  const { t } = useI18n();
-  const watched = useWatched();
-  if (watched.size === 0) return null;
-  return (
-    <div className="flex justify-end px-2 pt-3 pb-1">
-      <button
-        type="button"
-        onClick={() => {
-          if (window.confirm(t.clearWatchedConfirm(watched.size))) clearWatched();
-        }}
-        className="rounded-full px-2.5 py-1 text-xs text-muted-foreground transition-colors hover:bg-tint/10 hover:text-foreground focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none"
-      >
-        {t.clearWatched}
-      </button>
     </div>
   );
 }
