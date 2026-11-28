@@ -1,51 +1,111 @@
-import { Check, Eye, Share } from "lucide-react";
+import { Check, Copy, Download, Eye, Image as ImageIcon, Share } from "lucide-react";
 import { useEffect, useState } from "react";
 
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { isUpcoming, type WorkNode } from "@/data/works";
 import { useI18n } from "@/lib/i18n";
+import { useOverlay } from "@/lib/overlay";
 import type { Progress } from "@/lib/progress";
+import { progressImage } from "@/lib/progress-image";
 import { setWatched, toggleWatched, useWatched } from "@/lib/watched";
 
 export const ICON_BUTTON =
   "rounded-full p-1 text-muted-foreground transition-colors hover:bg-tint/10 hover:text-foreground focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none";
 
-// Shares the viewer's progress: a line saying how much they've watched,
-// with the site's address. Phones open the share sheet; elsewhere it's
-// copied.
+// Shares the viewer's progress as a picture (see progress-image.ts) with a
+// line of text and the site's address. Phones hand both to the share sheet;
+// elsewhere a preview opens to save or copy them.
 export function ShareProgress({ progress }: { progress: Progress }) {
   const { t } = useI18n();
-  const [copied, setCopied] = useState(false);
+  const [open, setOpen] = useOverlay("share");
+  const [image, setImage] = useState<{ blob: Blob; url: string } | null>(null);
+  const [copied, setCopied] = useState<"image" | "text" | null>(null);
   useEffect(() => {
     if (!copied) return;
-    const timer = setTimeout(() => setCopied(false), 2000);
+    const timer = setTimeout(() => setCopied(null), 2000);
     return () => clearTimeout(timer);
   }, [copied]);
+  // The preview's object URL lives as long as the preview.
+  useEffect(() => {
+    if (!image) return;
+    return () => URL.revokeObjectURL(image.url);
+  }, [image]);
+
+  const { works, minutes } = progress;
+  const percent = works.total > 0 ? Math.round((works.watched / works.total) * 100) : 0;
+  const site = new URL(location.pathname, location.origin).href;
+  const text = t.progressShareText(
+    works.watched,
+    works.total,
+    percent,
+    t.duration(minutes.watched),
+  );
 
   const share = async () => {
-    const { works, minutes } = progress;
-    const percent = works.total > 0 ? Math.round((works.watched / works.total) * 100) : 0;
-    const text = t.progressShareText(
-      works.watched,
-      works.total,
-      percent,
-      t.duration(minutes.watched),
-    );
-    const url = new URL(location.pathname, location.origin).href;
-    if (navigator.share && matchMedia("(pointer: coarse)").matches) {
+    const blob = await progressImage(progress, t, site);
+    const file = new File([blob], "marvel-timeline.png", { type: "image/png" });
+    if (matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [file] })) {
       // Dismissing the sheet rejects; nothing to do then.
-      await navigator.share({ text, url }).catch(() => {});
+      await navigator.share({ files: [file], text, url: site }).catch(() => {});
       return;
     }
-    await navigator.clipboard.writeText(`${text} ${url}`);
-    setCopied(true);
+    setImage({ blob, url: URL.createObjectURL(blob) });
+    setOpen(true);
   };
 
+  const copyImage = async () => {
+    if (!image) return;
+    await navigator.clipboard.write([new ClipboardItem({ "image/png": image.blob })]);
+    setCopied("image");
+  };
+  const copyText = async () => {
+    await navigator.clipboard.writeText(`${text} ${site}`);
+    setCopied("text");
+  };
+
+  const action =
+    "inline-flex h-9 items-center gap-1.5 rounded-full border border-tint/10 bg-tint/5 px-3.5 text-sm transition-colors hover:bg-tint/10 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none";
   return (
     <>
       <button type="button" onClick={share} className={ICON_BUTTON} aria-label={t.shareProgress}>
-        {copied ? <Check className="size-4 text-marquee" /> : <Share className="size-4" />}
+        <Share className="size-4" />
       </button>
-      <output className="sr-only">{copied ? t.copied : ""}</output>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent closeLabel={t.close} className="max-w-2xl">
+          <DialogTitle>{t.shareProgress}</DialogTitle>
+          {image && (
+            <img
+              src={image.url}
+              alt={text}
+              className="mt-4 aspect-1200/630 w-full rounded-item ring-1 ring-tint/10"
+            />
+          )}
+          <p className="mt-3 text-sm text-muted-foreground">{text}</p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <a href={image?.url} download="marvel-timeline.png" className={action}>
+              <Download className="size-4" aria-hidden />
+              {t.saveImage}
+            </a>
+            <button type="button" onClick={copyImage} className={action}>
+              {copied === "image" ? (
+                <Check className="size-4 text-marquee" aria-hidden />
+              ) : (
+                <ImageIcon className="size-4" aria-hidden />
+              )}
+              {t.copyImage}
+            </button>
+            <button type="button" onClick={copyText} className={action}>
+              {copied === "text" ? (
+                <Check className="size-4 text-marquee" aria-hidden />
+              ) : (
+                <Copy className="size-4" aria-hidden />
+              )}
+              {t.copyText}
+            </button>
+          </div>
+          <output className="sr-only">{copied ? t.copied : ""}</output>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }

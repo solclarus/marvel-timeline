@@ -48,10 +48,11 @@ const en = {
   groupBy: "Group by",
   franchise: "Franchise",
   factMedium: "Type",
-  factPhase: "Phase",
   factReleased: "Released",
   factComing: "Coming",
   factRuntime: "Runtime",
+  streaming: "Streaming",
+  streamingOn: (services: string) => `Streaming on ${services} (opens TMDB)`,
   earth: "Earth",
   lines: "Lines",
   linePrerequisite: "Watch first",
@@ -92,6 +93,9 @@ const en = {
   progressShareText: (watched: number, total: number, percent: number, time: string) =>
     `I've watched ${watched} of the ${total} Marvel works out so far (${percent}%, ${time}).`,
   copied: "Copied",
+  saveImage: "Save image",
+  copyImage: "Copy image",
+  copyText: "Copy text",
   showDetails: (title: string) => `Show what to watch before ${title}`,
   watchFirst: "Watch first",
   watchFirstCount: (n: number) => `${n} ${n === 1 ? "work" : "works"}, in order`,
@@ -140,7 +144,7 @@ const en = {
     "An unofficial map of how Marvel films and series connect, to help decide what to watch before what.",
   aboutData: "Data",
   aboutDataBody:
-    "Release dates and posters come from TMDB. Connections between works and Earth designations are compiled by hand; Earth numbers not stated on screen follow the Marvel Database.",
+    "Release dates, posters and running times come from TMDB; where each work streams in Japan comes from JustWatch, via TMDB. Connections between works and Earth designations are compiled by hand; Earth numbers not stated on screen follow the Marvel Database.",
   aboutOffMap: "Not on the map",
   aboutOffMapBody:
     "A work outside the MCU is on the map only when a line ties it in, and announced works wait for a title and a year. These are left off for now, each with what would bring it in.",
@@ -194,10 +198,11 @@ const ja: Messages = {
   groupBy: "グループ分け",
   franchise: "フランチャイズ",
   factMedium: "種類",
-  factPhase: "フェーズ",
   factReleased: "公開",
   factComing: "公開予定",
   factRuntime: "時間",
+  streaming: "配信",
+  streamingOn: (services) => `${services} で見放題（TMDB を開く）`,
   earth: "アース",
   lines: "線",
   linePrerequisite: "先に観る作品",
@@ -236,6 +241,9 @@ const ja: Messages = {
   progressShareText: (watched, total, percent, time) =>
     `マーベル作品 公開済み${total}本中 ${watched}本を観ました（${percent}%・${time}）`,
   copied: "コピーしました",
+  saveImage: "画像を保存",
+  copyImage: "画像をコピー",
+  copyText: "文面をコピー",
   showDetails: (title) => `${title} の前に観る作品を表示`,
   watchFirst: "先に観る作品",
   watchFirstCount: (n) => `観る順に ${n} 作品`,
@@ -283,7 +291,7 @@ const ja: Messages = {
     "マーベルの映画・ドラマのつながりを1枚にまとめた非公式マップです。どの作品の前に何を観ればいいかを確かめられます。",
   aboutData: "データ",
   aboutDataBody:
-    "公開日とポスターは TMDB から取得しています。作品同士のつながりとアース番号は手作業でまとめたもので、作中で明示されていないアース番号は Marvel Database に従っています。",
+    "公開日・ポスター・上映時間は TMDB から、日本での配信情報は TMDB 経由で JustWatch から取得しています。作品同士のつながりとアース番号は手作業でまとめたもので、作中で明示されていないアース番号は Marvel Database に従っています。",
   aboutOffMap: "マップにない作品",
   aboutOffMapBody:
     "MCU 以外の作品は、MCU とつながる場合だけ載せています。発表済みの作品は、タイトルと公開年が決まってから載せます。いま載せていない作品と、載せる条件の一覧です。",

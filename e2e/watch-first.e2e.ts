@@ -129,3 +129,12 @@ test("picking several works in the list marks them together", async ({ page }) =
   await expect(row("iron-man-2")).toContainText("(watched)");
   await expect(row("captain-america-first-avenger")).not.toContainText("(watched)");
 });
+
+test("the card says where a work streams in Japan; About credits JustWatch", async ({ page }) => {
+  await page.goto("./?work=wandavision");
+  const link = page.getByRole("link", { name: /Disney Plus/ });
+  await expect(link).toHaveAttribute("href", /themoviedb\.org\/tv\/85271.*watch\?locale=JP/);
+  await page.getByRole("button", { name: /^Menu( \(filtered\))?$/ }).click();
+  await page.getByRole("button", { name: "About" }).click();
+  await expect(page.getByRole("dialog")).toContainText("JustWatch");
+});
