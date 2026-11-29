@@ -374,7 +374,7 @@ function WorkHeader({
       animate="shown"
       className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3 sm:gap-x-5"
     >
-      <span className="relative z-10 row-span-1 block h-24 w-16 shrink-0 overflow-hidden rounded-item bg-muted shadow-lg ring-1 shadow-black/20 ring-tint/15 sm:row-span-2 sm:h-40 sm:w-[6.7rem] lg:row-span-1 lg:h-32 lg:w-[5.35rem] dark:shadow-black/50">
+      <span className="relative z-10 row-span-1 block h-24 w-16 shrink-0 overflow-hidden rounded-thumb bg-muted shadow-lg ring-1 shadow-black/20 ring-tint/15 sm:row-span-2 sm:h-40 sm:w-[6.7rem] lg:row-span-1 lg:h-32 lg:w-[5.35rem] dark:shadow-black/50">
         <Poster key={work.id} work={work} loading="eager" />
       </span>
       <span className="flex min-w-0 flex-col gap-2 self-center sm:self-start sm:pt-1">
