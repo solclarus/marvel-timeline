@@ -25,6 +25,7 @@ if (!token) {
 interface TmdbCast {
   name: string;
   profile_path?: string | null;
+  order?: number;
   character?: string;
   roles?: { character: string }[];
 }
@@ -40,6 +41,7 @@ async function fetchCast(path: string): Promise<Credit[] | null> {
   return cast.map((c) => ({
     actor: c.name,
     profile: c.profile_path ?? undefined,
+    order: c.order,
     character: c.character ?? (c.roles ?? []).map((r) => r.character).join(" | "),
   }));
 }
@@ -84,16 +86,24 @@ function setOn(work: (typeof WORKS)[number], character: (typeof CHARACTERS)[numb
 // most works (TMDB has no pictures of characters themselves).
 const lines: string[] = [];
 const portraits: string[] = [];
+const billings: string[] = [];
+const leads: string[] = [];
 const empty: string[] = [];
 for (const character of CHARACTERS) {
   const found: Record<Appearance, string[]> = { main: [], cameo: [] };
   const byActor = new Map<string, { works: number; profile?: string }>();
+  let billing = 0;
+  let leading = 0;
   for (const work of WORKS) {
     const cast = casts.get(work.id);
     if (!cast || !setOn(work, character)) continue;
     const appearance = appearanceIn(cast, character);
     if (!appearance) continue;
     found[appearance].push(work.id);
+    // How high they're billed: their first credit's place, 1 for the top.
+    const place = Math.min(...creditsOf(cast, character).map((c) => c.order ?? 99));
+    billing += 1 / (1 + place);
+    if (place === 0) leading++;
     for (const actor of new Set(creditsOf(cast, character).map((c) => c.actor))) {
       const entry = byActor.get(actor) ?? { works: 0 };
       entry.works++;
@@ -103,6 +113,8 @@ for (const character of CHARACTERS) {
   }
   const [lead] = [...byActor.values()].sort((a, b) => b.works - a.works);
   if (lead?.profile) portraits.push(`  "${character.id}": "${lead.profile}",`);
+  billings.push(`  "${character.id}": ${billing.toFixed(2)},`);
+  if (leading > 0) leads.push(`  "${character.id}": ${leading},`);
   if (found.main.length + found.cameo.length === 0) empty.push(character.id);
   const list = (ids: string[]) => `[${ids.map((id) => `"${id}"`).join(", ")}]`;
   lines.push(
@@ -123,6 +135,17 @@ ${lines.join("\n")}
 // plays them in the most works.
 export const PORTRAITS: Record<string, string> = {
 ${portraits.join("\n")}
+};
+
+// How central each character is: for each work they're in, 1 over their
+// place in its cast list (1 for top billing, ½ for second, …), summed.
+export const BILLING: Record<string, number> = {
+${billings.join("\n")}
+};
+
+// The works each character leads: billed first in the cast.
+export const LEADS: Record<string, number> = {
+${leads.join("\n")}
 };
 `,
 );
