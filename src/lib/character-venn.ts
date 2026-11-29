@@ -207,11 +207,13 @@ const CIRCLE_BY_EARTH = new Map(CIRCLES.map((c) => [c.earth, c]));
 
 // Which way each corner of the MCU leans in its circle, in degrees: the
 // Spider-Man's people right, toward the other Spider-Men's Earths; the
-// Guardians up; the streets down on the left. The Avengers lean nowhere.
+// Guardians up; the streets down on the left; S.H.I.E.L.D. left. The
+// Avengers lean nowhere.
 const TEAM_DIRECTIONS: Partial<Record<Team, number>> = {
   "spider-man": 0,
   guardians: -90,
   street: 135,
+  shield: 180,
 };
 
 // How central a character is: the works they lead (billed first), then how
