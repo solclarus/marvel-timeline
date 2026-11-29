@@ -12,7 +12,8 @@ export type CardView =
 // The card is the one place a selection lives, and it never switches the
 // map or list behind it. Picking a work from its list moves the card to
 // that work and remembers where it came from, so ‹ steps back; ✕ (or
-// picking anything outside the card) starts over.
+// picking anything outside the card) starts over. On phones and tablets it
+// can fold to a bar instead, keeping the selection.
 export function useCard(initial: { selectedId: string | null; listFocus: ListFocus | null }) {
   const [current, setCurrent] = useState<CardView | null>(() => {
     const focus = initial.listFocus;
@@ -22,6 +23,9 @@ export function useCard(initial: { selectedId: string | null; listFocus: ListFoc
     return initial.selectedId ? { kind: "work", id: initial.selectedId, open: false } : null;
   });
   const [history, setHistory] = useState<CardView[]>([]);
+  // Below the sidebar, the card can fold to a bar so the map shows: the
+  // selection stays, and the card stays folded for the next one too.
+  const [collapsed, setCollapsed] = useState(false);
 
   const selectedId = current?.kind === "work" ? current.id : null;
   const startOver = (next: CardView | null) => {
@@ -47,6 +51,8 @@ export function useCard(initial: { selectedId: string | null; listFocus: ListFoc
       setCurrent(history.at(-1) ?? null);
       setHistory((stack) => stack.slice(0, -1));
     },
+    collapsed,
+    toggleCollapsed: () => setCollapsed((value) => !value),
     toggleOpen: () =>
       setCurrent((view) => (view?.kind === "work" ? { ...view, open: !view.open } : view)),
     close: () => startOver(null),

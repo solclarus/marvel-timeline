@@ -74,11 +74,18 @@ export function useSelectionFit({
         // Wide screens show the card as a sidebar on the left.
         const sidebar = viewport.width >= 1024;
         const { min, max } = scale[phone ? "phone" : "desktop"];
+        // Floating across the top, the card covers what its own height does
+        // (folded, a bar; open, much of a phone), so the fit goes below it,
+        // keeping at least 40% of the screen for the map.
+        const card = document.querySelector("[data-slot=detail-card]")?.getBoundingClientRect();
+        const cardBottom =
+          card && card.height > 0 ? card.bottom - wrapper.getBoundingClientRect().top + 12 : 0;
+        const below = Math.min(Math.max(phone ? 120 : 150, cardBottom), viewport.height * 0.6 - 88);
         const next = fitBox(
           box,
           viewport,
           {
-            top: sidebar ? 32 : phone ? 120 : 150,
+            top: sidebar ? 32 : below,
             bottom: sidebar ? 24 : 88,
             left: sidebar ? 544 : 24,
             // The desktop zoom controls sit on the right.

@@ -192,6 +192,8 @@ export function Graph() {
           display,
           grouping.by,
           [...grouping.visible].sort().join(","),
+          // Folding or unfolding the card changes the room left, so it refits.
+          card.collapsed,
         ].join("|")
       : null,
     selectedId,
@@ -461,6 +463,8 @@ export function Graph() {
         onBack={card.back}
         onToggle={card.toggleOpen}
         onPick={(id) => reveal(id) && card.pick(id)}
+        collapsed={card.collapsed}
+        onToggleCollapsed={card.toggleCollapsed}
       />
 
       <CommandBar
