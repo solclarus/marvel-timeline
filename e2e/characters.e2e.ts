@@ -61,3 +61,14 @@ test("the characters view shows who lives on which Earth, and opens their cards"
   await expect(raimi).toHaveAttribute("aria-pressed", "true");
   await expect(page).toHaveURL(/view=characters/);
 });
+
+test("the characters view zooms with the map's controls, and fits back", async ({ page }) => {
+  await page.goto("./?view=characters");
+  const fit = page.getByRole("button", { name: /^Fit to view: \d+%$/ }).first();
+  const percent = async () => Number((await fit.getAttribute("aria-label"))!.match(/(\d+)%/)![1]);
+  const start = await percent();
+  await page.getByRole("button", { name: "Zoom in" }).click();
+  await expect.poll(percent).toBeGreaterThan(start);
+  await fit.click();
+  await expect.poll(percent).toBe(start);
+});

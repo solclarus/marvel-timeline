@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { TransformComponent, TransformWrapper } from "react-zoom-pan-pinch";
 
 import type { Character } from "@/data/characters";
@@ -14,10 +14,12 @@ import {
 } from "@/lib/character-venn";
 import { WORK_BY_ID } from "@/lib/graph/relations";
 import { useI18n } from "@/lib/i18n";
+import { motionMs } from "@/lib/motion";
 import { useWide } from "@/lib/use-wide";
 import { cn } from "@/lib/utils";
 
 import { Portrait } from "./portrait";
+import { ZoomFab } from "./zoom-fab";
 
 interface Props {
   // The character whose card is open, if any.
@@ -53,6 +55,8 @@ export function CharacterMap({ currentId, onPick, cardShown }: Props) {
   const scale = Math.min(width / CANVAS.width, height / CANVAS.height, 1);
   const x = room.left + (width - CANVAS.width * scale) / 2;
   const y = room.top + (height - CANVAS.height * scale) / 2;
+  const [zoom, setZoom] = useState(scale);
+  const MAX_ZOOM = 2.5;
 
   return (
     <main aria-label={t.displayCharacters} className="h-dvh overflow-hidden bg-canvas">
@@ -63,128 +67,147 @@ export function CharacterMap({ currentId, onPick, cardShown }: Props) {
         initialPositionX={x}
         initialPositionY={y}
         minScale={scale * 0.8}
-        maxScale={2.5}
+        maxScale={MAX_ZOOM}
+        onInit={() => setZoom(scale)}
+        onTransform={(_ref, state) => setZoom(state.scale)}
         limitToBounds={false}
         doubleClick={{ step: 0.6, mode: "zoomIn" }}
         wheel={{ step: 0.08 }}
         pinch={{ step: 5 }}
       >
-        <TransformComponent
-          wrapperStyle={{ width: "100vw", height: "100dvh" }}
-          contentStyle={{ width: CANVAS.width, height: CANVAS.height }}
-        >
-          <div className="relative" style={{ width: CANVAS.width, height: CANVAS.height }}>
-            {/* The circles: a wash of each Earth's color under an outline. */}
-            {CIRCLES.map((c) => (
-              <div key={c.earth} aria-hidden>
-                <div
-                  className={cn(
-                    "absolute rounded-full opacity-[0.07] dark:opacity-[0.1]",
-                    EARTH_META[c.earth].colorClass,
-                  )}
-                  style={{ left: c.x - c.r, top: c.y - c.r, width: c.r * 2, height: c.r * 2 }}
-                />
-                <div
-                  className={cn(
-                    "absolute rounded-full border-2",
-                    // The TVA isn't an Earth: drawn dashed.
-                    c.earth === "tva" && "border-dashed",
-                    EARTH_META[c.earth].cardClass,
-                  )}
-                  style={{ left: c.x - c.r, top: c.y - c.r, width: c.r * 2, height: c.r * 2 }}
-                />
-              </div>
-            ))}
-            {/* Crossings: with a character's card open, a smooth arrow to each
-                Earth they crossed to, saying in which work. */}
-            <svg
-              aria-hidden
-              className="pointer-events-none absolute inset-0 overflow-visible text-marquee"
-              width={CANVAS.width}
-              height={CANVAS.height}
+        {(utils) => (
+          <>
+            <TransformComponent
+              wrapperStyle={{ width: "100vw", height: "100dvh" }}
+              contentStyle={{ width: CANVAS.width, height: CANVAS.height }}
             >
-              <defs>
-                <marker
-                  id="crossing-head"
-                  viewBox="0 0 10 10"
-                  refX="8"
-                  refY="5"
-                  markerWidth="7"
-                  markerHeight="7"
-                  orient="auto-start-reverse"
-                >
-                  <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor" />
-                </marker>
-              </defs>
-              {placed
-                .filter((p) => p.character.id === currentId)
-                .flatMap((p) => p.crossings.map((crossing) => ({ p, crossing })))
-                .map(({ p, crossing }) => {
-                  const { d } = crossingPath(p, CIRCLE_BY_EARTH.get(crossing.to)!);
-                  return (
-                    <path
-                      key={crossing.to}
-                      d={d}
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth={3}
-                      markerEnd="url(#crossing-head)"
+              <div className="relative" style={{ width: CANVAS.width, height: CANVAS.height }}>
+                {/* The circles: a wash of each Earth's color under an outline. */}
+                {CIRCLES.map((c) => (
+                  <div key={c.earth} aria-hidden>
+                    <div
+                      className={cn(
+                        "absolute rounded-full opacity-[0.07] dark:opacity-[0.1]",
+                        EARTH_META[c.earth].colorClass,
+                      )}
+                      style={{ left: c.x - c.r, top: c.y - c.r, width: c.r * 2, height: c.r * 2 }}
                     />
+                    <div
+                      className={cn(
+                        "absolute rounded-full border-2",
+                        // The TVA isn't an Earth: drawn dashed.
+                        c.earth === "tva" && "border-dashed",
+                        EARTH_META[c.earth].cardClass,
+                      )}
+                      style={{ left: c.x - c.r, top: c.y - c.r, width: c.r * 2, height: c.r * 2 }}
+                    />
+                  </div>
+                ))}
+                {/* Crossings: with a character's card open, a smooth arrow to each
+                Earth they crossed to, saying in which work. */}
+                <svg
+                  aria-hidden
+                  className="pointer-events-none absolute inset-0 overflow-visible text-marquee"
+                  width={CANVAS.width}
+                  height={CANVAS.height}
+                >
+                  <defs>
+                    <marker
+                      id="crossing-head"
+                      viewBox="0 0 10 10"
+                      refX="8"
+                      refY="5"
+                      markerWidth="7"
+                      markerHeight="7"
+                      orient="auto-start-reverse"
+                    >
+                      <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor" />
+                    </marker>
+                  </defs>
+                  {placed
+                    .filter((p) => p.character.id === currentId)
+                    .flatMap((p) => p.crossings.map((crossing) => ({ p, crossing })))
+                    .map(({ p, crossing }) => {
+                      const { d } = crossingPath(p, CIRCLE_BY_EARTH.get(crossing.to)!);
+                      return (
+                        <path
+                          key={crossing.to}
+                          d={d}
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth={3}
+                          markerEnd="url(#crossing-head)"
+                        />
+                      );
+                    })}
+                </svg>
+                {placed
+                  .filter((p) => p.character.id === currentId)
+                  .flatMap((p) => p.crossings.map((crossing) => ({ p, crossing })))
+                  .map(({ p, crossing }) => {
+                    const { middle } = crossingPath(p, CIRCLE_BY_EARTH.get(crossing.to)!);
+                    return (
+                      <div
+                        key={crossing.to}
+                        className="absolute z-20 -translate-1/2 rounded-full bg-marquee px-2.5 py-1 text-xs font-medium whitespace-nowrap text-background shadow-sm"
+                        style={{ left: middle.x, top: middle.y }}
+                      >
+                        {t.crossedTo(
+                          earthLabel(crossing.to),
+                          titleOf(WORK_BY_ID.get(crossing.work)!),
+                        )}
+                      </div>
+                    );
+                  })}
+                {/* Each Earth's name, on its edge. */}
+                {CIRCLES.map((c) => {
+                  const at = labelAnchor(c);
+                  const count = placed.filter((p) => p.character.earth === c.earth).length;
+                  return (
+                    <div
+                      key={c.earth}
+                      className="absolute z-10 flex -translate-1/2 flex-col items-center rounded-full border border-tint/10 bg-card px-3 py-1 text-center shadow-sm"
+                      style={{ left: at.x, top: at.y }}
+                    >
+                      <span className="flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap">
+                        <span className={`size-2 rounded-full ${EARTH_META[c.earth].colorClass}`} />
+                        {earthLabel(c.earth)}
+                        {count > 0 && (
+                          <span className="font-normal text-muted-foreground tabular-nums">
+                            {count}
+                          </span>
+                        )}
+                      </span>
+                      <span className="text-[0.6875rem] whitespace-nowrap text-muted-foreground">
+                        {t.earthHome[c.earth]}
+                      </span>
+                    </div>
                   );
                 })}
-            </svg>
-            {placed
-              .filter((p) => p.character.id === currentId)
-              .flatMap((p) => p.crossings.map((crossing) => ({ p, crossing })))
-              .map(({ p, crossing }) => {
-                const { middle } = crossingPath(p, CIRCLE_BY_EARTH.get(crossing.to)!);
-                return (
-                  <div
-                    key={crossing.to}
-                    className="absolute z-20 -translate-1/2 rounded-full bg-marquee px-2.5 py-1 text-xs font-medium whitespace-nowrap text-background shadow-sm"
-                    style={{ left: middle.x, top: middle.y }}
-                  >
-                    {t.crossedTo(earthLabel(crossing.to), titleOf(WORK_BY_ID.get(crossing.work)!))}
-                  </div>
-                );
-              })}
-            {/* Each Earth's name, on its edge. */}
-            {CIRCLES.map((c) => {
-              const at = labelAnchor(c);
-              const count = placed.filter((p) => p.character.earth === c.earth).length;
-              return (
-                <div
-                  key={c.earth}
-                  className="absolute z-10 flex -translate-1/2 flex-col items-center rounded-full border border-tint/10 bg-card px-3 py-1 text-center shadow-sm"
-                  style={{ left: at.x, top: at.y }}
-                >
-                  <span className="flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap">
-                    <span className={`size-2 rounded-full ${EARTH_META[c.earth].colorClass}`} />
-                    {earthLabel(c.earth)}
-                    {count > 0 && (
-                      <span className="font-normal text-muted-foreground tabular-nums">
-                        {count}
-                      </span>
-                    )}
-                  </span>
-                  <span className="text-[0.6875rem] whitespace-nowrap text-muted-foreground">
-                    {t.earthHome[c.earth]}
-                  </span>
-                </div>
-              );
-            })}
-            {placed.map((p) => (
-              <Icon
-                key={p.character.id}
-                character={p.character}
-                x={p.x}
-                y={p.y}
-                current={p.character.id === currentId}
-                onPick={onPick}
-              />
-            ))}
-          </div>
-        </TransformComponent>
+                {placed.map((p) => (
+                  <Icon
+                    key={p.character.id}
+                    character={p.character}
+                    x={p.x}
+                    y={p.y}
+                    current={p.character.id === currentId}
+                    onPick={onPick}
+                  />
+                ))}
+              </div>
+            </TransformComponent>
+            {/* The map's zoom controls: fitting goes back to the whole
+                diagram, as it opens. */}
+            <ZoomFab
+              zoom={zoom}
+              minZoom={scale * 0.8}
+              maxZoom={MAX_ZOOM}
+              onZoomIn={() => utils.zoomIn(0.25, motionMs(200))}
+              onZoomOut={() => utils.zoomOut(0.25, motionMs(200))}
+              onFit={() => utils.setTransform(x, y, scale, motionMs(200))}
+            />
+          </>
+        )}
       </TransformWrapper>
     </main>
   );
