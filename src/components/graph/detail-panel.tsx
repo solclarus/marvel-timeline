@@ -171,9 +171,9 @@ export function DetailPanel({
     // stopping above the command bar; narrower, it floats across the top.
     <div
       data-slot="detail-card"
-      className="pointer-events-none fixed inset-x-0 top-4 z-30 px-4 sm:top-6 md:pr-24 lg:top-4 lg:right-auto lg:left-4 lg:w-lg lg:px-0 lg:pr-0 xl:top-20"
+      className="pointer-events-none fixed inset-x-0 top-4 z-30 px-4 sm:top-6 lg:top-4 lg:right-auto lg:left-4 lg:w-lg lg:px-0 lg:pr-0 xl:top-20"
     >
-      <div className="mx-auto max-w-4xl lg:max-w-none">
+      <div>
         {/* The card floats in and out once; moving to another work or route
             only replays its contents, so it stays in place. */}
         <AnimatePresence>

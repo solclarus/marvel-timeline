@@ -20,11 +20,11 @@ const EPSILON = 0.001;
 export function ZoomFab({ zoom, minZoom, maxZoom, onZoomIn, onZoomOut, onFit }: Props) {
   const { t } = useI18n();
   return (
-    // Desktop only: phones pinch to zoom. Top-right, out of the way of the
-    // command bar.
+    // Desktop only: phones pinch to zoom. Bottom-right, beside the centred
+    // command bar, clear of the card across the top.
     <FabBar
-      from="top"
-      className="fixed top-6 right-6 z-40 hidden flex-col md:flex lg:top-auto lg:right-4 lg:bottom-4"
+      from="bottom"
+      className="fixed right-6 bottom-6 z-40 hidden flex-col md:flex lg:right-4 lg:bottom-4"
     >
       <Button
         variant="ghost"
