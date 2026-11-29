@@ -128,6 +128,13 @@
   html {
     @apply font-sans;
   }
+  /* The page itself never scrolls (the map pans, the list scrolls inside
+     its own box), so it doesn't rubber-band either: past the list's end a
+     bounce would show the page's lighter ground and jolt the bars. */
+  html,
+  body {
+    overscroll-behavior: none;
+  }
   /* Anything that can be clicked says so. */
   button:not(:disabled),
   a[href],

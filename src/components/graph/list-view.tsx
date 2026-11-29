@@ -96,7 +96,7 @@ export function ListView({
   return (
     <main
       className={cn(
-        "h-dvh overflow-y-auto bg-canvas px-3 transition-[padding] duration-200 sm:px-6 lg:pr-28",
+        "h-dvh overflow-y-auto overscroll-contain bg-canvas px-3 transition-[padding] duration-200 sm:px-6 lg:pr-28",
         // Room below the last row for the command bar (and the selection bar).
         selecting ? "pb-44 lg:pb-24" : "pb-28 lg:pb-8",
         // Under the card, or beside it where it's a sidebar; on wide
