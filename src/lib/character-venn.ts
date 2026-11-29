@@ -9,8 +9,10 @@ import type { EarthId } from "@/data/works";
 // arrow leads there.
 
 export const CANVAS = { width: 1680, height: 1440 };
-// An icon and its name below take one slot.
-export const SLOT = { width: 76, height: 70 };
+// Icons are placed by their centre, on an even triangular grid: each this
+// far from its neighbours every way, wide enough for their names below.
+export const ICON = 44;
+export const SPACING = 76;
 
 export interface Circle {
   earth: EarthId;
@@ -89,17 +91,16 @@ export interface Placed {
   y: number;
 }
 
-// How far inside its circle an icon's centre must sit, so it never
-// straddles the edge.
-const INSIDE = 30;
+// How far inside its circle an icon's centre must sit: its radius and a
+// little, so the icon never straddles the edge.
+const INSIDE = ICON / 2 + 8;
 
 const distance = (x: number, y: number, c: { x: number; y: number }) =>
   Math.hypot(x - c.x, y - c.y);
 
-// `count` points spread evenly over a circle: a staggered grid of slots,
-// as widely spaced as still fits that many inside, centred on the circle.
-// Rows a slot's height apart, each offset half a slot's width from the
-// last, so no two icons can overlap however they're placed. If the
+// `count` points spread evenly over a circle: a triangular grid of icon
+// centres, the same distance apart every way, as widely spaced as still
+// fits that many inside, centred on the circle. If the
 // widest grid holds a few more, the outermost go. They keep to the inner
 // part of the circle, drawn toward its middle, and spread nearer its edge
 // only when that many need the room.
@@ -107,8 +108,8 @@ export function evenSlots(circle: Circle, count: number): { x: number; y: number
   if (count === 0) return [];
   if (count === 1) return [{ x: circle.x, y: circle.y }];
   const gridOf = (room: number, scale: number, shift: number) => {
-    const w = SLOT.width * scale;
-    const h = SLOT.height * scale;
+    const w = SPACING * scale;
+    const h = ((SPACING * Math.sqrt(3)) / 2) * scale;
     const points: { x: number; y: number }[] = [];
     const rows = Math.ceil(room / h) + 1;
     for (let row = -rows; row <= rows; row++) {

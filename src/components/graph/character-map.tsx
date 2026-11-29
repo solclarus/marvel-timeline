@@ -9,7 +9,8 @@ import {
   crossingPath,
   labelAnchor,
   placeCharacters,
-  SLOT,
+  ICON,
+  SPACING,
 } from "@/lib/character-venn";
 import { WORK_BY_ID } from "@/lib/graph/relations";
 import { useI18n } from "@/lib/i18n";
@@ -216,7 +217,8 @@ function Icon({
       aria-pressed={current}
       title={name}
       className="group absolute flex flex-col items-center gap-1 rounded-item focus-visible:outline-none"
-      style={{ left: x - SLOT.width / 2, top: y - 24, width: SLOT.width }}
+      // The icon's centre on its point; its name hangs below.
+      style={{ left: x - SPACING / 2, top: y - ICON / 2, width: SPACING }}
     >
       <span aria-hidden className="relative">
         <Portrait

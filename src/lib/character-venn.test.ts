@@ -5,7 +5,7 @@ import { CHARACTER_BY_ID, CHARACTERS } from "@/data/characters";
 import { CROSSINGS } from "@/data/crossings";
 import { earthsOf, WORKS } from "@/data/works";
 
-import { CANVAS, CIRCLES, LABEL, labelAnchor, placeCharacters, SLOT } from "./character-venn";
+import { CANVAS, CIRCLES, LABEL, labelAnchor, placeCharacters, SPACING } from "./character-venn";
 
 const circle = (earth: string) => CIRCLES.find((c) => c.earth === earth)!;
 
@@ -81,11 +81,11 @@ describe("the characters' Earths", () => {
     expect(farther.map((p) => p.character.id)).toEqual([]);
   });
 
-  it("never let two icons overlap", () => {
+  it("keep icons the grid's spacing apart", () => {
     const overlapping = placed.flatMap((p, i) =>
       placed
         .slice(i + 1)
-        .filter((q) => Math.abs(p.x - q.x) < SLOT.width && Math.abs(p.y - q.y) < SLOT.height)
+        .filter((q) => Math.hypot(p.x - q.x, p.y - q.y) < SPACING - 0.5)
         .map((q) => `${p.character.id} / ${q.character.id}`),
     );
     expect(overlapping).toEqual([]);
