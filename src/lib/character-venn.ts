@@ -1,18 +1,14 @@
-import { APPEARANCES } from "@/data/appearances";
 import { CHARACTERS, type Character, type Team } from "@/data/characters";
-import { earthsOf, type EarthId } from "@/data/works";
-import { WORK_BY_ID } from "@/lib/graph/relations";
+import { CROSSINGS, type Crossing } from "@/data/crossings";
+import type { EarthId } from "@/data/works";
 
-// The characters view as a Venn diagram: each Earth a circle, the MCU's
-// large in the middle with the others overlapping it, and each character
-// an icon in their Earth's circle. Someone who crossed into another Earth's
-// story sits where the two circles overlap: the MCU's, if they came there
-// (Fox's X-Men in Deadpool & Wolverine, the Spider-Men of No Way Home),
-// else the Earth they visited most (Miles and Gwen, in each other's films).
-// The MCU's own stay in its circle: its multiverse films list other Earths
-// because visitors came to it.
+// The characters view: each Earth a circle, apart from the others, with
+// its characters inside: the MCU's large in the middle, the rest around it.
+// Everyone sits only in their own Earth's; those who crossed onto another
+// on screen (src/data/crossings.ts) sit on the side facing it, and an
+// arrow leads there.
 
-export const CANVAS = { width: 1184, height: 1332 };
+export const CANVAS = { width: 1680, height: 1440 };
 // An icon and its name below take one slot.
 export const SLOT = { width: 76, height: 70 };
 
@@ -21,134 +17,208 @@ export interface Circle {
   x: number;
   y: number;
   r: number;
+  // Where its name sits on its edge, in degrees (0 is right, 90 down).
+  label: number;
 }
 
-// Laid out by hand: the MCU's in the middle; around it, overlapping it, the
-// Earths whose people came to it; Miles' and Gwen's apart, overlapping each
-// other. An Earth not listed here gets no circle (and its characters none):
-// add it when its first character is.
+const MCU_AT = { x: 830, y: 740, r: 420 };
+// A circle `gap` beyond the MCU's edge, in the direction `angle`.
+function around(earth: EarthId, angle: number, r: number, gap = 56): Circle {
+  const d = MCU_AT.r + r + gap;
+  const a = (angle * Math.PI) / 180;
+  return {
+    earth,
+    x: Math.round(MCU_AT.x + d * Math.cos(a)),
+    y: Math.round(MCU_AT.y + d * Math.sin(a)),
+    r,
+    label: angle,
+  };
+}
+
+// Laid out by hand, every Earth the works are set on (but "multiverse",
+// which is none): the MCU's in the middle, the others around it, the
+// Spider-Men's Earths on the right, the Spider-Verse's in a row above,
+// those with no characters yet small. A new Earth needs a place here; a
+// test checks none overlap.
 export const CIRCLES: Circle[] = [
-  { earth: "616", x: 613, y: 810, r: 420 },
-  { earth: "10005", x: 280, y: 530, r: 190 },
-  { earth: "96283", x: 935, y: 540, r: 160 },
-  { earth: "120703", x: 939, y: 1083, r: 150 },
-  { earth: "688", x: 291, y: 1080, r: 120 },
-  { earth: "1610", x: 573, y: 200, r: 110 },
-  { earth: "65", x: 653, y: 200, r: 110 },
+  { earth: "616", ...MCU_AT, label: 90 },
+  around("10005", -142, 160),
+  around("96283", -36, 140),
+  around("120703", 38, 130),
+  around("688", 142, 100),
+  around("838", 180, 70),
+  around("89521", 163, 70),
+  around("26320", 120, 70),
+  around("701306", 100, 70),
+  around("121698", 80, 70),
+  around("828", 60, 70),
+  around("86445", 0, 70),
+  { earth: "1610", x: MCU_AT.x - 125, y: 165, r: 95, label: 180 },
+  // Its name above, clear of Earth-42 beside it.
+  { earth: "65", x: MCU_AT.x + 125, y: 165, r: 95, label: -90 },
+  { earth: "42", x: MCU_AT.x + 390, y: 165, r: 70, label: 0 },
 ];
 
 const CIRCLE_BY_EARTH = new Map(CIRCLES.map((c) => [c.earth, c]));
 
+// Where an Earth's name sits: outside its edge, at its circle's label
+// angle, clear of the icons inside: half the label's height beyond the edge,
+// and half its width more as the angle turns sideways.
+export const LABEL = { width: 220, height: 36 };
+export function labelAnchor(circle: Circle) {
+  const a = (circle.label * Math.PI) / 180;
+  const r = circle.r + 22 + 64 * Math.abs(Math.cos(a));
+  return { x: circle.x + Math.cos(a) * r, y: circle.y + Math.sin(a) * r };
+}
+
 // Where each corner of the MCU gathers in its circle: the Spider-Man's
 // people toward the other Spider-Men's Earths, the Guardians up top, the
 // streets low on the left, the Avengers in the middle.
-const MCU = CIRCLE_BY_EARTH.get("616")!;
 const TEAM_ANCHORS: Record<Team, { x: number; y: number }> = {
-  "spider-man": { x: MCU.x + 250, y: MCU.y + 60 },
-  guardians: { x: MCU.x, y: MCU.y - 260 },
-  street: { x: MCU.x - 210, y: MCU.y + 230 },
-  avengers: { x: MCU.x - 30, y: MCU.y + 10 },
+  "spider-man": { x: MCU_AT.x + 250, y: MCU_AT.y + 20 },
+  guardians: { x: MCU_AT.x, y: MCU_AT.y - 260 },
+  street: { x: MCU_AT.x - 210, y: MCU_AT.y + 230 },
+  avengers: { x: MCU_AT.x - 30, y: MCU_AT.y + 10 },
 };
-
-// The other Earth a character sits in, if any.
-export function visitedEarth(character: Character): EarthId | null {
-  if (character.earth === "616") return null;
-  const { main = [], cameo = [] } = APPEARANCES[character.id] ?? {};
-  const counts = new Map<EarthId, number>();
-  for (const id of [...main, ...cameo]) {
-    for (const earth of earthsOf(WORK_BY_ID.get(id)!)) {
-      if (earth !== character.earth && CIRCLE_BY_EARTH.has(earth)) {
-        counts.set(earth, (counts.get(earth) ?? 0) + 1);
-      }
-    }
-  }
-  if (counts.has("616")) return "616";
-  const [top] = [...counts].sort((a, b) => b[1] - a[1]);
-  return top?.[0] ?? null;
-}
 
 export interface Placed {
   character: Character;
-  visited: EarthId | null;
+  // Where they crossed to, if they did.
+  crossing: Crossing | null;
   x: number;
   y: number;
 }
 
-// How far inside a circle an icon's centre must sit, and how far outside
-// one it doesn't belong to, so it never straddles an edge.
-const INSIDE = 28;
-const OUTSIDE = 26;
-// Candidate points, this far apart.
-const STEP = 6;
+// How far inside its circle an icon's centre must sit, so it never
+// straddles the edge.
+const INSIDE = 30;
 
 const distance = (x: number, y: number, c: { x: number; y: number }) =>
   Math.hypot(x - c.x, y - c.y);
 
-// Places every character with a circle. Each region (one Earth's circle
-// alone, or two overlapping) takes points inside it and outside the rest,
-// nearest its middle first, each clear of every icon placed so far: the
-// overlaps first (they're the smallest), then the Earths and the MCU's
-// teams from fewest people to most, each gathering round its anchor.
-export function placeCharacters(): Placed[] {
-  // A region, and for the MCU's circle each team in it, gathering around
-  // its own anchor.
-  const regions = new Map<
-    string,
-    { earths: EarthId[]; characters: Character[]; anchor?: { x: number; y: number } }
-  >();
-  for (const character of CHARACTERS) {
-    if (!CIRCLE_BY_EARTH.has(character.earth)) continue;
-    const visited = visitedEarth(character);
-    const earths = visited ? [character.earth, visited].sort() : [character.earth];
-    const team = !visited && character.team;
-    const key = [...earths, team || ""].join("&");
-    const region = regions.get(key) ?? {
-      earths,
-      characters: [],
-      anchor: team ? TEAM_ANCHORS[team] : undefined,
-    };
-    region.characters.push(character);
-    regions.set(key, region);
-  }
-  const ordered = [...regions.values()].sort(
-    (a, b) => b.earths.length - a.earths.length || a.characters.length - b.characters.length,
-  );
-
-  const placed: Placed[] = [];
-  const clear = (x: number, y: number) =>
-    placed.every((q) => Math.abs(x - q.x) >= SLOT.width || Math.abs(y - q.y) >= SLOT.height);
-  for (const { earths, characters, anchor } of ordered) {
-    const inside = earths.map((e) => CIRCLE_BY_EARTH.get(e)!);
-    const outside = CIRCLES.filter((c) => !earths.includes(c.earth));
-    // The middle of the region; for an overlap, the middle of the lens
-    // along the line between the centres.
-    const [a, b] = inside;
-    const t = b ? (distance(a.x, a.y, b) + a.r - b.r) / (2 * distance(a.x, a.y, b)) : 0;
-    const middle = anchor ?? (b ? { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t } : a);
-    const candidates: { x: number; y: number }[] = [];
-    for (let x = 0; x < CANVAS.width; x += STEP) {
-      for (let y = 0; y < CANVAS.height; y += STEP) {
-        if (
-          inside.every((c) => distance(x, y, c) <= c.r - INSIDE) &&
-          outside.every((c) => distance(x, y, c) >= c.r + OUTSIDE)
-        ) {
-          candidates.push({ x, y });
-        }
+// `count` points spread evenly over a circle: a staggered grid of slots,
+// as widely spaced as still fits that many inside, centred on the circle.
+// Rows a slot's height apart, each offset half a slot's width from the
+// last, so no two icons can overlap however they're placed. If the
+// widest grid holds a few more, the outermost go. They keep to the inner
+// part of the circle, drawn toward its middle, and spread nearer its edge
+// only when that many need the room.
+export function evenSlots(circle: Circle, count: number): { x: number; y: number }[] {
+  if (count === 0) return [];
+  if (count === 1) return [{ x: circle.x, y: circle.y }];
+  const gridOf = (room: number, scale: number, shift: number) => {
+    const w = SLOT.width * scale;
+    const h = SLOT.height * scale;
+    const points: { x: number; y: number }[] = [];
+    const rows = Math.ceil(room / h) + 1;
+    for (let row = -rows; row <= rows; row++) {
+      const y = (row + shift) * h;
+      const offset = (row % 2 === 0 ? 0 : w / 2) + shift * w;
+      const cols = Math.ceil(room / w) + 1;
+      for (let col = -cols; col <= cols; col++) {
+        const x = col * w + offset;
+        if (Math.hypot(x, y) <= room) points.push({ x: circle.x + x, y: circle.y + y });
       }
     }
-    candidates.sort((p, q) => distance(p.x, p.y, middle) - distance(q.x, q.y, middle));
-    let next = 0;
+    return points;
+  };
+  const fitsAt = (room: number) =>
+    [0, 0.25, 0.5].some((shift) => gridOf(room, 1, shift).length >= count);
+  let room = Math.round(circle.r * 0.85) - INSIDE;
+  while (!fitsAt(room) && room < circle.r - INSIDE) room += 4;
+  room = Math.min(room, circle.r - INSIDE);
+  const grid = (scale: number, shift: number) => gridOf(room, scale, shift);
+  // The widest spacing (a few grid offsets tried at each) that still fits.
+  let best = grid(1, 0);
+  for (let scale = 1; scale < 4; scale += 0.01) {
+    const fits = [0, 0.25, 0.5]
+      .map((shift) => grid(scale, shift))
+      .filter((points) => points.length >= count)
+      .sort((p, q) => p.length - q.length)[0];
+    if (!fits) break;
+    best = fits;
+  }
+  if (best.length < count) throw new Error(`No room for ${count} on Earth-${circle.earth}`);
+  return best
+    .sort((p, q) => distance(p.x, p.y, circle) - distance(q.x, q.y, circle))
+    .slice(0, count);
+}
+
+// Places every character with a circle on slots spread evenly over it (see
+// evenSlots), in groups: those who crossed first, taking the slots on the
+// side facing where they went; then each Earth's others and each of the
+// MCU's teams, from fewest to most, the free slots nearest their team's
+// anchor.
+export function placeCharacters(): Placed[] {
+  const crossingOf = new Map(CROSSINGS.map((c) => [c.character, c]));
+  const groups = new Map<
+    string,
+    { circle: Circle; anchor: { x: number; y: number }; characters: Character[]; crossed: boolean }
+  >();
+  for (const character of CHARACTERS) {
+    const circle = CIRCLE_BY_EARTH.get(character.earth);
+    if (!circle) continue;
+    const crossing = crossingOf.get(character.id);
+    const target = crossing && CIRCLE_BY_EARTH.get(crossing.to);
+    const key = target
+      ? `${circle.earth}>${target.earth}`
+      : `${circle.earth}:${character.team ?? ""}`;
+    let anchor: { x: number; y: number } = circle;
+    if (target) {
+      const d = distance(target.x, target.y, circle);
+      anchor = {
+        x: circle.x + ((target.x - circle.x) / d) * circle.r,
+        y: circle.y + ((target.y - circle.y) / d) * circle.r,
+      };
+    } else if (character.team && circle.earth === "616") {
+      anchor = TEAM_ANCHORS[character.team];
+    }
+    const group = groups.get(key) ?? { circle, anchor, characters: [], crossed: !!target };
+    group.characters.push(character);
+    groups.set(key, group);
+  }
+  const ordered = [...groups.values()].sort(
+    (a, b) => Number(b.crossed) - Number(a.crossed) || a.characters.length - b.characters.length,
+  );
+
+  // Each circle's slots, for as many as live there.
+  const free = new Map<EarthId, { x: number; y: number }[]>();
+  for (const circle of CIRCLES) {
+    const count = CHARACTERS.filter((c) => c.earth === circle.earth).length;
+    free.set(circle.earth, evenSlots(circle, count));
+  }
+  const placed: Placed[] = [];
+  for (const { circle, anchor, characters } of ordered) {
+    const slots = free.get(circle.earth)!;
     for (const character of characters) {
-      while (next < candidates.length && !clear(candidates[next].x, candidates[next].y)) next++;
-      const slot = candidates[next];
-      if (!slot) throw new Error(`No room for ${character.id} in ${earths.join(" & ")}`);
-      placed.push({
-        character,
-        visited: earths.find((e) => e !== character.earth) ?? null,
-        x: slot.x,
-        y: slot.y,
-      });
+      slots.sort((p, q) => distance(p.x, p.y, anchor) - distance(q.x, q.y, anchor));
+      const slot = slots.shift()!;
+      placed.push({ character, crossing: crossingOf.get(character.id) ?? null, ...slot });
     }
   }
   return placed;
+}
+
+// The arrow from a character to the Earth they crossed to: from the edge of
+// their icon to the edge of that circle, bowed a little to one side.
+export function crossingPath(from: { x: number; y: number }, to: Circle) {
+  const d = distance(from.x, from.y, to);
+  const ux = (to.x - from.x) / d;
+  const uy = (to.y - from.y) / d;
+  const start = { x: from.x + ux * 26, y: from.y + uy * 26 };
+  const end = { x: to.x - ux * (to.r + 6), y: to.y - uy * (to.r + 6) };
+  const length = Math.hypot(end.x - start.x, end.y - start.y);
+  const bow = Math.min(40, length * 0.15);
+  const control = {
+    x: (start.x + end.x) / 2 - uy * bow,
+    y: (start.y + end.y) / 2 + ux * bow,
+  };
+  return {
+    d: `M ${start.x} ${start.y} Q ${control.x} ${control.y} ${end.x} ${end.y}`,
+    // Halfway along the curve, for a label.
+    middle: {
+      x: (start.x + 2 * control.x + end.x) / 4,
+      y: (start.y + 2 * control.y + end.y) / 4,
+    },
+  };
 }
