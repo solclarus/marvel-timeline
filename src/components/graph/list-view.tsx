@@ -25,8 +25,8 @@ interface Props {
   cardShown: boolean;
 }
 
-// The map as a scrolling list, for small screens: every work in the view
-// mode's order, split by saga or decade. Picking one highlights its
+// The map as a scrolling list: every work in the view mode's order, split
+// by saga or decade, in as many columns as the screen has room for. Picking one highlights its
 // relatives in place, the way the map does.
 export function ListView({
   mode,
@@ -99,11 +99,14 @@ export function ListView({
         "h-dvh overflow-y-auto bg-canvas px-3 transition-[padding] duration-200 sm:px-6 lg:pr-28",
         // Room below the last row for the command bar (and the selection bar).
         selecting ? "pb-44 lg:pb-24" : "pb-28 lg:pb-8",
-        // Under the card, or beside it where it's a sidebar.
-        cardShown ? "pt-36 sm:pt-44 lg:pt-4 lg:pl-136" : "pt-4",
+        // Under the card, or beside it where it's a sidebar; on wide
+        // screens, below the search at the top right too.
+        cardShown ? "pt-36 sm:pt-44 lg:pt-20 lg:pl-136" : "pt-4 lg:pt-20",
       )}
     >
-      <div className="mx-auto flex max-w-2xl flex-col gap-6">
+      {/* As many columns as the room allows: one on a phone or beside the
+          card, two or three on a wide screen. Rows read across, in order. */}
+      <div className="@container mx-auto flex w-full max-w-7xl flex-col gap-6">
         <div className="-mb-3 flex justify-end px-1">
           <button
             type="button"
@@ -133,7 +136,7 @@ export function ListView({
                 />
               )}
             </div>
-            <ol className="flex flex-col gap-1">
+            <ol className="grid grid-cols-1 gap-1 @3xl:grid-cols-2 @6xl:grid-cols-3">
               {section.works.map((work) => (
                 <WorkRow
                   key={work.id}
