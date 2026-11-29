@@ -39,7 +39,10 @@ export type EarthId =
   | "121698"
   | "86445"
   | "89521"
-  | "multiverse";
+  | "multiverse"
+  // Not an Earth: the TVA, outside time. No work is set there; it's for
+  // the characters view, where its staff live and Loki crosses to it.
+  | "tva";
 
 // `cardClass` colors the outline of the card around an Earth's works; the
 // class names are spelled out in full so Tailwind can see them.
@@ -124,6 +127,11 @@ export const EARTH_META: Record<EarthId, { label: string; colorClass: string; ca
       label: "Multiverse",
       colorClass: "bg-fuchsia-500",
       cardClass: "border-fuchsia-500/70",
+    },
+    tva: {
+      label: "TVA",
+      colorClass: "bg-orange-800",
+      cardClass: "border-orange-800/70",
     },
   };
 

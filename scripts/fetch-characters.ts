@@ -69,6 +69,15 @@ if (failures.length > 0) {
 // Each character's works, in the works' own order: only those set on the
 // character's Earth, so a What If variant or a crossover's other Earths
 // don't count.
+// Whether a work can hold this character: one set on their Earth (so a
+// What If variant or a crossover's other Earths don't count), save any
+// listed as another version's. The TVA's staff, outside time, may turn
+// up anywhere.
+function setOn(work: (typeof WORKS)[number], character: (typeof CHARACTERS)[number]) {
+  if (character.notIn?.includes(work.id)) return false;
+  return character.earth === "tva" || earthsOf(work).includes(character.earth);
+}
+
 // Each character's portrait: the photo of the actor who plays them in the
 // most works (TMDB has no pictures of characters themselves).
 const lines: string[] = [];
@@ -79,7 +88,7 @@ for (const character of CHARACTERS) {
   const byActor = new Map<string, { works: number; profile?: string }>();
   for (const work of WORKS) {
     const cast = casts.get(work.id);
-    if (!cast || !earthsOf(work).includes(character.earth)) continue;
+    if (!cast || !setOn(work, character)) continue;
     const appearance = appearanceIn(cast, character);
     if (!appearance) continue;
     found[appearance].push(work.id);
