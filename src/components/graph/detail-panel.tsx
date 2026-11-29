@@ -8,6 +8,7 @@ import {
   Earth,
   Library,
   ListOrdered,
+  MoveRight,
   MonitorPlay,
   Shapes,
   Signpost,
@@ -18,6 +19,7 @@ import { AnimatePresence, type Variants } from "motion/react";
 import * as m from "motion/react-m";
 
 import { CHARACTER_BY_ID, type Character } from "@/data/characters";
+import { CROSSINGS } from "@/data/crossings";
 import { PROVIDER_INFO, PROVIDERS } from "@/data/providers";
 import { ROUTES } from "@/data/routes";
 import {
@@ -670,7 +672,8 @@ function CastList({
 }
 
 function CharacterHeader({ character, count }: { character: Character; count: number }) {
-  const { t, locale, earthLabel } = useI18n();
+  const { t, locale, earthLabel, titleOf } = useI18n();
+  const crossing = CROSSINGS.find((c) => c.character === character.id);
   return (
     <m.div
       variants={CONTENTS}
@@ -697,6 +700,16 @@ function CharacterHeader({ character, count }: { character: Character; count: nu
           {earthLabel(character.earth)}
           <span className="tabular-nums">· {t.appearsIn(count)}</span>
         </m.span>
+        {/* Where they crossed to, on screen. */}
+        {crossing && (
+          <m.span variants={ITEM} className="flex items-center gap-1.5 text-xs text-marquee">
+            <MoveRight className="size-3.5 shrink-0" aria-hidden />
+            <span
+              className={`size-2 shrink-0 rounded-full ${EARTH_META[crossing.to].colorClass}`}
+            />
+            {t.crossedTo(earthLabel(crossing.to), titleOf(WORK_BY_ID.get(crossing.work)!))}
+          </m.span>
+        )}
       </span>
     </m.div>
   );

@@ -1,41 +1,93 @@
 import { describe, expect, it } from "vitest";
 
-import { CHARACTERS } from "@/data/characters";
+import { APPEARANCES } from "@/data/appearances";
+import { CHARACTER_BY_ID, CHARACTERS } from "@/data/characters";
+import { CROSSINGS } from "@/data/crossings";
+import { earthsOf, WORKS } from "@/data/works";
 
-import { CIRCLES, placeCharacters, SLOT, visitedEarth } from "./character-venn";
+import { CANVAS, CIRCLES, LABEL, labelAnchor, placeCharacters, SLOT } from "./character-venn";
 
-const byId = (id: string) => CHARACTERS.find((c) => c.id === id)!;
+const circle = (earth: string) => CIRCLES.find((c) => c.earth === earth)!;
 
-describe("the characters' Venn diagram", () => {
-  it("puts visitors where their Earth overlaps the one they came to", () => {
-    expect(visitedEarth(byId("logan"))).toBe("616");
-    expect(visitedEarth(byId("peter-parker-raimi"))).toBe("616");
-    expect(visitedEarth(byId("miles-morales"))).toBe("65");
-    expect(visitedEarth(byId("storm"))).toBe(null);
-    // The MCU's own stay home.
-    expect(visitedEarth(byId("peter-parker"))).toBe(null);
+describe("the characters' Earths", () => {
+  it("are circles apart from each other, on the canvas", () => {
+    const outside = CIRCLES.filter(
+      (a) =>
+        a.x - a.r < 0 || a.x + a.r > CANVAS.width || a.y - a.r < 0 || a.y + a.r > CANVAS.height,
+    );
+    expect(outside.map((c) => c.earth)).toEqual([]);
+    const touching = CIRCLES.flatMap((a, i) =>
+      CIRCLES.slice(i + 1)
+        .filter((b) => Math.hypot(a.x - b.x, a.y - b.y) <= a.r + b.r)
+        .map((b) => `${a.earth} / ${b.earth}`),
+    );
+    expect(touching).toEqual([]);
+  });
+
+  it("keep every Earth's name on the canvas", () => {
+    const off = CIRCLES.filter((c) => {
+      const at = labelAnchor(c);
+      return (
+        at.x - LABEL.width / 2 < 0 ||
+        at.x + LABEL.width / 2 > CANVAS.width ||
+        at.y - LABEL.height / 2 < 0 ||
+        at.y + LABEL.height / 2 > CANVAS.height
+      );
+    });
+    expect(off.map((c) => c.earth)).toEqual([]);
+  });
+
+  it("include every Earth the works are set on", () => {
+    const earths = new Set(WORKS.flatMap((w) => earthsOf(w)));
+    earths.delete("multiverse");
+    const missing = [...earths].filter((e) => !CIRCLES.some((c) => c.earth === e));
+    expect(missing).toEqual([]);
+  });
+
+  it("list crossings to another Earth with a circle, in a work the character is in", () => {
+    for (const { character, to, work } of CROSSINGS) {
+      const c = CHARACTER_BY_ID.get(character);
+      expect(c?.id).toBe(character);
+      expect(to).not.toBe(c!.earth);
+      expect(CIRCLES.map((k) => k.earth)).toContain(to);
+      const { main, cameo = [] } = APPEARANCES[character];
+      expect([...main, ...cameo]).toContain(work);
+    }
   });
 
   const placed = placeCharacters();
-  const circle = (earth: string) => CIRCLES.find((c) => c.earth === earth)!;
-  const inside = (p: { x: number; y: number }, earth: string) =>
-    Math.hypot(p.x - circle(earth).x, p.y - circle(earth).y) < circle(earth).r;
 
-  it("places every character with a circle, in theirs, and nowhere else", () => {
+  it("place every character with a circle in their own, and only there", () => {
     const withCircle = CHARACTERS.filter((c) => CIRCLES.some((k) => k.earth === c.earth));
     expect(placed).toHaveLength(withCircle.length);
-    for (const p of placed) {
-      const earths = [p.character.earth, ...(p.visited ? [p.visited] : [])];
-      const wrong = CIRCLES.filter((c) => inside(p, c.earth) !== earths.includes(c.earth));
-      expect(wrong.map((c) => `${p.character.id} / ${c.earth}`)).toEqual([]);
-    }
+    const wrong = placed.flatMap((p) =>
+      CIRCLES.filter(
+        (c) => Math.hypot(p.x - c.x, p.y - c.y) < c.r !== (c.earth === p.character.earth),
+      ).map((c) => `${p.character.id} / ${c.earth}`),
+    );
+    expect(wrong).toEqual([]);
   });
 
-  it("never lets two icons overlap", () => {
-    for (const [i, p] of placed.entries()) {
-      for (const q of placed.slice(i + 1)) {
-        expect(Math.abs(p.x - q.x) >= SLOT.width || Math.abs(p.y - q.y) >= SLOT.height).toBe(true);
-      }
-    }
+  it("seat those who crossed nearer where they went than the rest of their Earth", () => {
+    const farther = placed
+      .filter((p) => p.crossing)
+      .filter((p) => {
+        const to = circle(p.crossing!.to);
+        const d = (q: { x: number; y: number }) => Math.hypot(q.x - to.x, q.y - to.y);
+        return placed.some(
+          (q) => !q.crossing && q.character.earth === p.character.earth && d(q) < d(p),
+        );
+      });
+    expect(farther.map((p) => p.character.id)).toEqual([]);
+  });
+
+  it("never let two icons overlap", () => {
+    const overlapping = placed.flatMap((p, i) =>
+      placed
+        .slice(i + 1)
+        .filter((q) => Math.abs(p.x - q.x) < SLOT.width && Math.abs(p.y - q.y) < SLOT.height)
+        .map((q) => `${p.character.id} / ${q.character.id}`),
+    );
+    expect(overlapping).toEqual([]);
   });
 });

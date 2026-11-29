@@ -3,7 +3,15 @@ import { TransformComponent, TransformWrapper } from "react-zoom-pan-pinch";
 
 import type { Character } from "@/data/characters";
 import { EARTH_META } from "@/data/works";
-import { CANVAS, CIRCLES, placeCharacters, SLOT, type Circle } from "@/lib/character-venn";
+import {
+  CANVAS,
+  CIRCLES,
+  crossingPath,
+  labelAnchor,
+  placeCharacters,
+  SLOT,
+} from "@/lib/character-venn";
+import { WORK_BY_ID } from "@/lib/graph/relations";
 import { useI18n } from "@/lib/i18n";
 import { useWide } from "@/lib/use-wide";
 import { cn } from "@/lib/utils";
@@ -18,36 +26,17 @@ interface Props {
   cardShown: boolean;
 }
 
-// The middle of the MCU's circle: Earth labels sit on the far side of their
-// circle from it (from each other, for a pair apart from it).
-const MCU = CIRCLES.find((c) => c.earth === "616")!;
+const CIRCLE_BY_EARTH = new Map(CIRCLES.map((c) => [c.earth, c]));
 
-function labelAnchor(circle: Circle) {
-  const partner =
-    circle.earth === "616"
-      ? null
-      : (CIRCLES.find(
-          (c) =>
-            c !== circle &&
-            c.earth !== "616" &&
-            Math.hypot(c.x - circle.x, c.y - circle.y) < c.r + circle.r,
-        ) ?? MCU);
-  // The MCU's own label goes under it.
-  const from = partner ?? { x: circle.x, y: circle.y - 1 };
-  const dx = circle.x - from.x;
-  const dy = circle.y - from.y;
-  const length = Math.hypot(dx, dy) || 1;
-  return { x: circle.x + (dx / length) * circle.r, y: circle.y + (dy / length) * circle.r };
-}
-
-// Who lives on which Earth, as a Venn diagram: each Earth a circle in its
-// color from the map, and each character an icon inside theirs; those who
-// crossed into another Earth's story sit where the two overlap (see
-// src/lib/character-venn.ts). It pans and zooms like the map. Another
-// Earth's version of someone is a character of their own. Picking one opens
-// their card, and rings them.
+// Who lives on which Earth: each Earth a circle in its color from the map,
+// apart from the others, and each character an icon inside theirs. Those
+// who crossed onto another Earth on screen sit on the side facing it, with
+// an arrow there (see src/lib/character-venn.ts); with their card open, the
+// arrow says in which work. It pans and zooms like the map. Another Earth's
+// version of someone is a character of their own. Picking one opens their
+// card, and rings them.
 export function CharacterMap({ currentId, onPick, cardShown }: Props) {
-  const { t, earthLabel } = useI18n();
+  const { t, earthLabel, titleOf } = useI18n();
   const wide = useWide();
   const placed = useMemo(() => placeCharacters(), []);
 
@@ -84,8 +73,7 @@ export function CharacterMap({ currentId, onPick, cardShown }: Props) {
           contentStyle={{ width: CANVAS.width, height: CANVAS.height }}
         >
           <div className="relative" style={{ width: CANVAS.width, height: CANVAS.height }}>
-            {/* The circles: a wash of each Earth's color, deeper where two
-                overlap, under an outline. */}
+            {/* The circles: a wash of each Earth's color under an outline. */}
             {CIRCLES.map((c) => (
               <div key={c.earth} aria-hidden>
                 <div
@@ -101,7 +89,63 @@ export function CharacterMap({ currentId, onPick, cardShown }: Props) {
                 />
               </div>
             ))}
-            {/* Each Earth's name, on its edge, away from the middle. */}
+            {/* Crossings: a smooth arrow from each who crossed to where they
+                went; the open card's bolder, saying in which work. */}
+            <svg
+              aria-hidden
+              className="pointer-events-none absolute inset-0 overflow-visible text-marquee"
+              width={CANVAS.width}
+              height={CANVAS.height}
+            >
+              <defs>
+                <marker
+                  id="crossing-head"
+                  viewBox="0 0 10 10"
+                  refX="8"
+                  refY="5"
+                  markerWidth="7"
+                  markerHeight="7"
+                  orient="auto-start-reverse"
+                >
+                  <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor" />
+                </marker>
+              </defs>
+              {placed
+                .filter((p) => p.crossing)
+                .map((p) => {
+                  const { d } = crossingPath(p, CIRCLE_BY_EARTH.get(p.crossing!.to)!);
+                  const current = p.character.id === currentId;
+                  return (
+                    <path
+                      key={p.character.id}
+                      d={d}
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={current ? 3 : 1.75}
+                      opacity={currentId && !current ? 0.35 : 0.9}
+                      markerEnd="url(#crossing-head)"
+                    />
+                  );
+                })}
+            </svg>
+            {placed
+              .filter((p) => p.crossing && p.character.id === currentId)
+              .map((p) => {
+                const { middle } = crossingPath(p, CIRCLE_BY_EARTH.get(p.crossing!.to)!);
+                return (
+                  <div
+                    key={p.character.id}
+                    className="absolute z-20 -translate-1/2 rounded-full bg-marquee px-2.5 py-1 text-xs font-medium whitespace-nowrap text-background shadow-sm"
+                    style={{ left: middle.x, top: middle.y }}
+                  >
+                    {t.crossedTo(
+                      earthLabel(p.crossing!.to),
+                      titleOf(WORK_BY_ID.get(p.crossing!.work)!),
+                    )}
+                  </div>
+                );
+              })}
+            {/* Each Earth's name, on its edge. */}
             {CIRCLES.map((c) => {
               const at = labelAnchor(c);
               const count = placed.filter((p) => p.character.earth === c.earth).length;
@@ -114,7 +158,11 @@ export function CharacterMap({ currentId, onPick, cardShown }: Props) {
                   <span className="flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap">
                     <span className={`size-2 rounded-full ${EARTH_META[c.earth].colorClass}`} />
                     {earthLabel(c.earth)}
-                    <span className="font-normal text-muted-foreground tabular-nums">{count}</span>
+                    {count > 0 && (
+                      <span className="font-normal text-muted-foreground tabular-nums">
+                        {count}
+                      </span>
+                    )}
                   </span>
                   <span className="text-[0.6875rem] whitespace-nowrap text-muted-foreground">
                     {t.earthHome[c.earth]}
