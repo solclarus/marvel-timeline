@@ -4,7 +4,6 @@ import { TransformComponent, TransformWrapper } from "react-zoom-pan-pinch";
 import type { Character } from "@/data/characters";
 import { EARTH_META } from "@/data/works";
 import { CANVAS, CIRCLES, placeCharacters, SLOT, type Circle } from "@/lib/character-venn";
-import { versionsOf } from "@/lib/characters";
 import { useI18n } from "@/lib/i18n";
 import { useWide } from "@/lib/use-wide";
 import { cn } from "@/lib/utils";
@@ -44,14 +43,13 @@ function labelAnchor(circle: Circle) {
 // Who lives on which Earth, as a Venn diagram: each Earth a circle in its
 // color from the map, and each character an icon inside theirs; those who
 // crossed into another Earth's story sit where the two overlap (see
-// src/lib/character-venn.ts). It pans and zooms like the map. Someone with
-// versions on other Earths says how many; with a character's card open, its
-// other versions are ringed too. Picking one opens their card.
+// src/lib/character-venn.ts). It pans and zooms like the map. Another
+// Earth's version of someone is a character of their own. Picking one opens
+// their card, and rings them.
 export function CharacterMap({ currentId, onPick, cardShown }: Props) {
   const { t, earthLabel } = useI18n();
   const wide = useWide();
   const placed = useMemo(() => placeCharacters(), []);
-  const versions = new Set(currentId ? versionsOf(currentId).map((c) => c.id) : []);
 
   // Fit the whole diagram in what the card and the command bar leave.
   const room = {
@@ -130,13 +128,7 @@ export function CharacterMap({ currentId, onPick, cardShown }: Props) {
                 character={p.character}
                 x={p.x}
                 y={p.y}
-                state={
-                  p.character.id === currentId
-                    ? "current"
-                    : versions.has(p.character.id)
-                      ? "version"
-                      : null
-                }
+                current={p.character.id === currentId}
                 onPick={onPick}
               />
             ))}
@@ -157,24 +149,23 @@ function Icon({
   character,
   x,
   y,
-  state,
+  current,
   onPick,
 }: {
   character: Character;
   x: number;
   y: number;
-  // Its card is open, or it's another version of the one whose card is.
-  state: "current" | "version" | null;
+  // Its card is open.
+  current: boolean;
   onPick: (id: string) => void;
 }) {
-  const { t, locale, earthLabel } = useI18n();
+  const { locale, earthLabel } = useI18n();
   const name = locale === "ja" ? character.nameJa : character.name;
-  const others = new Set(versionsOf(character.id).map((c) => c.earth)).size;
   return (
     <button
       type="button"
       onClick={() => onPick(character.id)}
-      aria-pressed={state === "current"}
+      aria-pressed={current}
       title={name}
       className="group absolute flex flex-col items-center gap-1 rounded-item focus-visible:outline-none"
       style={{ left: x - SLOT.width / 2, top: y - 24, width: SLOT.width }}
@@ -184,23 +175,14 @@ function Icon({
           character={character}
           className={cn(
             "size-11 shadow-sm transition-transform group-hover:scale-110 group-focus-visible:ring-2 group-focus-visible:ring-marquee",
-            state === "current" && "ring-3 ring-marquee",
-            state === "version" && "ring-2 ring-marquee/70 ring-offset-2 ring-offset-canvas",
+            current && "ring-3 ring-marquee",
           )}
         />
-        {others > 0 && (
-          <span className="absolute -top-1 -right-2 rounded-full border border-tint/15 bg-card px-1 text-[0.625rem]/3.5 font-medium text-muted-foreground tabular-nums">
-            +{others}
-          </span>
-        )}
       </span>
       <span className="line-clamp-2 w-full text-center text-[0.6875rem]/tight [word-break:auto-phrase]">
         {/* Read out in full; shown by the name they go by. */}
         <span aria-hidden>{shortName(name)}</span>
-        <span className="sr-only">
-          {`${name}, ${earthLabel(character.earth)}`}
-          {others > 0 && ` ${t.otherEarths(others)}`}
-        </span>
+        <span className="sr-only">{`${name}, ${earthLabel(character.earth)}`}</span>
       </span>
     </button>
   );
