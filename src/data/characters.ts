@@ -652,8 +652,8 @@ export const CHARACTERS: Character[] = [
   },
   {
     id: "gwen-stacy-65",
-    name: "Gwen Stacy / Spider-Woman",
-    nameJa: "グウェン・ステイシー／スパイダー・ウーマン",
+    name: "Gwen Stacy / Spider-Gwen",
+    nameJa: "グウェン・ステイシー／スパイダー・グウェン",
     earth: "65",
     actors: ["Hailee Steinfeld"],
     credits: ["Gwen Stacy"],

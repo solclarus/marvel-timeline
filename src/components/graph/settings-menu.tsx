@@ -232,7 +232,7 @@ function MenuLink({
     <button
       type="button"
       onClick={onClick}
-      className="flex items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm transition-colors hover:bg-tint/8 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none"
+      className="flex items-center gap-2 rounded-item px-2 py-1.5 text-left text-sm transition-colors hover:bg-tint/8 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none"
     >
       <Icon className="size-4 text-muted-foreground" aria-hidden />
       <span className="flex-1">{label}</span>
