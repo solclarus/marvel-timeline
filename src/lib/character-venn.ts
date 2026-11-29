@@ -182,20 +182,42 @@ export function placeCharacters(): Placed[] {
     (a, b) => Number(b.crossed) - Number(a.crossed) || a.characters.length - b.characters.length,
   );
 
-  // Each circle's slots, for as many as live there.
-  const free = new Map<EarthId, { x: number; y: number }[]>();
-  for (const circle of CIRCLES) {
-    const count = CHARACTERS.filter((c) => c.earth === circle.earth).length;
-    free.set(circle.earth, evenSlots(circle, count));
-  }
+  // Each circle's slots, for as many as live there, handed out group by
+  // group, each taking the free ones nearest its anchor. Where some crossed
+  // to another Earth, the slots turn about the circle's middle to whichever
+  // angle seats them nearest where they went, so a few icons face the right
+  // way rather than keeping the grid's.
   const placed: Placed[] = [];
-  for (const { circle, anchor, characters } of ordered) {
-    const slots = free.get(circle.earth)!;
-    for (const character of characters) {
-      slots.sort((p, q) => distance(p.x, p.y, anchor) - distance(q.x, q.y, anchor));
-      const slot = slots.shift()!;
-      placed.push({ character, crossing: crossingOf.get(character.id) ?? null, ...slot });
-    }
+  for (const circle of CIRCLES) {
+    const here = ordered.filter((g) => g.circle === circle);
+    const count = here.reduce((n, g) => n + g.characters.length, 0);
+    const slots = evenSlots(circle, count);
+    const assign = (turned: { x: number; y: number }[]) => {
+      const free = [...turned];
+      const seats: Placed[] = [];
+      let cost = 0;
+      for (const { anchor, characters, crossed } of here) {
+        for (const character of characters) {
+          free.sort((p, q) => distance(p.x, p.y, anchor) - distance(q.x, q.y, anchor));
+          const slot = free.shift()!;
+          if (crossed) cost += distance(slot.x, slot.y, anchor);
+          seats.push({ character, crossing: crossingOf.get(character.id) ?? null, ...slot });
+        }
+      }
+      return { seats, cost };
+    };
+    const turn = (degrees: number) => {
+      const a = (degrees * Math.PI) / 180;
+      return slots.map(({ x, y }) => ({
+        x: circle.x + (x - circle.x) * Math.cos(a) - (y - circle.y) * Math.sin(a),
+        y: circle.y + (x - circle.x) * Math.sin(a) + (y - circle.y) * Math.cos(a),
+      }));
+    };
+    const angles = here.some((g) => g.crossed) ? Array.from({ length: 72 }, (_, i) => i * 5) : [0];
+    const best = angles
+      .map((degrees) => assign(turn(degrees)))
+      .reduce((a, b) => (b.cost < a.cost - 0.5 ? b : a));
+    placed.push(...best.seats);
   }
   return placed;
 }
