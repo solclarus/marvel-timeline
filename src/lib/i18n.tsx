@@ -80,7 +80,6 @@ const en = {
   displayCharacters: "Characters",
   characterCount: (n: number) => `${n} character${n === 1 ? "" : "s"}`,
   earthsIndex: "Earths",
-  otherEarths: (n: number) => `+${n} Earth${n > 1 ? "s" : ""}`,
   team: {
     avengers: "The Avengers and around them",
     guardians: "The Guardians and the cosmos",
@@ -263,7 +262,6 @@ const ja: Messages = {
   displayCharacters: "キャラクター",
   characterCount: (n) => `${n}人`,
   earthsIndex: "アース",
-  otherEarths: (n) => `ほか${n}アース`,
   team: {
     avengers: "アベンジャーズとその周辺",
     guardians: "ガーディアンズと宇宙",

@@ -4,7 +4,7 @@ import { APPEARANCES } from "@/data/appearances";
 import { CHARACTERS } from "@/data/characters";
 import { WORK_BY_ID } from "@/lib/graph/relations";
 
-import { characterWorks, charactersIn, versionsOf } from "./characters";
+import { characterWorks, charactersIn } from "./characters";
 
 describe("characters", () => {
   it("have unique ids, and every appearance is a work on the map", () => {
@@ -25,14 +25,5 @@ describe("characters", () => {
     const cast = charactersIn("incredible-hulk");
     expect(cast.map((c) => c.character.id)).toEqual(["bruce-banner", "tony-stark"]);
     expect(cast.at(-1)?.appearance).toBe("cameo");
-  });
-
-  it("finds the same person on other Earths", () => {
-    expect(
-      versionsOf("peter-parker")
-        .map((c) => c.earth)
-        .sort(),
-    ).toEqual(["120703", "96283"]);
-    expect(versionsOf("tony-stark")).toEqual([]);
   });
 });

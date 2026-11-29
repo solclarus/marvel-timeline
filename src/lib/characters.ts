@@ -31,11 +31,3 @@ export function charactersIn(workId: string): { character: Character; appearance
     ...found.filter((f) => f.appearance === "cameo"),
   ];
 }
-
-// The same person on other Earths: the characters whose credits first name
-// them alike (each Peter Parker, each Gwen Stacy).
-export function versionsOf(id: string): Character[] {
-  const self = CHARACTERS.find((c) => c.id === id);
-  if (!self) return [];
-  return CHARACTERS.filter((c) => c.id !== id && c.credits[0] === self.credits[0]);
-}

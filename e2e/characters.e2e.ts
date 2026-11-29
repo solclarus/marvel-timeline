@@ -54,10 +54,8 @@ test("the characters view shows who lives on which Earth, and opens their cards"
   await page.goto("./?view=characters");
   const view = page.getByRole("main", { name: "Characters" });
   await expect(view).toContainText("Sam Raimi's Spider-Man");
-  // Peter Parker on three Earths: each icon says so.
-  const raimi = view.getByRole("button", {
-    name: "Peter Parker / Spider-Man, Earth-96283 +2 Earths",
-  });
+  // Each Earth's Peter Parker is a character of their own.
+  const raimi = view.getByRole("button", { name: "Peter Parker / Spider-Man, Earth-96283" });
   await raimi.click();
   await expect(page.locator("[data-slot=detail-title]")).toHaveText("Peter Parker / Spider-Man");
   await expect(raimi).toHaveAttribute("aria-pressed", "true");
