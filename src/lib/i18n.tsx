@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState } from "react";
 
+import type { Team } from "@/data/characters";
 import type { OffMapReason } from "@/data/not-on-the-map";
 import {
   EARTH_META,
@@ -76,6 +77,26 @@ const en = {
   displayLabel: "Show as",
   displayMap: "Map",
   displayList: "List",
+  displayCharacters: "Characters",
+  characterCount: (n: number) => `${n} character${n === 1 ? "" : "s"}`,
+  earthsIndex: "Earths",
+  otherEarths: (n: number) => `+${n} Earth${n > 1 ? "s" : ""}`,
+  team: {
+    avengers: "The Avengers and around them",
+    guardians: "The Guardians and the cosmos",
+    "spider-man": "The MCU's Spider-Man",
+    street: "Hell's Kitchen and the streets",
+  } as Record<Team, string>,
+  // Whose world each Earth is, under its number.
+  earthHome: {
+    "616": "The MCU, and Netflix's Defenders",
+    "10005": "Fox's X-Men",
+    "96283": "Sam Raimi's Spider-Man",
+    "120703": "The Amazing Spider-Man",
+    "688": "Sony's Venom",
+    "1610": "Miles Morales' Earth",
+    "65": "Gwen Stacy's Earth",
+  } as Partial<Record<EarthId, string>>,
   orderLabel: "Order",
   watchBefore: (title: string) => `Before ${title}`,
   backTo: (title: string) => `Back to ${title}`,
@@ -239,6 +260,25 @@ const ja: Messages = {
   displayLabel: "表示形式",
   displayMap: "マップ",
   displayList: "リスト",
+  displayCharacters: "キャラクター",
+  characterCount: (n) => `${n}人`,
+  earthsIndex: "アース",
+  otherEarths: (n) => `ほか${n}アース`,
+  team: {
+    avengers: "アベンジャーズとその周辺",
+    guardians: "ガーディアンズと宇宙",
+    "spider-man": "MCUのスパイダーマン",
+    street: "ヘルズ・キッチンと街の物語",
+  },
+  earthHome: {
+    "616": "MCU、Netflixのディフェンダーズ",
+    "10005": "FoxのX-MEN",
+    "96283": "サム・ライミ版スパイダーマン",
+    "120703": "アメイジング・スパイダーマン",
+    "688": "ソニーのヴェノム",
+    "1610": "マイルス・モラレスの世界",
+    "65": "グウェン・ステイシーの世界",
+  },
   orderLabel: "並び順",
   watchBefore: (title) => `${title}の前に観る作品`,
   backTo: (title) => `${title}に戻る`,

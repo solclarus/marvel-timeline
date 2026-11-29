@@ -47,3 +47,19 @@ test("a shared link opens a character's card", async ({ page }) => {
   await page.goto("./?view=map&list=character:peggy-carter");
   await expect(page.locator("[data-slot=detail-title]")).toHaveText("Peggy Carter");
 });
+
+test("the characters view shows who lives on which Earth, and opens their cards", async ({
+  page,
+}) => {
+  await page.goto("./?view=characters");
+  const view = page.getByRole("main", { name: "Characters" });
+  await expect(view).toContainText("Sam Raimi's Spider-Man");
+  // Peter Parker on three Earths: each icon says so.
+  const raimi = view.getByRole("button", {
+    name: "Peter Parker / Spider-Man, Earth-96283 +2 Earths",
+  });
+  await raimi.click();
+  await expect(page.locator("[data-slot=detail-title]")).toHaveText("Peter Parker / Spider-Man");
+  await expect(raimi).toHaveAttribute("aria-pressed", "true");
+  await expect(page).toHaveURL(/view=characters/);
+});

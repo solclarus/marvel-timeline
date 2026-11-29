@@ -1,4 +1,4 @@
-import { CalendarDays, History, Image, List, Map, Route, Type } from "lucide-react";
+import { CalendarDays, History, Image, List, Map, Route, Type, Users } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -34,6 +34,7 @@ const ARTS: Array<{ value: NodeArt; label: keyof Messages; icon: typeof Route }>
 const DISPLAYS: Array<{ value: Display; label: keyof Messages; icon: typeof Route }> = [
   { value: "map", label: "displayMap", icon: Map },
   { value: "list", label: "displayList", icon: List },
+  { value: "characters", label: "displayCharacters", icon: Users },
 ];
 
 interface Props {

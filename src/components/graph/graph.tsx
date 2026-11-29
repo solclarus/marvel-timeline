@@ -44,6 +44,7 @@ import { motionMs } from "@/lib/motion";
 import { useNodeArt } from "@/lib/node-art";
 import { parseUrlState, withMedium } from "@/lib/url-state";
 
+import { CharacterMap } from "./character-map";
 import { CommandBar } from "./command-bar";
 import { attachDesktopInput, keepInView } from "./desktop-input";
 import { DetailPanel } from "./detail-panel";
@@ -447,6 +448,12 @@ export function Graph() {
     <>
       {display === "map" ? (
         map
+      ) : display === "characters" ? (
+        <CharacterMap
+          currentId={current?.kind === "character" ? current.id : null}
+          onPick={(id) => card.openCharacter(id, "search")}
+          cardShown={card.current !== null}
+        />
       ) : (
         <ListView
           mode={mode}
