@@ -91,6 +91,8 @@ const en = {
   decade: (decade: number) => `${decade}s`,
   workCount: (n: number) => `${n} ${n === 1 ? "work" : "works"}`,
   clearSelection: "Clear selection",
+  collapseCard: "Minimize the card",
+  expandCard: "Show the whole card",
   shareProgress: "Share your progress",
   progressShareText: (watched: number, total: number, percent: number, time: string) =>
     `I've watched ${watched} of the ${total} Marvel works out so far (${percent}%, ${time}).`,
@@ -244,6 +246,8 @@ const ja: Messages = {
   decade: (decade) => `${decade}年代`,
   workCount: (n) => `${n}作品`,
   clearSelection: "選択を解除",
+  collapseCard: "カードを小さくする",
+  expandCard: "カードを広げる",
   shareProgress: "視聴記録を共有",
   progressShareText: (watched, total, percent, time) =>
     `マーベル作品 公開済み${total}本中 ${watched}本を観ました（${percent}%・${time}）`,

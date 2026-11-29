@@ -2,6 +2,7 @@ import {
   CalendarDays,
   ChevronDown,
   ChevronLeft,
+  ChevronUp,
   Clock,
   Earth,
   Library,
@@ -52,6 +53,9 @@ interface Props {
   onToggle: () => void;
   // A work picked from the card's list.
   onPick: (id: string) => void;
+  // Folded to a bar (phones and tablets only), and the toggle for it.
+  collapsed: boolean;
+  onToggleCollapsed: () => void;
 }
 
 // Soft and a little springy, so the card floats in rather than snapping.
@@ -70,9 +74,21 @@ const ITEM: Variants = {
 // The card at the top: the selected work, or a route. A work's card folds
 // out what to watch first; a route's lists its works. Picking from either
 // list moves the card to that work, and ‹ steps back.
-export function DetailPanel({ view, previous, graph, onClose, onBack, onToggle, onPick }: Props) {
+export function DetailPanel({
+  view,
+  previous,
+  graph,
+  onClose,
+  onBack,
+  onToggle,
+  onPick,
+  collapsed,
+  onToggleCollapsed,
+}: Props) {
   const { t, titleOf, locale } = useI18n();
   const wide = useWide();
+  // The sidebar has room to spare, so only a floating card folds.
+  const compact = collapsed && !wide;
   const work = view?.kind === "work" ? WORK_BY_ID.get(view.id) : undefined;
   const route = view?.kind === "route" ? ROUTES.find((r) => r.id === view.id) : undefined;
   const ja = locale === "ja";
@@ -94,6 +110,38 @@ export function DetailPanel({ view, previous, graph, onClose, onBack, onToggle, 
       ? steps
       : null;
   const cardKey = view ? (view.kind === "progress" ? view.kind : `${view.kind}:${view.id}`) : "";
+
+  // Along the card's top right: share (progress), fold or unfold (phones and
+  // tablets), and ✕. Folded, a work's watched toggle comes up beside them.
+  const controls = view && (
+    <m.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.3, delay: 0.15 }}
+      className="flex shrink-0 items-center gap-0.5"
+    >
+      {compact && work && (
+        <span className="mr-1.5">
+          <WatchedToggle work={work} />
+        </span>
+      )}
+      {progress && !compact && <ShareProgress progress={progress} />}
+      {!wide && (
+        <button
+          type="button"
+          onClick={onToggleCollapsed}
+          className={ICON_BUTTON}
+          aria-expanded={!compact}
+          aria-label={compact ? t.expandCard : t.collapseCard}
+        >
+          {compact ? <ChevronDown className="size-4" /> : <ChevronUp className="size-4" />}
+        </button>
+      )}
+      <button type="button" onClick={onClose} className={ICON_BUTTON} aria-label={t.clearSelection}>
+        <X className="size-4" />
+      </button>
+    </m.div>
+  );
 
   return (
     // On wide screens the card is a sidebar on the left, beside the map,
@@ -119,7 +167,8 @@ export function DetailPanel({ view, previous, graph, onClose, onBack, onToggle, 
                 transition: { duration: 0.18, ease: "easeIn" },
               }}
               transition={FLOAT}
-              className="pointer-events-auto relative flex max-h-[calc(100dvh-8.5rem)] flex-col px-4 py-3 sm:max-h-[calc(100dvh-10rem)] lg:max-h-[calc(100dvh-2rem)] lg:px-5 lg:py-4"
+              data-compact={compact || undefined}
+              className="pointer-events-auto relative flex max-h-[calc(100dvh-8.5rem)] flex-col px-4 py-3 data-compact:py-2 sm:max-h-[calc(100dvh-10rem)] lg:max-h-[calc(100dvh-2rem)] lg:px-5 lg:py-4"
             >
               {/* The surface fades in on its own. */}
               <m.div
@@ -132,92 +181,92 @@ export function DetailPanel({ view, previous, graph, onClose, onBack, onToggle, 
                 {work && <PosterWash work={work} />}
               </m.div>
 
-              {/* Everything in the card, scrolling as one only when even a
-                  shortened list can't fit (a short screen); otherwise just the
-                  list scrolls. */}
-              <div className="relative -mx-4 -my-3 flex min-h-0 flex-col overflow-y-auto overscroll-contain px-4 py-3 lg:-mx-5 lg:-my-4 lg:px-5 lg:py-4">
-                <div className="relative flex shrink-0 items-start gap-3">
-                  <div className="min-w-0 flex-1">
-                    {previous && (
-                      <button
-                        type="button"
-                        onClick={onBack}
-                        aria-label={t.backTo(labelOf(previous))}
-                        className="mb-1.5 -ml-1.5 flex max-w-[calc(100%-4rem)] items-center gap-0.5 rounded-full py-0.5 pr-2 pl-1 text-xs text-muted-foreground transition-colors hover:bg-tint/10 hover:text-foreground"
-                      >
-                        <ChevronLeft className="size-3.5 shrink-0" aria-hidden />
-                        <span className="truncate">{labelOf(previous)}</span>
-                      </button>
-                    )}
-                    {work && view.kind === "work" && (
-                      <WorkHeader
-                        key={work.id}
-                        work={work}
-                        before={steps.length}
-                        open={view.open}
-                        onToggle={onToggle}
-                      />
-                    )}
-                    {route && <RouteHeader key={route.id} route={route} />}
-                    {progress && <ProgressHeader />}
-                  </div>
-                  <m.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ duration: 0.3, delay: 0.15 }}
-                    className="absolute top-0 right-0 z-20 flex items-center gap-0.5"
+              {compact ? (
+                // Folded: a line saying what's selected; tapping it unfolds.
+                <div className="relative flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={onToggleCollapsed}
+                    data-slot="detail-title"
+                    className="min-w-0 flex-1 truncate rounded-full py-1 text-left text-sm font-semibold focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none"
                   >
-                    {progress && <ShareProgress progress={progress} />}
-                    <button
-                      type="button"
-                      onClick={onClose}
-                      className={ICON_BUTTON}
-                      aria-label={t.clearSelection}
-                    >
-                      <X className="size-4" />
-                    </button>
-                  </m.div>
+                    {labelOf(view)}
+                  </button>
+                  {controls}
                 </div>
-
-                {progress && (
-                  <div className="relative -mx-2 min-h-0 overflow-y-auto overscroll-contain pb-1 lg:flex-1">
-                    <ProgressStats progress={progress} />
-                    <ProgressBreakdown progress={progress} />
+              ) : (
+                // Everything in the card, scrolling as one only when even a
+                // shortened list can't fit (a short screen); otherwise just
+                // the list scrolls.
+                <div className="relative -mx-4 -my-3 flex min-h-0 flex-col overflow-y-auto overscroll-contain px-4 py-3 lg:-mx-5 lg:-my-4 lg:px-5 lg:py-4">
+                  <div className="relative flex shrink-0 items-start gap-3">
+                    <div className="min-w-0 flex-1">
+                      {previous && (
+                        <button
+                          type="button"
+                          onClick={onBack}
+                          aria-label={t.backTo(labelOf(previous))}
+                          className="mb-1.5 -ml-1.5 flex max-w-[calc(100%-4rem)] items-center gap-0.5 rounded-full py-0.5 pr-2 pl-1 text-xs text-muted-foreground transition-colors hover:bg-tint/10 hover:text-foreground"
+                        >
+                          <ChevronLeft className="size-3.5 shrink-0" aria-hidden />
+                          <span className="truncate">{labelOf(previous)}</span>
+                        </button>
+                      )}
+                      {work && view.kind === "work" && (
+                        <WorkHeader
+                          key={work.id}
+                          work={work}
+                          before={steps.length}
+                          open={view.open}
+                          onToggle={onToggle}
+                        />
+                      )}
+                      {route && <RouteHeader key={route.id} route={route} />}
+                      {progress && <ProgressHeader />}
+                    </div>
+                    <div className="absolute top-0 right-0 z-20">{controls}</div>
                   </div>
-                )}
 
-                <AnimatePresence initial={false}>
-                  {!progress && items && items.length > 0 && (
-                    <m.div
-                      key={cardKey}
-                      // A list of a few keeps at least 10rem as the card
-                      // shortens, so it never folds to nothing; closing takes
-                      // that floor down with it, at once.
-                      initial={{ height: 0, minHeight: 0, opacity: 0 }}
-                      animate={{
-                        height: "auto",
-                        minHeight: items.length > 2 ? 160 : 0,
-                        opacity: 1,
-                      }}
-                      exit={{
-                        height: 0,
-                        minHeight: 0,
-                        opacity: 0,
-                        transition: { duration: 0.2, ease: "easeIn" },
-                      }}
-                      transition={{ ...FLOAT, opacity: { duration: 0.2 } }}
-                      className="relative -mx-2 flex flex-col overflow-hidden"
-                    >
-                      <CardList
-                        items={items}
-                        label={work ? t.watchBefore(titleOf(work)) : labelOf(view)}
-                        showTotal={!!work}
-                        onPick={onPick}
-                      />
-                    </m.div>
+                  {progress && (
+                    <div className="relative -mx-2 min-h-0 overflow-y-auto overscroll-contain pb-1 lg:flex-1">
+                      <ProgressStats progress={progress} />
+                      <ProgressBreakdown progress={progress} />
+                    </div>
                   )}
-                </AnimatePresence>
-              </div>
+
+                  <AnimatePresence initial={false}>
+                    {!progress && items && items.length > 0 && (
+                      <m.div
+                        key={cardKey}
+                        // A list of a few keeps at least 10rem as the card
+                        // shortens, so it never folds to nothing; closing takes
+                        // that floor down with it, at once.
+                        initial={{ height: 0, minHeight: 0, opacity: 0 }}
+                        animate={{
+                          height: "auto",
+                          minHeight: items.length > 2 ? 160 : 0,
+                          opacity: 1,
+                        }}
+                        exit={{
+                          height: 0,
+                          minHeight: 0,
+                          opacity: 0,
+                          transition: { duration: 0.2, ease: "easeIn" },
+                        }}
+                        transition={{ ...FLOAT, opacity: { duration: 0.2 } }}
+                        className="relative -mx-2 flex flex-col overflow-hidden"
+                      >
+                        <CardList
+                          items={items}
+                          label={work ? t.watchBefore(titleOf(work)) : labelOf(view)}
+                          showTotal={!!work}
+                          onPick={onPick}
+                        />
+                      </m.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              )}
             </m.div>
           )}
         </AnimatePresence>
@@ -291,7 +340,7 @@ function WorkHeader({
         <m.span variants={ITEM} className="block">
           <span
             data-slot="detail-title"
-            className="block pr-8 text-base/snug font-semibold text-balance sm:text-xl/snug lg:text-lg/snug"
+            className="block pr-16 text-base/snug font-semibold text-balance sm:text-xl/snug lg:pr-8 lg:text-lg/snug"
           >
             {titleOf(work)}
           </span>
