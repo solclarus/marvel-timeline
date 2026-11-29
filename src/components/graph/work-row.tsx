@@ -1,6 +1,6 @@
 import { Check } from "lucide-react";
 
-import { EARTH_META, FRANCHISE_META, mediumOf, notableEarthsOf, type WorkNode } from "@/data/works";
+import { FRANCHISE_META, mediumOf, type WorkNode } from "@/data/works";
 import { useI18n } from "@/lib/i18n";
 import { useNodeArt } from "@/lib/node-art";
 import { runtimeOf } from "@/lib/runtime";
@@ -13,7 +13,7 @@ import { Poster } from "./poster";
 import { WatchedMark } from "./watched-mark";
 
 // One work as a card-like row: poster, title, then kind, franchise, phase,
-// year, running time and any Earths besides the franchise's own. Shared by
+// year and running time. Shared by
 // the list view and the watch lists.
 // `check` turns the row into a checkbox, for picking several at once.
 export function WorkRow({
@@ -35,7 +35,7 @@ export function WorkRow({
   // A word on how the work belongs in the list, such as a cameo.
   note?: string;
 }) {
-  const { t, titleOf, franchiseLabel, earthLabel } = useI18n();
+  const { t, titleOf, franchiseLabel } = useI18n();
   const runtime = runtimeOf(work);
   const watched = useWatched().has(work.id);
   const MediumIcon = MEDIUM_META[mediumOf(work)].icon;
@@ -84,7 +84,7 @@ export function WorkRow({
             {titleOf(work)}
             {watched && <span className="sr-only">{t.watchedSuffix}</span>}
           </span>
-          {/* Kind, franchise, phase, year, running time, other Earths. On
+          {/* Kind, franchise, phase, year, running time. On
               phones just the kind's icon, the year and the running time, dotted apart; the
               kind and franchise names stay for screen readers, and the rest
               waits for wider screens. */}
@@ -108,12 +108,6 @@ export function WorkRow({
             )}
             <span className="tabular-nums">· {work.releaseDate.slice(0, 4)}</span>
             {runtime && <span className="tabular-nums">· {t.duration(runtime.minutes)}</span>}
-            {notableEarthsOf(work).map((earth) => (
-              <span key={earth} className="hidden items-center gap-1 sm:flex">
-                · <span className={`size-1.5 rounded-full ${EARTH_META[earth].colorClass}`} />
-                {earthLabel(earth)}
-              </span>
-            ))}
           </span>
         </span>
         {/* Watched: a check at the row's end, clear of the poster. */}

@@ -1,12 +1,12 @@
 import { CheckCheck } from "lucide-react";
 import { useEffect, useState } from "react";
 
-import { isUpcoming, type WorkNode } from "@/data/works";
+import { FRANCHISE_META, isUpcoming, type Franchise, type WorkNode } from "@/data/works";
 import type { Grouping } from "@/lib/graph/groups";
-import type { ViewMode } from "@/lib/graph/layout";
+import { timelineYear, type ViewMode } from "@/lib/graph/layout";
 import { listSections } from "@/lib/graph/list";
 import type { WorkGraph } from "@/lib/graph/relations";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, type Messages } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { setWatched } from "@/lib/watched";
 
@@ -37,7 +37,7 @@ export function ListView({
   onSelect,
   cardShown,
 }: Props) {
-  const { t } = useI18n();
+  const { t, franchiseLabel } = useI18n();
   const sections = listSections(mode, grouping, graph);
   const ordered = sections.flatMap((section) => section.works);
 
@@ -136,23 +136,33 @@ export function ListView({
                 />
               )}
             </div>
-            <ol className="grid grid-cols-1 gap-1 @3xl:grid-cols-2 @6xl:grid-cols-3">
-              {section.works.map((work) => (
-                <WorkRow
-                  key={work.id}
-                  id={`list-${work.id}`}
-                  work={work}
-                  selected={work.id === selectedId}
-                  dimmed={activeSet !== null && !activeSet.has(work.id)}
-                  check={
-                    selecting
-                      ? { checked: picked.has(work.id), disabled: isUpcoming(work) }
-                      : undefined
-                  }
-                  onSelect={selecting ? pick : onSelect}
-                />
+            <div className="flex flex-col gap-3">
+              {runsOf(section.works, mode).map((run) => (
+                <div key={`${run.key}:${run.works[0].id}`}>
+                  <h3 className="mb-1 flex items-center gap-1.5 px-2 text-[0.6875rem] font-medium text-muted-foreground">
+                    {run.dot && <span className={`size-1.5 rounded-full ${run.dot}`} aria-hidden />}
+                    {run.label(t, franchiseLabel)}
+                  </h3>
+                  <ol className="grid grid-cols-1 gap-1 @3xl:grid-cols-2 @6xl:grid-cols-3">
+                    {run.works.map((work) => (
+                      <WorkRow
+                        key={work.id}
+                        id={`list-${work.id}`}
+                        work={work}
+                        selected={work.id === selectedId}
+                        dimmed={activeSet !== null && !activeSet.has(work.id)}
+                        check={
+                          selecting
+                            ? { checked: picked.has(work.id), disabled: isUpcoming(work) }
+                            : undefined
+                        }
+                        onSelect={selecting ? pick : onSelect}
+                      />
+                    ))}
+                  </ol>
+                </div>
               ))}
-            </ol>
+            </div>
           </section>
         ))}
       </div>
@@ -202,4 +212,36 @@ function SelectAll({
       {text}
     </button>
   );
+}
+
+// A section's works in runs under small headings, keeping their order: in
+// recommended order an MCU phase or another franchise, on the timelines a
+// year. Consecutive works alike share a run.
+interface Run {
+  key: string;
+  label: (t: Messages, franchiseLabel: (f: Franchise) => string) => string;
+  dot?: string;
+  works: WorkNode[];
+}
+function runsOf(works: WorkNode[], mode: ViewMode): Run[] {
+  const runs: Run[] = [];
+  for (const work of works) {
+    const run: Omit<Run, "works"> =
+      mode === "recommended"
+        ? work.phase !== undefined
+          ? { key: `phase:${work.phase}`, label: (t) => t.phase(work.phase!) }
+          : {
+              key: `franchise:${work.franchise}`,
+              label: (_t, franchise) => franchise(work.franchise),
+              dot: FRANCHISE_META[work.franchise].colorClass,
+            }
+        : (() => {
+            const year = timelineYear(work, mode);
+            return { key: `year:${year}`, label: () => String(year) };
+          })();
+    const last = runs.at(-1);
+    if (last?.key === run.key) last.works.push(work);
+    else runs.push({ ...run, works: [work] });
+  }
+  return runs;
 }
