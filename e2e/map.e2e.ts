@@ -49,6 +49,8 @@ test("manual zoom sticks after the selection fit", async ({ page }) => {
 });
 
 test("media filter hides series and brings back a searched one", async ({ page }) => {
+  // Narrower than the top bar's 1280px: the View panel.
+  await page.setViewportSize({ width: 1200, height: 800 });
   await page.goto("./");
   await expect(page.locator('[id="wandavision"]')).toHaveCount(1);
   await page.getByRole("button", { name: /^View:/ }).click();
@@ -184,6 +186,8 @@ test("timelines light only the selection, with no lines", async ({ page }) => {
 });
 
 test("settings switch with buttons and filter groups with chips", async ({ page }) => {
+  // Narrower than the top bar's 1280px: the View panel.
+  await page.setViewportSize({ width: 1200, height: 800 });
   await page.goto("./");
   await page.getByRole("button", { name: /^View:/ }).click();
   const panel = page.locator("[data-slot=popover-content]");
@@ -224,6 +228,8 @@ test("a route's card lists its works, and picking one shows it", async ({ page }
 });
 
 test("the map can show title logos on wide tiles, remembered on reload", async ({ page }) => {
+  // Narrower than the top bar's 1280px: the View panel.
+  await page.setViewportSize({ width: 1200, height: 800 });
   await page.goto("./?work=avengers-endgame");
   const node = page.locator('[id="avengers-endgame"]');
   const size = () =>
@@ -250,6 +256,8 @@ test("the app can be installed: its manifest loads without errors", async ({ pag
 });
 
 test("the View panel holds the filters, and the menu how to use", async ({ page }) => {
+  // Narrower than the top bar's 1280px: the View panel.
+  await page.setViewportSize({ width: 1200, height: 800 });
   await page.goto("./");
   const panel = page.locator("[data-slot=popover-content]");
   await page.getByRole("button", { name: /^View:/ }).click();
@@ -307,6 +315,8 @@ test("the command palette runs commands and opens works from the keyboard", asyn
 });
 
 test("only one menu or dialog is open at a time, over a quiet map", async ({ page }) => {
+  // Narrower than the top bar's 1280px: the View panel.
+  await page.setViewportSize({ width: 1200, height: 800 });
   await page.goto("./");
   await page.getByRole("button", { name: /^View:/ }).click();
   const panel = page.locator("[data-slot=popover-content]");
@@ -318,4 +328,20 @@ test("only one menu or dialog is open at a time, over a quiet map", async ({ pag
   await expect(page.locator("body")).toHaveAttribute("data-overlay", "palette");
   await page.keyboard.press("Escape");
   await expect(page.locator("body")).not.toHaveAttribute("data-overlay", /.+/);
+});
+
+test("on the widest screens the View controls line the top", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("./");
+  const views = page.getByRole("group", { name: "Show" });
+  await views.getByRole("button", { name: "List", exact: true }).click();
+  await expect(page).toHaveURL(/view=list/);
+  // The list's order appears for it alone.
+  await page.getByRole("group", { name: "Order" }).getByRole("button", { name: "Release" }).click();
+  await expect(page).toHaveURL(/mode=release/);
+  // The filters open from a button of their own (marked: the map opens on
+  // the MCU alone).
+  await page.getByRole("button", { name: "Filter (filtered)" }).click();
+  await page.getByRole("button", { name: "Series", exact: true }).click();
+  await expect(page).toHaveURL(/media=movie%2Canimation/);
 });

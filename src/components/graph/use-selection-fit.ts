@@ -85,7 +85,8 @@ export function useSelectionFit({
           box,
           viewport,
           {
-            top: sidebar ? 32 : below,
+            // Below the bar along the top on the widest screens.
+            top: sidebar ? (viewport.width >= 1280 ? 96 : 32) : below,
             bottom: sidebar ? 24 : 88,
             left: sidebar ? 544 : 24,
             // The desktop zoom controls sit on the right.

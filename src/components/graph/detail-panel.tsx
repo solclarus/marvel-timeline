@@ -171,7 +171,7 @@ export function DetailPanel({
     // stopping above the command bar; narrower, it floats across the top.
     <div
       data-slot="detail-card"
-      className="pointer-events-none fixed inset-x-0 top-4 z-30 px-4 sm:top-6 md:pr-24 lg:top-4 lg:right-auto lg:left-4 lg:w-lg lg:px-0 lg:pr-0"
+      className="pointer-events-none fixed inset-x-0 top-4 z-30 px-4 sm:top-6 md:pr-24 lg:top-4 lg:right-auto lg:left-4 lg:w-lg lg:px-0 lg:pr-0 xl:top-20"
     >
       <div className="mx-auto max-w-4xl lg:max-w-none">
         {/* The card floats in and out once; moving to another work or route
@@ -191,7 +191,7 @@ export function DetailPanel({
               }}
               transition={FLOAT}
               data-compact={compact || undefined}
-              className="pointer-events-auto relative flex max-h-[calc(100dvh-8.5rem)] flex-col px-4 py-3 data-compact:py-2 sm:max-h-[calc(100dvh-10rem)] lg:max-h-[calc(100dvh-2rem)] lg:px-5 lg:py-4"
+              className="pointer-events-auto relative flex max-h-[calc(100dvh-8.5rem)] flex-col px-4 py-3 data-compact:py-2 sm:max-h-[calc(100dvh-10rem)] lg:max-h-[calc(100dvh-2rem)] lg:px-5 lg:py-4 xl:max-h-[calc(100dvh-6rem)]"
             >
               {/* The surface fades in on its own. */}
               <m.div

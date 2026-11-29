@@ -3,7 +3,7 @@ import type { ViewMode } from "@/lib/graph/layout";
 import type { MediaFilter } from "@/lib/graph/relations";
 import { useOverlay } from "@/lib/overlay";
 import type { Display } from "@/lib/url-state";
-import { useWide } from "@/lib/use-wide";
+import { useWide, useWider } from "@/lib/use-wide";
 
 import { AboutDialog } from "./about-dialog";
 import { CommandPalette } from "./command-palette";
@@ -11,6 +11,7 @@ import { FabBar } from "./fab";
 import { SearchBox } from "./search-box";
 import { SettingsMenu } from "./settings-menu";
 import { ViewMenu } from "./view-menu";
+import { ViewToolbar } from "./view-toolbar";
 
 interface Props {
   selectedId: string | null;
@@ -52,6 +53,7 @@ export function CommandBar({
 }: Props) {
   const [aboutOpen, setAboutOpen] = useOverlay("about");
   const wide = useWide();
+  const wider = useWider();
   const view = (
     <ViewMenu
       mode={mode}
@@ -92,6 +94,39 @@ export function CommandBar({
     </>
   );
 
+  // Widest: the view controls laid out along the top, beside the search.
+  if (wider) {
+    return (
+      // A bar along the top: the view controls on the left, the search and
+      // the menu on the right; the card sits below it.
+      <div className="pointer-events-none fixed inset-x-4 top-4 z-40 flex items-start justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <FabBar from="top" className="pointer-events-auto">
+            <ViewToolbar
+              mode={mode}
+              onModeChange={onModeChange}
+              display={display}
+              onDisplayChange={onDisplayChange}
+              media={media}
+              onMediaChange={onMediaChange}
+              grouping={grouping}
+              onVisibleChange={onVisibleGroupsChange}
+              onGroupByChange={onGroupByChange}
+            />
+          </FabBar>
+        </div>
+        <div className="flex items-center gap-3">
+          <FabBar from="top" className="pointer-events-auto w-72">
+            <SearchBox onSelect={onSearchSelect} side="bottom" />
+          </FabBar>
+          <FabBar from="top" className="pointer-events-auto">
+            {menu}
+          </FabBar>
+        </div>
+        {about}
+      </div>
+    );
+  }
   if (wide) {
     return (
       <div className="pointer-events-none fixed top-4 right-4 z-40 flex flex-col items-end gap-3">

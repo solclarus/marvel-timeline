@@ -46,6 +46,8 @@ for (const colorScheme of ["dark", "light"] as const) {
     });
 
     test("the View panel, with its filters", async ({ page }) => {
+      // Narrower than the top bar's 1280px: the View panel.
+      await page.setViewportSize({ width: 1200, height: 800 });
       await page.goto("./");
       await page.getByRole("button", { name: /^View:/ }).click();
       await page.waitForTimeout(400);
