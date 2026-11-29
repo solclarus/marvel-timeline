@@ -1,4 +1,4 @@
-import { APPEARANCES } from "@/data/appearances";
+import { BILLING, LEADS } from "@/data/appearances";
 import { CHARACTERS, type Character, type Team } from "@/data/characters";
 import { CROSSINGS, type Crossing } from "@/data/crossings";
 import type { EarthId } from "@/data/works";
@@ -214,11 +214,11 @@ const TEAM_DIRECTIONS: Partial<Record<Team, number>> = {
   street: 135,
 };
 
-// How central a character is: the works they're in, a cameo counting for
-// less.
+// How central a character is: the works they lead (billed first), then how
+// high they're billed across the rest (see BILLING), so a lead outranks
+// someone in many works for a scene.
 function weight(character: Character): number {
-  const { main = [], cameo = [] } = APPEARANCES[character.id] ?? {};
-  return main.length + cameo.length * 0.3;
+  return (LEADS[character.id] ?? 0) * 1000 + (BILLING[character.id] ?? 0);
 }
 
 export interface Placed {
@@ -238,8 +238,9 @@ export function evenSlots(circle: Circle, count: number): { x: number; y: number
   return ringLayout(count).map((p) => ({ x: circle.x + p.x, y: circle.y + p.y }));
 }
 
-// Places every character with a circle on its slots (see evenSlots). Those
-// who crossed to another Earth go first, each taking the free slot nearest
+// Places every character with a circle on its slots (see evenSlots). The
+// Earth's lead, the top-billed, takes the middle. Those who crossed to
+// another Earth go next, each taking the free slot nearest
 // the side facing where they went (the slots turning about the circle's
 // middle to whichever angle suits them best). Then the rest, the most
 // central first (see weight), each taking the free slot nearest the middle,
@@ -262,9 +263,12 @@ export function placeCharacters(): Placed[] {
         y: circle.y + ((target.y - circle.y) / d) * circle.r,
       };
     };
-    const crossers = here.filter((c) => facing(c));
+    // The Earth's lead, the top-billed, takes the middle whether they
+    // crossed or not: Tobey Maguire's Peter on his, Miles on his.
+    const [lead] = [...here].sort((a, b) => weight(b) - weight(a) || a.id.localeCompare(b.id));
+    const crossers = here.filter((c) => c !== lead && facing(c));
     const rest = here
-      .filter((c) => !facing(c))
+      .filter((c) => c !== lead && !facing(c))
       .sort((a, b) => weight(b) - weight(a) || a.id.localeCompare(b.id));
     const slots = evenSlots(circle, here.length);
     const outer = Math.max(1, ...slots.map((s) => distance(s.x, s.y, circle)));
@@ -289,6 +293,7 @@ export function placeCharacters(): Placed[] {
         seats.push({ character, crossings: crossingsOf(character.id), ...slot });
         return slot;
       };
+      if (lead) take(lead, (s) => distance(s.x, s.y, circle));
       for (const character of crossers) {
         const toward = facing(character)!;
         const slot = take(character, (s) => distance(s.x, s.y, toward));

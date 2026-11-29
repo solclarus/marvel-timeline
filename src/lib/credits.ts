@@ -8,6 +8,8 @@ export interface Credit {
   character: string;
   // The actor's photo on TMDB, if it has one.
   profile?: string;
+  // Where the credit comes in the cast list, 0 first.
+  order?: number;
 }
 
 export interface CreditNames {

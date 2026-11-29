@@ -83,28 +83,42 @@ describe("the characters' Earths", () => {
     expect(wrong).toEqual([]);
   });
 
-  it("seat those who crossed nearer where they went than the rest of their Earth", () => {
+  it("seat those who crossed, besides each Earth's lead, nearer where they went than the rest", () => {
+    const leadOf = (earth: string) => {
+      const c = circle(earth);
+      return placed
+        .filter((p) => p.character.earth === earth)
+        .sort((a, b) => Math.hypot(a.x - c.x, a.y - c.y) - Math.hypot(b.x - c.x, b.y - c.y))[0];
+    };
     const farther = placed
-      .filter((p) => p.crossings.length > 0)
+      .filter((p) => p.crossings.length > 0 && leadOf(p.character.earth) !== p)
       .filter((p) => {
         const to = circle(p.crossings[0].to);
         const d = (q: { x: number; y: number }) => Math.hypot(q.x - to.x, q.y - to.y);
         return placed.some(
-          (q) => q.crossings.length === 0 && q.character.earth === p.character.earth && d(q) < d(p),
+          (q) =>
+            q.crossings.length === 0 &&
+            q.character.earth === p.character.earth &&
+            leadOf(q.character.earth) !== q &&
+            d(q) < d(p),
         );
       });
     expect(farther.map((p) => p.character.id)).toEqual([]);
   });
 
-  it("seat the characters in most works nearest the middle", () => {
-    const mcu = circle("616");
-    const works = (id: string) => APPEARANCES[id].main.length;
-    const here = placed
-      .filter((p) => p.character.earth === "616")
-      .sort((a, b) => works(b.character.id) - works(a.character.id));
-    const out = (p: (typeof placed)[number]) => Math.hypot(p.x - mcu.x, p.y - mcu.y);
-    const mean = (ps: typeof placed) => ps.reduce((sum, p) => sum + out(p), 0) / ps.length;
-    expect(mean(here.slice(0, 5))).toBeLessThan(mean(here.slice(5)));
+  it("seat each Earth's lead in its middle: Iron Man, and each Spider-Man", () => {
+    const middleOf = (earth: string) => {
+      const c = circle(earth);
+      return placed
+        .filter((p) => p.character.earth === earth)
+        .sort((a, b) => Math.hypot(a.x - c.x, a.y - c.y) - Math.hypot(b.x - c.x, b.y - c.y))[0]
+        .character.id;
+    };
+    expect(middleOf("616")).toBe("tony-stark");
+    expect(middleOf("96283")).toBe("peter-parker-raimi");
+    expect(middleOf("120703")).toBe("peter-parker-webb");
+    expect(middleOf("1610")).toBe("miles-morales");
+    expect(middleOf("86445")).toBe("peter-parker-86445");
   });
 
   it("lay out any number in a pattern that keeps every icon the spacing apart", () => {
