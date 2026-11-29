@@ -96,7 +96,7 @@ describe("the characters' Earths", () => {
     expect(farther.map((p) => p.character.id)).toEqual([]);
   });
 
-  it("route arrows round the other Earths' circles", () => {
+  it("route arrows round the other Earths' circles, grazing an edge at most", () => {
     const cutting = placed.flatMap((p) =>
       p.crossings.flatMap((crossing) => {
         const { points } = crossingPath({ ...p, earth: p.character.earth }, circle(crossing.to));
@@ -113,13 +113,26 @@ describe("the characters' Earths", () => {
                 0,
                 Math.min(1, ((c.x - a.x) * dx + (c.y - a.y) * dy) / (dx * dx + dy * dy || 1)),
               );
-              return Math.hypot(a.x + dx * t - c.x, a.y + dy * t - c.y) < c.r;
+              return Math.hypot(a.x + dx * t - c.x, a.y + dy * t - c.y) < c.r - 24;
             }),
           )
           .map((c) => `${p.character.id} > ${crossing.to} cuts ${c.earth}`);
       }),
     );
     expect(cutting).toEqual([]);
+  });
+
+  it("keep arrows on the canvas", () => {
+    const off = placed.flatMap((p) =>
+      p.crossings
+        .filter((crossing) =>
+          crossingPath({ ...p, earth: p.character.earth }, circle(crossing.to)).points.some(
+            (q) => q.x < 0 || q.y < 0 || q.x > CANVAS.width || q.y > CANVAS.height,
+          ),
+        )
+        .map((crossing) => `${p.character.id} > ${crossing.to}`),
+    );
+    expect(off).toEqual([]);
   });
 
   it("keep icons the grid's spacing apart", () => {

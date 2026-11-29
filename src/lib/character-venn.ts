@@ -306,98 +306,77 @@ export function placeCharacters(): Placed[] {
 
 type Point = { x: number; y: number };
 
-// How far a route keeps from a circle it passes.
-const CLEARANCE = 28;
+// How far an arrow keeps from a circle it passes.
+const CLEARANCE = 12;
 
-// The first circle a straight run from `a` to `b` cuts through (besides
-// those it may cross), and the point on the run nearest its middle.
-function firstBlocking(a: Point, b: Point, avoid: Circle[]) {
-  const dx = b.x - a.x;
-  const dy = b.y - a.y;
-  const length2 = dx * dx + dy * dy || 1;
-  let found: { circle: Circle; t: number; near: Point } | null = null;
-  for (const c of avoid) {
-    const t = Math.max(0, Math.min(1, ((c.x - a.x) * dx + (c.y - a.y) * dy) / length2));
-    const near = { x: a.x + dx * t, y: a.y + dy * t };
-    if (distance(near.x, near.y, c) < c.r + CLEARANCE / 2 && (!found || t < found.t)) {
-      found = { circle: c, t, near };
-    }
-  }
-  return found;
-}
-
-// A route from `a` to `b` round the circles in `avoid`: where a straight
-// run cuts one, it bends through a point beside it, on the side the run
-// passes nearer, clear of its edge; each new run is checked the same way,
-// a few times over.
-function route(a: Point, b: Point, avoid: Circle[], depth = 0): Point[] {
-  const blocking = depth < 5 && firstBlocking(a, b, avoid);
-  if (!blocking) return [a, b];
-  const { circle, near } = blocking;
-  let ox = near.x - circle.x;
-  let oy = near.y - circle.y;
-  // Straight through the middle: go round to the left of the run.
-  if (Math.hypot(ox, oy) < 1) {
-    ox = -(b.y - a.y);
-    oy = b.x - a.x;
-  }
-  const o = Math.hypot(ox, oy);
-  const via = {
-    x: circle.x + (ox / o) * (circle.r + CLEARANCE),
-    y: circle.y + (oy / o) * (circle.r + CLEARANCE),
+const bezier = (p0: Point, p1: Point, p2: Point, p3: Point, t: number): Point => {
+  const u = 1 - t;
+  return {
+    x: u * u * u * p0.x + 3 * u * u * t * p1.x + 3 * u * t * t * p2.x + t * t * t * p3.x,
+    y: u * u * u * p0.y + 3 * u * u * t * p1.y + 3 * u * t * t * p2.y + t * t * t * p3.y,
   };
-  const first = route(a, via, avoid, depth + 1);
-  return [...first.slice(0, -1), ...route(via, b, avoid, depth + 1)];
-}
+};
 
-// A smooth curve through the points: a Catmull-Rom spline as cubic Bézier
-// pieces, so it bends without corners.
-function smooth(points: Point[]): string {
-  let d = `M ${points[0].x} ${points[0].y}`;
-  for (let i = 0; i < points.length - 1; i++) {
-    const p0 = points[Math.max(0, i - 1)];
-    const p1 = points[i];
-    const p2 = points[i + 1];
-    const p3 = points[Math.min(points.length - 1, i + 2)];
-    const c1 = { x: p1.x + (p2.x - p0.x) / 6, y: p1.y + (p2.y - p0.y) / 6 };
-    const c2 = { x: p2.x - (p3.x - p1.x) / 6, y: p2.y - (p3.y - p1.y) / 6 };
-    d += ` C ${c1.x} ${c1.y} ${c2.x} ${c2.y} ${p2.x} ${p2.y}`;
-  }
-  return d;
-}
-
-// The point halfway along a run of points, for a label.
-function halfway(points: Point[]): Point {
-  const lengths = points.slice(1).map((p, i) => distance(p.x, p.y, points[i]));
-  let left = lengths.reduce((sum, l) => sum + l, 0) / 2;
-  for (const [i, l] of lengths.entries()) {
-    if (left <= l) {
-      const t = l ? left / l : 0;
-      return {
-        x: points[i].x + (points[i + 1].x - points[i].x) * t,
-        y: points[i].y + (points[i + 1].y - points[i].y) * t,
-      };
-    }
-    left -= l;
-  }
-  return points.at(-1)!;
-}
-
-// The arrow from a character to the Earth they crossed to: a smooth curve
-// from the edge of their icon to the edge of that circle, bending round
-// every other Earth's circle (and the icons in it) on the way.
+// The arrow from a character to the Earth they crossed to: one smooth
+// cubic curve from the edge of their icon to the edge of that circle. Of
+// arcs bowed to either side by more and more (and S curves), the one that
+// best keeps clear of every other Earth's circle (and so the icons in it)
+// without bowing far or leaving the canvas: grazing an edge beats a wide
+// detour.
 export function crossingPath(from: Point & { earth: EarthId }, to: Circle) {
   const avoid = CIRCLES.filter((c) => c.earth !== from.earth && c.earth !== to.earth);
-  const inner = route(from, to, avoid);
-  // Leave the icon toward the first bend and enter the circle from the last.
-  const toward = (p: Point, q: Point, by: number) => {
-    const d = distance(p.x, p.y, q) || 1;
-    return { x: p.x + ((q.x - p.x) / d) * by, y: p.y + ((q.y - p.y) / d) * by };
+  const length = distance(from.x, from.y, to);
+  const ux = (to.x - from.x) / length;
+  const uy = (to.y - from.y) / length;
+  // The normal, to bow toward.
+  const nx = -uy;
+  const ny = ux;
+  const shapes: [number, number][] = [[0, 0]];
+  for (let k = 1; k <= 10; k++) {
+    const b = k * 0.08 * length;
+    shapes.push([b, b], [-b, -b]);
+  }
+  for (let k = 1; k <= 6; k++) {
+    const b = k * 0.1 * length;
+    shapes.push([b, -b], [-b, b]);
+  }
+  let best: { cost: number; points: Point[]; curve: [Point, Point, Point, Point] } | null = null;
+  for (const [b1, b2] of shapes) {
+    const c1 = {
+      x: from.x + ux * length * 0.33 + nx * b1,
+      y: from.y + uy * length * 0.33 + ny * b1,
+    };
+    const c2 = {
+      x: from.x + ux * length * 0.67 + nx * b2,
+      y: from.y + uy * length * 0.67 + ny * b2,
+    };
+    // Leave the icon toward the first control point; enter the circle from
+    // the second.
+    const toward = (p: Point, q: Point, by: number) => {
+      const d = distance(p.x, p.y, q) || 1;
+      return { x: p.x + ((q.x - p.x) / d) * by, y: p.y + ((q.y - p.y) / d) * by };
+    };
+    const start = toward(from, c1, 26);
+    const end = toward(to, c2, to.r + 6);
+    const curve: [Point, Point, Point, Point] = [start, c1, c2, end];
+    const points = Array.from({ length: 41 }, (_, i) => bezier(...curve, i / 40));
+    const cutting = avoid.reduce(
+      (sum, c) => sum + Math.max(0, ...points.map((q) => c.r + CLEARANCE - distance(q.x, q.y, c))),
+      0,
+    );
+    const outside = Math.max(
+      0,
+      ...points.map((q) => Math.max(-q.x, q.x - CANVAS.width, -q.y, q.y - CANVAS.height)),
+    );
+    const bowing = (Math.max(Math.abs(b1), Math.abs(b2)) / length) * 60;
+    const cost = cutting * 3 + outside * 10 + bowing;
+    if (!best || cost < best.cost - 0.01) best = { cost, points, curve };
+  }
+  const [p0, p1, p2, p3] = best!.curve;
+  return {
+    d: `M ${p0.x} ${p0.y} C ${p1.x} ${p1.y} ${p2.x} ${p2.y} ${p3.x} ${p3.y}`,
+    // Halfway along the curve, for a label.
+    middle: bezier(p0, p1, p2, p3, 0.5),
+    points: best!.points,
   };
-  const bends = inner.slice(1, -1);
-  const start = toward(from, bends[0] ?? to, 26);
-  const last = bends.at(-1) ?? from;
-  const end = toward(to, last, to.r + 6);
-  const points = [start, ...bends, end];
-  return { d: smooth(points), middle: halfway(points), points };
 }
