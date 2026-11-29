@@ -85,7 +85,12 @@ export function CharacterMap({ currentId, onPick, cardShown }: Props) {
                   style={{ left: c.x - c.r, top: c.y - c.r, width: c.r * 2, height: c.r * 2 }}
                 />
                 <div
-                  className={cn("absolute rounded-full border-2", EARTH_META[c.earth].cardClass)}
+                  className={cn(
+                    "absolute rounded-full border-2",
+                    // The TVA isn't an Earth: drawn dashed.
+                    c.earth === "tva" && "border-dashed",
+                    EARTH_META[c.earth].cardClass,
+                  )}
                   style={{ left: c.x - c.r, top: c.y - c.r, width: c.r * 2, height: c.r * 2 }}
                 />
               </div>

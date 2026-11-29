@@ -104,6 +104,7 @@ const en = {
     "121698": "Fantastic Four (2005)",
     "86445": "Your Friendly Neighborhood Spider-Man",
     "89521": "Marvel Zombies",
+    tva: "Outside time: the Time Variance Authority",
   } as Partial<Record<EarthId, string>>,
   orderLabel: "Order",
   watchBefore: (title: string) => `Before ${title}`,
@@ -294,6 +295,7 @@ const ja: Messages = {
     "121698": "ファンタスティック・フォー（2005）",
     "86445": "スパイダーマン：フレンドリー・ネイバーフッド",
     "89521": "マーベル・ゾンビーズ",
+    tva: "時間の外（時間変異取締局）",
   },
   orderLabel: "並び順",
   watchBefore: (title) => `${title}の前に観る作品`,
@@ -414,7 +416,9 @@ const FRANCHISE_JA: Record<Franchise, string> = {
 };
 
 function earthLabelJa(earth: EarthId): string {
-  return earth === "multiverse" ? "マルチバース" : `アース${earth}`;
+  if (earth === "multiverse") return "マルチバース";
+  if (earth === "tva") return "TVA";
+  return `アース${earth}`;
 }
 
 // First visit: the browser's language; afterwards, the viewer's last choice.

@@ -8,11 +8,13 @@ import type { EarthId } from "@/data/works";
 // on screen (src/data/crossings.ts) sit on the side facing it, and an
 // arrow leads there.
 
-export const CANVAS = { width: 1680, height: 1440 };
 // Icons are placed by their centre, on an even triangular grid: each this
 // far from its neighbours every way, wide enough for their names below.
 export const ICON = 44;
 export const SPACING = 76;
+// How far inside its circle an icon's centre must sit: its radius and a
+// little, so the icon never straddles the edge.
+const INSIDE = ICON / 2 + 8;
 
 export interface Circle {
   earth: EarthId;
@@ -23,45 +25,82 @@ export interface Circle {
   label: number;
 }
 
-const MCU_AT = { x: 830, y: 740, r: 420 };
-// A circle `gap` beyond the MCU's edge, in the direction `angle`.
-function around(earth: EarthId, angle: number, r: number, gap = 56): Circle {
-  const d = MCU_AT.r + r + gap;
-  const a = (angle * Math.PI) / 180;
-  return {
-    earth,
-    x: Math.round(MCU_AT.x + d * Math.cos(a)),
-    y: Math.round(MCU_AT.y + d * Math.sin(a)),
-    r,
-    label: angle,
-  };
+// A circle big enough for `count` icons on the grid, spread over its inner
+// part (see evenSlots), with room to spare.
+function radiusFor(count: number) {
+  if (count <= 1) return 64;
+  const perIcon = (SPACING * SPACING * Math.sqrt(3)) / 2;
+  const room = Math.sqrt((count * perIcon) / Math.PI) * 1.1 + SPACING * 0.4;
+  return Math.ceil((room + INSIDE) / 0.85);
 }
 
-// Laid out by hand, every Earth the works are set on (but "multiverse",
-// which is none): the MCU's in the middle, the others around it, the
-// Spider-Men's Earths on the right, the Spider-Verse's in a row above,
-// those with no characters yet small. A new Earth needs a place here; a
-// test checks none overlap.
-export const CIRCLES: Circle[] = [
-  { earth: "616", ...MCU_AT, label: 90 },
-  around("10005", -142, 160),
-  around("96283", -36, 140),
-  around("120703", 38, 130),
-  around("688", 142, 100),
-  around("838", 180, 70),
-  around("89521", 163, 70),
-  around("26320", 120, 70),
-  around("701306", 100, 70),
-  around("121698", 80, 70),
-  around("828", 60, 70),
-  around("86445", 0, 70),
-  { earth: "1610", x: MCU_AT.x - 125, y: 165, r: 95, label: 180 },
-  // Its name above, clear of Earth-42 beside it.
-  { earth: "65", x: MCU_AT.x + 125, y: 165, r: 95, label: -90 },
-  { earth: "42", x: MCU_AT.x + 390, y: 165, r: 70, label: 0 },
+// Where each Earth goes round the MCU's, by direction (degrees, 0 right,
+// 90 down): Fox's X-Men and the TVA up on the left, the Spider-Verse up on
+// the right, then the other Spider-Men's Earths down the right side, the
+// Fantastic Fours, Blade's and Daredevil's below, Sony's and the zombies'
+// and the Illuminati's up the left. A new Earth needs a direction here; a
+// test checks every Earth the works are set on has one.
+const DIRECTIONS: [EarthId, number][] = [
+  ["10005", -135],
+  ["tva", -98],
+  ["65", -72],
+  ["1610", -55],
+  ["42", -40],
+  ["96283", -22],
+  ["86445", 4],
+  ["120703", 30],
+  ["828", 56],
+  ["121698", 80],
+  ["701306", 104],
+  ["26320", 128],
+  ["688", 150],
+  ["89521", 174],
+  ["838", 200],
 ];
 
-const CIRCLE_BY_EARTH = new Map(CIRCLES.map((c) => [c.earth, c]));
+const GAP = 40;
+
+// The MCU's circle in the middle, sized for its people; each other Earth's
+// in its direction, sized for theirs, as close as it can be without
+// touching any placed before it; then all moved so the diagram, names and
+// all, starts at the canvas's corner.
+function layOut(): { circles: Circle[]; canvas: { width: number; height: number } } {
+  const count = (earth: EarthId) => CHARACTERS.filter((c) => c.earth === earth).length;
+  const mcu: Circle = { earth: "616", x: 0, y: 0, r: radiusFor(count("616")), label: 90 };
+  const circles: Circle[] = [mcu];
+  for (const [earth, angle] of DIRECTIONS) {
+    const r = radiusFor(count(earth));
+    const a = (angle * Math.PI) / 180;
+    for (let d = mcu.r + r + GAP; ; d += 6) {
+      const at = { x: Math.cos(a) * d, y: Math.sin(a) * d };
+      if (circles.every((c) => Math.hypot(c.x - at.x, c.y - at.y) >= c.r + r + GAP)) {
+        circles.push({ earth, ...at, r, label: angle });
+        break;
+      }
+    }
+  }
+  const boxes = circles.flatMap((c) => {
+    const at = labelAnchor(c);
+    return [
+      { left: c.x - c.r, right: c.x + c.r, top: c.y - c.r, bottom: c.y + c.r },
+      {
+        left: at.x - LABEL.width / 2,
+        right: at.x + LABEL.width / 2,
+        top: at.y - LABEL.height / 2,
+        bottom: at.y + LABEL.height / 2,
+      },
+    ];
+  });
+  const margin = 24;
+  const left = Math.min(...boxes.map((b) => b.left)) - margin;
+  const top = Math.min(...boxes.map((b) => b.top)) - margin;
+  const right = Math.max(...boxes.map((b) => b.right)) + margin;
+  const bottom = Math.max(...boxes.map((b) => b.bottom)) + margin;
+  return {
+    circles: circles.map((c) => ({ ...c, x: Math.round(c.x - left), y: Math.round(c.y - top) })),
+    canvas: { width: Math.ceil(right - left), height: Math.ceil(bottom - top) },
+  };
+}
 
 // Where an Earth's name sits: outside its edge, at its circle's label
 // angle, clear of the icons inside: half the label's height beyond the edge,
@@ -73,14 +112,20 @@ export function labelAnchor(circle: Circle) {
   return { x: circle.x + Math.cos(a) * r, y: circle.y + Math.sin(a) * r };
 }
 
+const LAYOUT = layOut();
+export const CIRCLES = LAYOUT.circles;
+export const CANVAS = LAYOUT.canvas;
+const CIRCLE_BY_EARTH = new Map(CIRCLES.map((c) => [c.earth, c]));
+const MCU = CIRCLE_BY_EARTH.get("616")!;
+
 // Where each corner of the MCU gathers in its circle: the Spider-Man's
 // people toward the other Spider-Men's Earths, the Guardians up top, the
 // streets low on the left, the Avengers in the middle.
 const TEAM_ANCHORS: Record<Team, { x: number; y: number }> = {
-  "spider-man": { x: MCU_AT.x + 250, y: MCU_AT.y + 20 },
-  guardians: { x: MCU_AT.x, y: MCU_AT.y - 260 },
-  street: { x: MCU_AT.x - 210, y: MCU_AT.y + 230 },
-  avengers: { x: MCU_AT.x - 30, y: MCU_AT.y + 10 },
+  "spider-man": { x: MCU.x + MCU.r * 0.6, y: MCU.y + MCU.r * 0.05 },
+  guardians: { x: MCU.x, y: MCU.y - MCU.r * 0.62 },
+  street: { x: MCU.x - MCU.r * 0.5, y: MCU.y + MCU.r * 0.55 },
+  avengers: { x: MCU.x - MCU.r * 0.07, y: MCU.y + MCU.r * 0.02 },
 };
 
 export interface Placed {
@@ -90,10 +135,6 @@ export interface Placed {
   x: number;
   y: number;
 }
-
-// How far inside its circle an icon's centre must sit: its radius and a
-// little, so the icon never straddles the edge.
-const INSIDE = ICON / 2 + 8;
 
 const distance = (x: number, y: number, c: { x: number; y: number }) =>
   Math.hypot(x - c.x, y - c.y);
