@@ -47,8 +47,9 @@ export function Portrait({ character, className }: { character: Character; class
           alt=""
           loading="lazy"
           decoding="async"
-          // The wiki's are mostly posters: keep the face, near the top.
-          referrerPolicy="no-referrer"
+          // The wiki's are mostly posters: keep the face, near the top. Its
+          // image host turns away requests that say nowhere they're from,
+          // so the referrer stays.
           onError={() => setFailed((n) => n + 1)}
           className="absolute inset-0 size-full object-cover object-[50%_15%]"
         />

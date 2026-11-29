@@ -47,7 +47,8 @@ export function CharacterMap({ currentId, onPick, cardShown }: Props) {
   const room = {
     left: wide ? (cardShown ? 544 : 24) : 12,
     right: wide ? 96 : 12,
-    top: !wide && cardShown ? 150 : 16,
+    // Below the card on narrow screens, the controls along the top on wide.
+    top: !wide && cardShown ? 150 : wide ? 80 : 16,
     bottom: wide ? 24 : 96,
   };
   const width = window.innerWidth - room.left - room.right;

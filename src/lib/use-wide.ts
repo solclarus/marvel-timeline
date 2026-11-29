@@ -13,3 +13,17 @@ const subscribe = (onChange: () => void) => {
 export function useWide(): boolean {
   return useSyncExternalStore(subscribe, () => window.matchMedia(WIDE_QUERY).matches);
 }
+
+// Wider still (Tailwind's `xl`, 1280px on): room for the view controls
+// along the top, beside the search.
+export const WIDER_QUERY = "(min-width: 1280px)";
+
+const subscribeWider = (onChange: () => void) => {
+  const query = window.matchMedia(WIDER_QUERY);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+};
+
+export function useWider(): boolean {
+  return useSyncExternalStore(subscribeWider, () => window.matchMedia(WIDER_QUERY).matches);
+}
