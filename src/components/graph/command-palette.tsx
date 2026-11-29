@@ -1,5 +1,4 @@
 import {
-  Users,
   UserRound,
   CalendarDays,
   ChartColumnBig,
@@ -8,7 +7,6 @@ import {
   Image,
   Info,
   Languages,
-  List,
   Map,
   Moon,
   Route,
@@ -34,6 +32,7 @@ import { toggleWatched, useWatched } from "@/lib/watched";
 
 import { Poster } from "./poster";
 import { searchWorks } from "./search-box";
+import { showView, viewOf, VIEWS } from "./views";
 
 interface Props {
   selectedId: string | null;
@@ -110,34 +109,32 @@ export function CommandPalette(props: Props) {
       keywords: "progress watching stats 視聴 記録 統計",
       run: props.onProgressOpen,
     },
-    ...(
-      [
-        ["map", t.displayMap, Map],
-        ["list", t.displayList, List],
-        ["characters", t.displayCharacters, Users],
-      ] as const
-    ).map(([value, name, icon]) => ({
-      key: `display-${value}`,
-      label: `${t.displayLabel}: ${name}`,
+    // What to look at, as in the View menu; the list's order only for it.
+    ...VIEWS.map(({ value, label, icon }) => ({
+      key: `view-${value}`,
+      label: `${t.displayLabel}: ${t[label] as string}`,
       icon,
-      current: props.display === value,
-      keywords: "view map list 表示 マップ リスト",
-      run: () => props.onDisplayChange(value),
+      current: viewOf(props.display, props.mode) === value,
+      keywords:
+        "view show map list release timeline chronology characters 見せ方 表示 マップ リスト 公開 時系列 キャラクター",
+      run: () => showView(value, props.onDisplayChange, props.onModeChange),
     })),
-    ...(
-      [
-        ["recommended", t.modeRecommended, Route],
-        ["release", t.modeRelease, CalendarDays],
-        ["chronology", t.modeChronology, History],
-      ] as const
-    ).map(([value, name, icon]) => ({
-      key: `mode-${value}`,
-      label: `${t.orderLabel}: ${name}`,
-      icon,
-      current: props.mode === value,
-      keywords: "order recommended release timeline chronology 並び順 おすすめ 公開 時系列",
-      run: () => props.onModeChange(value),
-    })),
+    ...(props.display === "list"
+      ? (
+          [
+            ["recommended", t.modeRecommended, Route],
+            ["release", t.modeRelease, CalendarDays],
+            ["chronology", t.modeChronology, History],
+          ] as const
+        ).map(([value, name, icon]) => ({
+          key: `mode-${value}`,
+          label: `${t.orderLabel}: ${name}`,
+          icon,
+          current: props.mode === value,
+          keywords: "order recommended release timeline chronology 並び順 おすすめ 公開 時系列",
+          run: () => props.onModeChange(value),
+        }))
+      : []),
     ...(
       [
         ["poster", t.artPoster, Image],

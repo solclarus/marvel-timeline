@@ -279,13 +279,16 @@ test("the command palette runs commands and opens works from the keyboard", asyn
 
   // A command, by a word in either language.
   await page.keyboard.type("release");
-  await expect(page.getByRole("option").first()).toContainText("Order: Release");
+  await expect(page.getByRole("option").first()).toContainText("Show: Release dates");
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/mode=release/);
 
-  // A work, picked with the arrows.
+  // A work, picked with the arrows. Typed once the input has focus, so no
+  // key is lost while the palette opens.
   await page.keyboard.press("ControlOrMeta+k");
+  await expect(input).toBeFocused();
   await page.keyboard.type("thor");
+  await expect(page.getByRole("option").first()).toHaveText("Thor");
   await page.keyboard.press("ArrowDown");
   const second = await page.getByRole("option").nth(1).textContent();
   await page.keyboard.press("Enter");
