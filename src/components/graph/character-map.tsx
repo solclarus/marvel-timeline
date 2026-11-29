@@ -31,9 +31,9 @@ const CIRCLE_BY_EARTH = new Map(CIRCLES.map((c) => [c.earth, c]));
 
 // Who lives on which Earth: each Earth a circle in its color from the map,
 // apart from the others, and each character an icon inside theirs. Those
-// who crossed onto another Earth on screen sit on the side facing it, with
-// an arrow there (see src/lib/character-venn.ts); with their card open, the
-// arrow says in which work. It pans and zooms like the map. Another Earth's
+// who crossed onto another Earth on screen sit on the side facing it; with
+// their card open, an arrow leads there, saying in which work (see
+// src/lib/character-venn.ts). It pans and zooms like the map. Another Earth's
 // version of someone is a character of their own. Picking one opens their
 // card, and rings them.
 export function CharacterMap({ currentId, onPick, cardShown }: Props) {
@@ -95,8 +95,8 @@ export function CharacterMap({ currentId, onPick, cardShown }: Props) {
                 />
               </div>
             ))}
-            {/* Crossings: a smooth arrow from each who crossed to where they
-                went; the open card's bolder, saying in which work. */}
+            {/* Crossings: with a character's card open, a smooth arrow to each
+                Earth they crossed to, saying in which work. */}
             <svg
               aria-hidden
               className="pointer-events-none absolute inset-0 overflow-visible text-marquee"
@@ -117,21 +117,20 @@ export function CharacterMap({ currentId, onPick, cardShown }: Props) {
                 </marker>
               </defs>
               {placed
+                .filter((p) => p.character.id === currentId)
                 .flatMap((p) => p.crossings.map((crossing) => ({ p, crossing })))
                 .map(({ p, crossing }) => {
                   const { d } = crossingPath(
                     { ...p, earth: p.character.earth },
                     CIRCLE_BY_EARTH.get(crossing.to)!,
                   );
-                  const current = p.character.id === currentId;
                   return (
                     <path
-                      key={`${p.character.id}>${crossing.to}`}
+                      key={crossing.to}
                       d={d}
                       fill="none"
                       stroke="currentColor"
-                      strokeWidth={current ? 3 : 1.75}
-                      opacity={currentId && !current ? 0.35 : 0.9}
+                      strokeWidth={3}
                       markerEnd="url(#crossing-head)"
                     />
                   );
