@@ -18,6 +18,7 @@ interface Props {
   onDisplayChange: (display: Display) => void;
   onProgressOpen: () => void;
   onRouteOpen: (id: string) => void;
+  onCharacterOpen: (id: string) => void;
   onSearchSelect: (id: string) => void;
   mode: ViewMode;
   onModeChange: (mode: ViewMode) => void;
@@ -39,6 +40,7 @@ export function CommandBar({
   onDisplayChange,
   onProgressOpen,
   onRouteOpen,
+  onCharacterOpen,
   onSearchSelect,
   mode,
   onModeChange,
@@ -83,6 +85,7 @@ export function CommandBar({
         onModeChange={onModeChange}
         onProgressOpen={onProgressOpen}
         onRouteOpen={onRouteOpen}
+        onCharacterOpen={onCharacterOpen}
         onAbout={() => setAboutOpen(true)}
         onSearchSelect={onSearchSelect}
       />

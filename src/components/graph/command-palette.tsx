@@ -1,4 +1,5 @@
 import {
+  UserRound,
   CalendarDays,
   ChartColumnBig,
   Eye,
@@ -17,6 +18,7 @@ import {
 import { useEffect, useRef, useState } from "react";
 
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { CHARACTERS } from "@/data/characters";
 import { ROUTES } from "@/data/routes";
 import { FRANCHISE_META, type WorkNode } from "@/data/works";
 import type { ViewMode } from "@/lib/graph/layout";
@@ -40,6 +42,7 @@ interface Props {
   onModeChange: (mode: ViewMode) => void;
   onProgressOpen: () => void;
   onRouteOpen: (id: string) => void;
+  onCharacterOpen: (id: string) => void;
   onAbout: () => void;
   onSearchSelect: (id: string) => void;
 }
@@ -199,8 +202,20 @@ export function CommandPalette(props: Props) {
     work,
     run: () => props.onSearchSelect(work.id),
   }));
+  // Characters only once something is typed, by either name or an actor's:
+  // there are too many to list.
+  const characters: Item[] = q
+    ? CHARACTERS.filter((c) =>
+        normalize([c.name, c.nameJa, ...c.actors].join(" ")).includes(q),
+      ).map((c) => ({
+        key: `character-${c.id}`,
+        label: `${t.characters}: ${locale === "ja" ? c.nameJa : c.name}`,
+        icon: UserRound,
+        run: () => props.onCharacterOpen(c.id),
+      }))
+    : [];
   // Works first once something is typed: that's mostly what's looked for.
-  const items = q ? [...works, ...shownCommands] : shownCommands;
+  const items = q ? [...works, ...characters, ...shownCommands] : shownCommands;
   const index = Math.min(active, Math.max(0, items.length - 1));
 
   const run = (item: Item | undefined) => {

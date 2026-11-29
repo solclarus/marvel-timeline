@@ -1,0 +1,40 @@
+import { expect, test } from "@playwright/test";
+
+import { opacityOf } from "./helpers";
+
+test("a work's characters open their own card, which lights their works and leads back", async ({
+  page,
+}) => {
+  await page.goto("./?view=map&work=avengers");
+  const characters = page.getByRole("list", { name: "Characters" });
+  await characters.getByRole("button", { name: "Tony Stark / Iron Man" }).click();
+
+  const title = page.locator("[data-slot=detail-title]");
+  await expect(title).toHaveText("Tony Stark / Iron Man");
+  await expect(page).toHaveURL(/list=character(:|%3A)tony-stark/);
+  const list = page.getByRole("list", { name: "Tony Stark / Iron Man" });
+  await expect(list.getByRole("button", { name: /^Iron Man\b/ }).first()).toBeVisible();
+  // A cameo says so.
+  await expect(list.getByRole("listitem").filter({ hasText: "The Incredible Hulk" })).toContainText(
+    "Cameo",
+  );
+  // His works light up; others dim.
+  await expect.poll(() => opacityOf(page, "iron-man-3")).toBe(1);
+  await expect.poll(() => opacityOf(page, "thor")).toBeLessThan(0.5);
+
+  await page.getByRole("button", { name: "Back to The Avengers" }).click();
+  await expect(title).toHaveText("The Avengers");
+});
+
+test("the command palette finds a character by an actor's name", async ({ page }) => {
+  await page.goto("./?view=map");
+  await page.keyboard.press("ControlOrMeta+k");
+  await page.keyboard.type("Hugh Jackman");
+  await page.getByRole("option", { name: /Logan \/ Wolverine/ }).click();
+  await expect(page.locator("[data-slot=detail-title]")).toHaveText("Logan / Wolverine");
+});
+
+test("a shared link opens a character's card", async ({ page }) => {
+  await page.goto("./?view=map&list=character:peggy-carter");
+  await expect(page.locator("[data-slot=detail-title]")).toHaveText("Peggy Carter");
+});

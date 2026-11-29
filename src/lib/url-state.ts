@@ -1,3 +1,4 @@
+import { CHARACTER_BY_ID } from "@/data/characters";
 import { ROUTES } from "@/data/routes";
 import { MEDIA, mediumOf, type Medium } from "@/data/works";
 import {
@@ -27,6 +28,7 @@ export interface UrlState {
 export type ListFocus =
   | { kind: "before"; id: string }
   | { kind: "route"; id: string }
+  | { kind: "character"; id: string }
   | { kind: "progress" };
 
 export type Display = "map" | "list";
@@ -45,12 +47,14 @@ export const DEFAULT_URL_STATE: UrlState = {
   listFocus: null,
 };
 
-// `list=before:thor-ragnarok`, `list=route:fox-x-men` or `list=progress`.
+// `list=before:thor-ragnarok`, `list=route:fox-x-men`,
+// `list=character:tony-stark` or `list=progress`.
 function parseListFocus(value: string | null): ListFocus | null {
   if (value === "progress") return { kind: "progress" };
   const [kind, id] = (value ?? "").split(":");
   if (kind === "before" && id && WORK_BY_ID.has(id)) return { kind, id };
   if (kind === "route" && id && ROUTES.some((r) => r.id === id)) return { kind, id };
+  if (kind === "character" && id && CHARACTER_BY_ID.has(id)) return { kind, id };
   return null;
 }
 

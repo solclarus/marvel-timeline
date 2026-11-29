@@ -23,6 +23,7 @@ export function WorkRow({
   check,
   onSelect,
   id,
+  note,
 }: {
   work: WorkNode;
   selected?: boolean;
@@ -31,6 +32,8 @@ export function WorkRow({
   // The click comes along, for shift-click ranges.
   onSelect: (id: string, event: React.MouseEvent) => void;
   id?: string;
+  // A word on how the work belongs in the list, such as a cameo.
+  note?: string;
 }) {
   const { t, titleOf, franchiseLabel, earthLabel } = useI18n();
   const runtime = runtimeOf(work);
@@ -86,6 +89,11 @@ export function WorkRow({
               kind and franchise names stay for screen readers, and the rest
               waits for wider screens. */}
           <span className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-muted-foreground">
+            {note && (
+              <span className="rounded-full border border-tint/15 px-1.5 text-[0.6875rem]/4">
+                {note}
+              </span>
+            )}
             <span className="flex items-center gap-1.5" title={franchiseLabel(work.franchise)}>
               <MediumIcon className="size-3.5 shrink-0" aria-hidden />
               <span className="sr-only sm:not-sr-only">{t[MEDIUM_META[mediumOf(work)].label]}</span>
