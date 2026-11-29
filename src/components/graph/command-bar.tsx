@@ -100,21 +100,19 @@ export function CommandBar({
       // A bar along the top: the view controls on the left, the search and
       // the menu on the right; the card sits below it.
       <div className="pointer-events-none fixed inset-x-4 top-4 z-40 flex items-start justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <FabBar from="top" className="pointer-events-auto">
-            <ViewToolbar
-              mode={mode}
-              onModeChange={onModeChange}
-              display={display}
-              onDisplayChange={onDisplayChange}
-              media={media}
-              onMediaChange={onMediaChange}
-              grouping={grouping}
-              onVisibleChange={onVisibleGroupsChange}
-              onGroupByChange={onGroupByChange}
-            />
-          </FabBar>
-        </div>
+        <FabBar from="top" className="pointer-events-auto">
+          <ViewToolbar
+            mode={mode}
+            onModeChange={onModeChange}
+            display={display}
+            onDisplayChange={onDisplayChange}
+            media={media}
+            onMediaChange={onMediaChange}
+            grouping={grouping}
+            onVisibleChange={onVisibleGroupsChange}
+            onGroupByChange={onGroupByChange}
+          />
+        </FabBar>
         <div className="flex items-center gap-3">
           <FabBar from="top" className="pointer-events-auto w-72">
             <SearchBox onSelect={onSearchSelect} side="bottom" />

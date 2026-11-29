@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState } from "react";
 
+import type { View } from "@/components/graph/views";
 import type { Team } from "@/data/characters";
 import type { OffMapReason } from "@/data/not-on-the-map";
 import {
@@ -37,11 +38,8 @@ const en = {
   mediumAnimation: "Animation",
   // Settings menu
   menu: "Menu",
-  menuFiltered: "Menu (filtered)",
-  filterOn: "On",
   filtered: "filtered",
   menuWatching: "Watching",
-  menuView: "Map and list",
   menuSettings: "Settings",
   menuApp: "App",
   filterSection: "Filter",
@@ -54,7 +52,7 @@ const en = {
     chronology: "Where each falls in the story, year by in-story year.",
     list: "Every work as a list, in the order you pick; easiest on a phone.",
     characters: "Who lives on which Earth; pick one to follow their works.",
-  } as Record<"connections" | "release" | "chronology" | "list" | "characters", string>,
+  } as Record<View, string>,
   howRoutes: "Routes to try",
   howTips: "Tips",
   howTipList: [
@@ -244,6 +242,10 @@ const en = {
 };
 
 export type Messages = typeof en;
+// The messages that are plain strings, for tables of keys to show.
+export type MessageKey = {
+  [K in keyof Messages]: Messages[K] extends string ? K : never;
+}[keyof Messages];
 
 const ja: Messages = {
   searchLabel: "作品を検索",
@@ -262,11 +264,8 @@ const ja: Messages = {
   mediumSeries: "ドラマ",
   mediumAnimation: "アニメ",
   menu: "メニュー",
-  menuFiltered: "メニュー（絞り込み中）",
-  filterOn: "絞り込み中",
   filtered: "絞り込み中",
   menuWatching: "視聴",
-  menuView: "マップとリスト",
   menuSettings: "設定",
   menuApp: "アプリ",
   filterSection: "絞り込み",

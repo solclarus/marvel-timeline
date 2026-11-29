@@ -1,18 +1,13 @@
 import {
   UserRound,
-  CalendarDays,
   ChartColumnBig,
   Eye,
-  History,
-  Image,
   Info,
   Languages,
   Map,
   Moon,
-  Route,
   Signpost,
   Sun,
-  Type,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
@@ -32,7 +27,7 @@ import { toggleWatched, useWatched } from "@/lib/watched";
 
 import { Poster } from "./poster";
 import { searchWorks } from "./search-box";
-import { showView, viewOf, VIEWS } from "./views";
+import { ARTS, hasOrder, ORDERS, showView, viewOf, VIEWS } from "./views";
 
 interface Props {
   selectedId: string | null;
@@ -112,37 +107,26 @@ export function CommandPalette(props: Props) {
     // What to look at, as in the View menu; the list's order only for it.
     ...VIEWS.map(({ value, label, icon }) => ({
       key: `view-${value}`,
-      label: `${t.displayLabel}: ${t[label] as string}`,
+      label: `${t.displayLabel}: ${t[label]}`,
       icon,
       current: viewOf(props.display, props.mode) === value,
       keywords:
         "view show map list release timeline chronology characters 見せ方 表示 マップ リスト 公開 時系列 キャラクター",
       run: () => showView(value, props.onDisplayChange, props.onModeChange),
     })),
-    ...(props.display === "list"
-      ? (
-          [
-            ["recommended", t.modeRecommended, Route],
-            ["release", t.modeRelease, CalendarDays],
-            ["chronology", t.modeChronology, History],
-          ] as const
-        ).map(([value, name, icon]) => ({
+    ...(hasOrder(viewOf(props.display, props.mode))
+      ? ORDERS.map(({ value, label, icon }) => ({
           key: `mode-${value}`,
-          label: `${t.orderLabel}: ${name}`,
+          label: `${t.orderLabel}: ${t[label]}`,
           icon,
           current: props.mode === value,
           keywords: "order recommended release timeline chronology 並び順 おすすめ 公開 時系列",
           run: () => props.onModeChange(value),
         }))
       : []),
-    ...(
-      [
-        ["poster", t.artPoster, Image],
-        ["logo", t.artLogo, Type],
-      ] as const
-    ).map(([value, name, icon]) => ({
+    ...ARTS.map(({ value, label, icon }) => ({
       key: `art-${value}`,
-      label: `${t.nodeArt}: ${name}`,
+      label: `${t.nodeArt}: ${t[label]}`,
       icon,
       current: art === value,
       keywords: "posters titles logos ポスター タイトル",

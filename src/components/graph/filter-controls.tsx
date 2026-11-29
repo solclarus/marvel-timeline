@@ -1,10 +1,10 @@
 import { Toggle } from "@base-ui/react/toggle";
 import { ToggleGroup } from "@base-ui/react/toggle-group";
-import type { Earth } from "lucide-react";
+import { Earth, Library } from "lucide-react";
 import { useRef } from "react";
 
 import { MEDIA, type Medium } from "@/data/works";
-import { GROUPS, type Grouping } from "@/lib/graph/groups";
+import { GROUPS, type GroupBy, type Grouping } from "@/lib/graph/groups";
 import type { MediaFilter } from "@/lib/graph/relations";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -27,48 +27,69 @@ export function Section({ children }: { children: React.ReactNode }) {
   );
 }
 
-export interface Option<T extends string> {
+interface Option<T extends string> {
   value: T;
   label: string;
   icon?: typeof Earth;
   lang?: string;
 }
 
-// A switch: the choices side by side, the current one filled.
+// A switch: the choices side by side, the current one filled. Under a
+// label in a panel; `inline`, unlabelled and sized to its choices, for the
+// top bar, where `compact` shows icons alone but on the widest screens.
 export function Segmented<T extends string>({
   label,
   value,
   options,
   onChange,
+  inline = false,
+  compact = false,
 }: {
   label: string;
   value: T;
   options: Option<T>[];
   onChange: (value: T) => void;
+  inline?: boolean;
+  compact?: boolean;
 }) {
+  const group = (
+    <ToggleGroup
+      aria-label={label}
+      value={[value]}
+      // Pressing the current choice again would leave none; ignore it.
+      onValueChange={(next: T[]) => next[0] && onChange(next[0])}
+      className={cn(
+        "gap-0.5 rounded-full bg-black/7 p-0.5 dark:bg-black/30",
+        inline ? "flex" : "grid auto-cols-fr grid-flow-col",
+      )}
+    >
+      {options.map(({ value: option, label: optionLabel, icon: Icon, lang }) => (
+        <Toggle
+          key={option}
+          value={option}
+          lang={lang}
+          title={inline ? optionLabel : undefined}
+          className={PILL_CLASS}
+        >
+          {Icon && <Icon className="size-3.5" />}
+          <span className={cn(compact && "sr-only 2xl:not-sr-only")}>{optionLabel}</span>
+        </Toggle>
+      ))}
+    </ToggleGroup>
+  );
+  if (inline) return group;
   return (
     <div className="flex flex-col gap-1.5">
       <SectionLabel>{label}</SectionLabel>
-      <ToggleGroup
-        aria-label={label}
-        value={[value]}
-        // Pressing the current choice again would leave none; ignore it.
-        onValueChange={(next: T[]) => next[0] && onChange(next[0])}
-        className="grid auto-cols-fr grid-flow-col gap-0.5 rounded-full bg-black/7 p-0.5 dark:bg-black/30"
-      >
-        {options.map(({ value: option, label: optionLabel, icon: Icon, lang }) => (
-          <Toggle key={option} value={option} lang={lang} className={PILL_CLASS}>
-            {Icon && <Icon className="size-3.5" />}
-            {optionLabel}
-          </Toggle>
-        ))}
-      </ToggleGroup>
+      {group}
     </div>
   );
 }
 
+// On a switch's tinted track muted text falls short of 4.5:1, so the
+// choices not taken are a shade darker.
 export const PILL_CLASS =
-  "flex min-h-8 items-center justify-center gap-1.5 rounded-full px-3 text-xs whitespace-nowrap text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-marquee data-pressed:bg-card data-pressed:text-foreground data-pressed:shadow-sm dark:data-pressed:bg-tint/15 dark:data-pressed:shadow-none";
+  "flex min-h-8 items-center justify-center gap-1.5 rounded-full px-3 text-xs whitespace-nowrap text-foreground/70 transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-marquee data-pressed:bg-card data-pressed:text-foreground data-pressed:shadow-sm dark:data-pressed:bg-tint/15 dark:data-pressed:shadow-none";
 
 // Films, series and animation, each on or off; one always stays on.
 export function MediaToggles({
@@ -205,5 +226,45 @@ export function GroupChips({
       </div>
       <p className="text-xs text-muted-foreground">{t.showOnlyHint}</p>
     </div>
+  );
+}
+
+// The filters, in one block: kinds of work, how works are grouped, and the
+// groups shown.
+export function FilterSection({
+  media,
+  onMediaChange,
+  grouping,
+  onVisibleChange,
+  onGroupByChange,
+}: {
+  media: MediaFilter;
+  onMediaChange: (media: MediaFilter) => void;
+  grouping: Grouping;
+  onVisibleChange: (visible: Set<string>) => void;
+  onGroupByChange: (by: GroupBy) => void;
+}) {
+  const { t } = useI18n();
+  return (
+    <Section>
+      <MediaToggles media={media} onChange={onMediaChange} />
+      <Segmented<GroupBy>
+        label={t.groupBy}
+        value={grouping.by}
+        onChange={onGroupByChange}
+        options={[
+          { value: "franchise", label: t.franchise, icon: Library },
+          { value: "earth", label: t.earth, icon: Earth },
+        ]}
+      />
+      <GroupChips grouping={grouping} onVisibleChange={onVisibleChange} />
+    </Section>
+  );
+}
+
+// The mark on a button whose filters hide something.
+export function FilterDot() {
+  return (
+    <span className="absolute top-0.5 right-0.5 size-2 rounded-full bg-marquee ring-2 ring-card" />
   );
 }

@@ -15,7 +15,7 @@ import {
 import { WORK_BY_ID } from "@/lib/graph/relations";
 import { useI18n } from "@/lib/i18n";
 import { motionMs } from "@/lib/motion";
-import { useWide } from "@/lib/use-wide";
+import { useWide, useWider } from "@/lib/use-wide";
 import { cn } from "@/lib/utils";
 
 import { Portrait } from "./portrait";
@@ -38,17 +38,40 @@ const CIRCLE_BY_EARTH = new Map(CIRCLES.map((c) => [c.earth, c]));
 // src/lib/character-venn.ts). It pans and zooms like the map. Another Earth's
 // version of someone is a character of their own. Picking one opens their
 // card, and rings them.
+const MAX_ZOOM = 2.5;
+
 export function CharacterMap({ currentId, onPick, cardShown }: Props) {
   const { t, earthLabel, titleOf } = useI18n();
   const wide = useWide();
+  // The view controls line the top from `xl`.
+  const wider = useWider();
   const placed = useMemo(() => placeCharacters(), []);
+  const counts = useMemo(() => {
+    const by = new Map<string, number>();
+    for (const p of placed) by.set(p.character.earth, (by.get(p.character.earth) ?? 0) + 1);
+    return by;
+  }, [placed]);
+  // The open card's crossings, each with its arrow, for the arrows and
+  // their labels alike.
+  const crossings = useMemo(
+    () =>
+      placed
+        .filter((p) => p.character.id === currentId)
+        .flatMap((p) =>
+          p.crossings.map((crossing) => ({
+            crossing,
+            ...crossingPath(p, CIRCLE_BY_EARTH.get(crossing.to)!),
+          })),
+        ),
+    [placed, currentId],
+  );
 
   // Fit the whole diagram in what the card and the command bar leave.
   const room = {
     left: wide ? (cardShown ? 544 : 24) : 12,
     right: wide ? 96 : 12,
     // Below the card on narrow screens, the controls along the top on wide.
-    top: !wide && cardShown ? 150 : wide ? 80 : 16,
+    top: !wide && cardShown ? 150 : wider ? 80 : 16,
     bottom: wide ? 24 : 96,
   };
   const width = window.innerWidth - room.left - room.right;
@@ -56,21 +79,22 @@ export function CharacterMap({ currentId, onPick, cardShown }: Props) {
   const scale = Math.min(width / CANVAS.width, height / CANVAS.height, 1);
   const x = room.left + (width - CANVAS.width * scale) / 2;
   const y = room.top + (height - CANVAS.height * scale) / 2;
+  const minZoom = scale * 0.8;
+  // The scale shown, in whole percent: set only when that changes, so a
+  // zoom doesn't redraw every icon on every frame.
   const [zoom, setZoom] = useState(scale);
-  const MAX_ZOOM = 2.5;
 
   return (
     <main aria-label={t.displayCharacters} className="h-dvh overflow-hidden bg-canvas">
       <TransformWrapper
         // Refit when the card comes or goes.
-        key={`${cardShown}-${wide}`}
+        key={`${cardShown}-${wide}-${wider}`}
         initialScale={scale}
         initialPositionX={x}
         initialPositionY={y}
-        minScale={scale * 0.8}
+        minScale={minZoom}
         maxScale={MAX_ZOOM}
-        onInit={() => setZoom(scale)}
-        onTransform={(_ref, state) => setZoom(state.scale)}
+        onTransform={(_ref, state) => setZoom(Math.round(state.scale * 100) / 100)}
         limitToBounds={false}
         doubleClick={{ step: 0.6, mode: "zoomIn" }}
         wheel={{ step: 0.08 }}
@@ -125,45 +149,37 @@ export function CharacterMap({ currentId, onPick, cardShown }: Props) {
                       <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor" />
                     </marker>
                   </defs>
-                  {placed
-                    .filter((p) => p.character.id === currentId)
-                    .flatMap((p) => p.crossings.map((crossing) => ({ p, crossing })))
-                    .map(({ p, crossing }) => {
-                      const { d } = crossingPath(p, CIRCLE_BY_EARTH.get(crossing.to)!);
-                      return (
-                        <path
-                          key={crossing.to}
-                          d={d}
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth={3}
-                          markerEnd="url(#crossing-head)"
-                        />
-                      );
-                    })}
-                </svg>
-                {placed
-                  .filter((p) => p.character.id === currentId)
-                  .flatMap((p) => p.crossings.map((crossing) => ({ p, crossing })))
-                  .map(({ p, crossing }) => {
-                    const { middle } = crossingPath(p, CIRCLE_BY_EARTH.get(crossing.to)!);
+                  {crossings.map(({ crossing, d }) => {
                     return (
-                      <div
+                      <path
                         key={crossing.to}
-                        className="absolute z-20 -translate-1/2 rounded-full bg-marquee px-2.5 py-1 text-xs font-medium whitespace-nowrap text-background shadow-sm"
-                        style={{ left: middle.x, top: middle.y }}
-                      >
-                        {t.crossedTo(
-                          earthLabel(crossing.to),
-                          titleOf(WORK_BY_ID.get(crossing.work)!),
-                        )}
-                      </div>
+                        d={d}
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth={3}
+                        markerEnd="url(#crossing-head)"
+                      />
                     );
                   })}
+                </svg>
+                {crossings.map(({ crossing, middle }) => {
+                  return (
+                    <div
+                      key={crossing.to}
+                      className="absolute z-20 -translate-1/2 rounded-full bg-marquee px-2.5 py-1 text-xs font-medium whitespace-nowrap text-background shadow-sm"
+                      style={{ left: middle.x, top: middle.y }}
+                    >
+                      {t.crossedTo(
+                        earthLabel(crossing.to),
+                        titleOf(WORK_BY_ID.get(crossing.work)!),
+                      )}
+                    </div>
+                  );
+                })}
                 {/* Each Earth's name, on its edge. */}
                 {CIRCLES.map((c) => {
                   const at = labelAnchor(c);
-                  const count = placed.filter((p) => p.character.earth === c.earth).length;
+                  const count = counts.get(c.earth) ?? 0;
                   return (
                     <div
                       key={c.earth}
@@ -201,7 +217,7 @@ export function CharacterMap({ currentId, onPick, cardShown }: Props) {
                 diagram, as it opens. */}
             <ZoomFab
               zoom={zoom}
-              minZoom={scale * 0.8}
+              minZoom={minZoom}
               maxZoom={MAX_ZOOM}
               onZoomIn={() => utils.zoomIn(0.25, motionMs(200))}
               onZoomOut={() => utils.zoomOut(0.25, motionMs(200))}

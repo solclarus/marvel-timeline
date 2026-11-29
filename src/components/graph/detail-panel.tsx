@@ -173,143 +173,141 @@ export function DetailPanel({
       data-slot="detail-card"
       className="pointer-events-none fixed inset-x-0 top-4 z-30 px-4 sm:top-6 lg:top-4 lg:right-auto lg:left-4 lg:w-lg lg:px-0 lg:pr-0 xl:top-20"
     >
-      <div>
-        {/* The card floats in and out once; moving to another work or route
+      {/* The card floats in and out once; moving to another work or route
             only replays its contents, so it stays in place. */}
-        <AnimatePresence>
-          {view && (work || route || character || progress) && (
+      <AnimatePresence>
+        {view && (work || route || character || progress) && (
+          <m.div
+            key="detail-panel"
+            // It comes in from where it lives: the left edge as a sidebar,
+            // the top as a floating card.
+            initial={wide ? { x: -24, opacity: 0 } : { y: -16, scale: 0.96 }}
+            animate={wide ? { x: 0, opacity: 1 } : { y: 0, scale: 1 }}
+            exit={{
+              opacity: 0,
+              ...(wide ? { x: -16 } : { y: -10, scale: 0.97 }),
+              transition: { duration: 0.18, ease: "easeIn" },
+            }}
+            transition={FLOAT}
+            data-compact={compact || undefined}
+            className="pointer-events-auto relative flex max-h-[calc(100dvh-8.5rem)] flex-col px-4 py-3 data-compact:py-2 sm:max-h-[calc(100dvh-10rem)] lg:max-h-[calc(100dvh-2rem)] lg:px-5 lg:py-4 xl:max-h-[calc(100dvh-6rem)]"
+          >
+            {/* The surface fades in on its own. */}
             <m.div
-              key="detail-panel"
-              // It comes in from where it lives: the left edge as a sidebar,
-              // the top as a floating card.
-              initial={wide ? { x: -24, opacity: 0 } : { y: -16, scale: 0.96 }}
-              animate={wide ? { x: 0, opacity: 1 } : { y: 0, scale: 1 }}
-              exit={{
-                opacity: 0,
-                ...(wide ? { x: -16 } : { y: -10, scale: 0.97 }),
-                transition: { duration: 0.18, ease: "easeIn" },
-              }}
-              transition={FLOAT}
-              data-compact={compact || undefined}
-              className="pointer-events-auto relative flex max-h-[calc(100dvh-8.5rem)] flex-col px-4 py-3 data-compact:py-2 sm:max-h-[calc(100dvh-10rem)] lg:max-h-[calc(100dvh-2rem)] lg:px-5 lg:py-4 xl:max-h-[calc(100dvh-6rem)]"
+              aria-hidden
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.4, ease: "easeOut" }}
+              className="pointer-events-none absolute inset-0 overflow-hidden rounded-surface border border-tint/10 bg-card/90 shadow-2xl shadow-black/15 backdrop-blur-md dark:shadow-black/40"
             >
-              {/* The surface fades in on its own. */}
-              <m.div
-                aria-hidden
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 0.4, ease: "easeOut" }}
-                className="pointer-events-none absolute inset-0 overflow-hidden rounded-surface border border-tint/10 bg-card/90 shadow-2xl shadow-black/15 backdrop-blur-md dark:shadow-black/40"
-              >
-                {work && <PosterWash work={work} />}
-              </m.div>
-
-              {compact ? (
-                // Folded: a line saying what's selected; tapping it unfolds.
-                <div className="relative flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={onToggleCollapsed}
-                    data-slot="detail-title"
-                    className="min-w-0 flex-1 truncate rounded-full py-1 text-left text-sm font-semibold focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none"
-                  >
-                    {labelOf(view)}
-                  </button>
-                  {controls}
-                </div>
-              ) : (
-                // Everything in the card, scrolling as one only when even a
-                // shortened list can't fit (a short screen); otherwise just
-                // the list scrolls.
-                <div className="relative -mx-4 -my-3 flex min-h-0 flex-col overflow-y-auto overscroll-contain px-4 py-3 lg:-mx-5 lg:-my-4 lg:px-5 lg:py-4">
-                  <div className="relative flex shrink-0 items-start gap-3">
-                    <div className="min-w-0 flex-1">
-                      {previous && (
-                        <button
-                          type="button"
-                          onClick={onBack}
-                          aria-label={t.backTo(labelOf(previous))}
-                          className="mb-1.5 -ml-1.5 flex max-w-[calc(100%-4rem)] items-center gap-0.5 rounded-full py-0.5 pr-2 pl-1 text-xs text-muted-foreground transition-colors hover:bg-tint/10 hover:text-foreground"
-                        >
-                          <ChevronLeft className="size-3.5 shrink-0" aria-hidden />
-                          <span className="truncate">{labelOf(previous)}</span>
-                        </button>
-                      )}
-                      {work && view.kind === "work" && (
-                        <WorkHeader
-                          key={work.id}
-                          work={work}
-                          before={steps.length}
-                          panel={view.panel}
-                          onTogglePanel={onTogglePanel}
-                        />
-                      )}
-                      {route && <RouteHeader key={route.id} route={route} />}
-                      {character && (
-                        <CharacterHeader
-                          key={character.id}
-                          character={character}
-                          count={items?.length ?? 0}
-                        />
-                      )}
-                      {progress && <ProgressHeader />}
-                    </div>
-                    <div className="absolute top-0 right-0 z-20">{controls}</div>
-                  </div>
-
-                  {progress && (
-                    <div className="relative -mx-2 min-h-0 overflow-y-auto overscroll-contain pb-1 lg:flex-1">
-                      <ProgressStats progress={progress} />
-                      <ProgressBreakdown progress={progress} />
-                    </div>
-                  )}
-
-                  <AnimatePresence initial={false}>
-                    {!progress && ((items && items.length > 0) || (cast && cast.length > 0)) && (
-                      <m.div
-                        // Switching tabs replays the fold.
-                        key={`${cardKey}:${cast ? "cast" : "list"}`}
-                        // A list of a few keeps at least 10rem as the card
-                        // shortens, so it never folds to nothing; closing takes
-                        // that floor down with it, at once.
-                        initial={{ height: 0, minHeight: 0, opacity: 0 }}
-                        animate={{
-                          height: "auto",
-                          minHeight: (cast ?? items ?? []).length > 2 ? 160 : 0,
-                          opacity: 1,
-                        }}
-                        exit={{
-                          height: 0,
-                          minHeight: 0,
-                          opacity: 0,
-                          transition: { duration: 0.2, ease: "easeIn" },
-                        }}
-                        transition={{ ...FLOAT, opacity: { duration: 0.2 } }}
-                        className="relative -mx-2 flex flex-col overflow-hidden"
-                      >
-                        {cast ? (
-                          <CastList
-                            cast={cast}
-                            label={t.charactersIn(titleOf(work!))}
-                            onPick={onCharacter}
-                          />
-                        ) : (
-                          <CardList
-                            items={items!}
-                            label={work ? t.watchBefore(titleOf(work)) : labelOf(view)}
-                            showTotal={!!work || !!character}
-                            onPick={onPick}
-                          />
-                        )}
-                      </m.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-              )}
+              {work && <PosterWash work={work} />}
             </m.div>
-          )}
-        </AnimatePresence>
-      </div>
+
+            {compact ? (
+              // Folded: a line saying what's selected; tapping it unfolds.
+              <div className="relative flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={onToggleCollapsed}
+                  data-slot="detail-title"
+                  className="min-w-0 flex-1 truncate rounded-full py-1 text-left text-sm font-semibold focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none"
+                >
+                  {labelOf(view)}
+                </button>
+                {controls}
+              </div>
+            ) : (
+              // Everything in the card, scrolling as one only when even a
+              // shortened list can't fit (a short screen); otherwise just
+              // the list scrolls.
+              <div className="relative -mx-4 -my-3 flex min-h-0 flex-col overflow-y-auto overscroll-contain px-4 py-3 lg:-mx-5 lg:-my-4 lg:px-5 lg:py-4">
+                <div className="relative flex shrink-0 items-start gap-3">
+                  <div className="min-w-0 flex-1">
+                    {previous && (
+                      <button
+                        type="button"
+                        onClick={onBack}
+                        aria-label={t.backTo(labelOf(previous))}
+                        className="mb-1.5 -ml-1.5 flex max-w-[calc(100%-4rem)] items-center gap-0.5 rounded-full py-0.5 pr-2 pl-1 text-xs text-muted-foreground transition-colors hover:bg-tint/10 hover:text-foreground"
+                      >
+                        <ChevronLeft className="size-3.5 shrink-0" aria-hidden />
+                        <span className="truncate">{labelOf(previous)}</span>
+                      </button>
+                    )}
+                    {work && view.kind === "work" && (
+                      <WorkHeader
+                        key={work.id}
+                        work={work}
+                        before={steps.length}
+                        panel={view.panel}
+                        onTogglePanel={onTogglePanel}
+                      />
+                    )}
+                    {route && <RouteHeader key={route.id} route={route} />}
+                    {character && (
+                      <CharacterHeader
+                        key={character.id}
+                        character={character}
+                        count={items?.length ?? 0}
+                      />
+                    )}
+                    {progress && <ProgressHeader />}
+                  </div>
+                  <div className="absolute top-0 right-0 z-20">{controls}</div>
+                </div>
+
+                {progress && (
+                  <div className="relative -mx-2 min-h-0 overflow-y-auto overscroll-contain pb-1 lg:flex-1">
+                    <ProgressStats progress={progress} />
+                    <ProgressBreakdown progress={progress} />
+                  </div>
+                )}
+
+                <AnimatePresence initial={false}>
+                  {!progress && ((items && items.length > 0) || (cast && cast.length > 0)) && (
+                    <m.div
+                      // Switching tabs replays the fold.
+                      key={`${cardKey}:${cast ? "cast" : "list"}`}
+                      // A list of a few keeps at least 10rem as the card
+                      // shortens, so it never folds to nothing; closing takes
+                      // that floor down with it, at once.
+                      initial={{ height: 0, minHeight: 0, opacity: 0 }}
+                      animate={{
+                        height: "auto",
+                        minHeight: (cast ?? items ?? []).length > 2 ? 160 : 0,
+                        opacity: 1,
+                      }}
+                      exit={{
+                        height: 0,
+                        minHeight: 0,
+                        opacity: 0,
+                        transition: { duration: 0.2, ease: "easeIn" },
+                      }}
+                      transition={{ ...FLOAT, opacity: { duration: 0.2 } }}
+                      className="relative -mx-2 flex flex-col overflow-hidden"
+                    >
+                      {cast ? (
+                        <CastList
+                          cast={cast}
+                          label={t.charactersIn(titleOf(work!))}
+                          onPick={onCharacter}
+                        />
+                      ) : (
+                        <CardList
+                          items={items!}
+                          label={work ? t.watchBefore(titleOf(work)) : labelOf(view)}
+                          showTotal={!!work || !!character}
+                          onPick={onPick}
+                        />
+                      )}
+                    </m.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            )}
+          </m.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
