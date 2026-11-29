@@ -210,8 +210,10 @@ function Icon({
   current: boolean;
   onPick: (id: string) => void;
 }) {
-  const { locale, earthLabel } = useI18n();
+  const { t, locale, earthLabel } = useI18n();
   const name = locale === "ja" ? character.nameJa : character.name;
+  // Our world's one resident, Stan Lee: larger, ringed, with his sign-off.
+  const real = character.earth === "1218";
   return (
     <button
       type="button"
@@ -220,22 +222,35 @@ function Icon({
       title={name}
       className="group absolute flex flex-col items-center gap-1 rounded-item focus-visible:outline-none"
       // The icon's centre on its point; its name hangs below.
-      style={{ left: x - SPACING / 2, top: y - ICON / 2, width: SPACING }}
+      style={{
+        left: x - SPACING / 2,
+        top: y - (real ? ICON * 0.75 : ICON / 2),
+        width: SPACING,
+      }}
     >
       <span aria-hidden className="relative">
         <Portrait
           character={character}
           className={cn(
             "size-11 shadow-sm transition-transform group-hover:scale-110 group-focus-visible:ring-2 group-focus-visible:ring-marquee",
+            real &&
+              "size-16 border-marquee shadow-lg shadow-marquee/30 ring-2 ring-marquee/40 ring-offset-2 ring-offset-canvas",
             current && "ring-3 ring-marquee",
           )}
         />
       </span>
       <span className="line-clamp-2 w-full text-center text-[0.6875rem]/tight [word-break:auto-phrase]">
         {/* Read out in full; shown by the name they go by. */}
-        <span aria-hidden>{shortName(name)}</span>
+        <span aria-hidden className={cn(real && "font-semibold")}>
+          {shortName(name)}
+        </span>
         <span className="sr-only">{`${name}, ${earthLabel(character.earth)}`}</span>
       </span>
+      {real && (
+        <span aria-hidden className="text-[0.625rem] font-semibold text-marquee italic">
+          {t.excelsior}
+        </span>
+      )}
     </button>
   );
 }

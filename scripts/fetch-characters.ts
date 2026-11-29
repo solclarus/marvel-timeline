@@ -113,10 +113,18 @@ for (const character of CHARACTERS) {
     }
   }
   const [lead] = [...byActor.values()].sort((a, b) => b.works - a.works);
-  if (lead?.profile) portraits.push(`  "${character.id}": "${lead.profile}",`);
+  // Tied to no work, their actor's photo from any credit.
+  const profile =
+    lead?.profile ??
+    [...casts.values()].flat().find((c) => character.actors.includes(c.actor) && c.profile)
+      ?.profile;
+  if (profile) portraits.push(`  "${character.id}": "${profile}",`);
   billings.push(`  "${character.id}": ${billing.toFixed(2)},`);
   if (leading > 0) leads.push(`  "${character.id}": ${leading},`);
-  if (found.main.length + found.cameo.length === 0) empty.push(character.id);
+  // One with no credit names (Stan Lee, in our world) is tied to no work.
+  if (found.main.length + found.cameo.length === 0 && character.credits.length > 0) {
+    empty.push(character.id);
+  }
   const list = (ids: string[]) => `[${ids.map((id) => `"${id}"`).join(", ")}]`;
   lines.push(
     `  "${character.id}": { main: ${list(found.main)}${found.cameo.length > 0 ? `, cameo: ${list(found.cameo)}` : ""} },`,

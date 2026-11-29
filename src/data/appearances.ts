@@ -1224,6 +1224,7 @@ export const APPEARANCES: Record<string, { main: string[]; cameo?: string[] }> =
   "jimmy-woo-zombies": { main: ["marvel-zombies"] },
   "okoye-zombies": { main: ["marvel-zombies"] },
   "zemo-zombies": { main: ["marvel-zombies"] },
+  "stan-lee": { main: [] },
 };
 
 // Each character's portrait on TMDB's image CDN: the photo of the actor who
@@ -1530,6 +1531,7 @@ export const PORTRAITS: Record<string, string> = {
   "riri-williams-zombies": "/tuLlp79SfYc4mLzzjdC2ekLI7qd.jpg",
   "jimmy-woo-zombies": "/u1QpbjVIKegk79DJG9HFmg9Ljv4.jpg",
   "okoye-zombies": "/qNVIcNloarEg7CnOg3MJf4nbWJQ.jpg",
+  "stan-lee": "/kKeyWoFtTqOPsbmwylNHmuB3En9.jpg",
 };
 
 // How central each character is: for each work they're in, 1 over their
@@ -1837,6 +1839,7 @@ export const BILLING: Record<string, number> = {
   "jimmy-woo-zombies": 0.0,
   "okoye-zombies": 0.0,
   "zemo-zombies": 0.0,
+  "stan-lee": 0.0,
 };
 
 // The works each character leads, billed first in the cast: a film counts

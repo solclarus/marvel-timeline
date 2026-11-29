@@ -113,6 +113,7 @@ const DIRECTIONS: [EarthId, number, EarthId?][] = [
   ["688", 150],
   ["89521", 174],
   ["838", 200],
+  ["1218", 225],
 ];
 
 const GAP = 40;
@@ -132,49 +133,91 @@ const labelBox = (c: Circle): Box => {
     bottom: at.y + LABEL.height / 2,
   };
 };
-const boxesMeet = (a: Box, b: Box) =>
-  a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
-const circleMeetsBox = (c: Circle, b: Box) => {
-  const x = Math.max(b.left, Math.min(c.x, b.right));
-  const y = Math.max(b.top, Math.min(c.y, b.bottom));
-  return Math.hypot(c.x - x, c.y - y) < c.r + 8;
-};
 
-// The MCU's circle in the middle, sized for its people; each other Earth's
-// in its direction from the MCU's (or from the Earth it gathers round),
-// sized for theirs, as close as it can be with it and its name clear of
-// every circle and name placed before; then all moved so the diagram,
-// names and all, starts at the canvas's corner.
+// The MCU's circle fixed in the middle, sized for its people, and the
+// others round it, sized for theirs, settled like a physical system:
+// starting each in its direction from the MCU's (or the Earth it gathers
+// round), every step a spring pulls each toward just touching that one,
+// while circles and names that overlap push apart; a few hundred steps
+// leave them evenly round it, neither crowded nor strung out. A last pass
+// clears any overlap left. Names face out from the circle each gathers
+// round. Then all is moved so the diagram, names and all, starts at the
+// canvas's corner.
 function layOut(): { circles: Circle[]; canvas: { width: number; height: number } } {
   const count = (earth: EarthId) => CHARACTERS.filter((c) => c.earth === earth).length;
   const mcu: Circle = { earth: "616", x: 0, y: 0, r: radiusFor(count("616")), label: 90 };
   const circles: Circle[] = [mcu];
+  const parentOf = new Map<EarthId, Circle>();
   for (const [earth, angle, around = "616"] of DIRECTIONS) {
     const parent = circles.find((c) => c.earth === around)!;
     const r = radiusFor(count(earth));
     const a = (angle * Math.PI) / 180;
-    for (let d = parent.r + r + GAP; ; d += 6) {
-      const next: Circle = {
-        earth,
-        x: parent.x + Math.cos(a) * d,
-        y: parent.y + Math.sin(a) * d,
-        r,
-        label: angle,
-      };
-      const label = labelBox(next);
-      const clear = circles.every(
-        (c) =>
-          Math.hypot(c.x - next.x, c.y - next.y) >= c.r + r + GAP &&
-          !circleMeetsBox(c, label) &&
-          !circleMeetsBox(next, labelBox(c)) &&
-          !boxesMeet(label, labelBox(c)),
-      );
-      if (clear) {
-        circles.push(next);
-        break;
+    const d = parent.r + r + GAP * 4;
+    circles.push({
+      earth,
+      x: parent.x + Math.cos(a) * d,
+      y: parent.y + Math.sin(a) * d,
+      r,
+      label: angle,
+    });
+    parentOf.set(earth, parent);
+  }
+  // Names face out from the circle each gathers round.
+  const face = () => {
+    for (const c of circles) {
+      const parent = parentOf.get(c.earth);
+      if (parent) c.label = (Math.atan2(c.y - parent.y, c.x - parent.x) * 180) / Math.PI;
+    }
+  };
+  // A name as a round body, for pushing.
+  const labelBody = (c: Circle) => ({ ...labelAnchor(c), r: LABEL.height });
+  const push = (strength: number) => {
+    let moved = false;
+    const bodies = circles.flatMap((c) => [
+      { owner: c, at: c as { x: number; y: number; r: number } },
+      { owner: c, at: labelBody(c) },
+    ]);
+    for (const [i, a] of bodies.entries()) {
+      for (const b of bodies.slice(i + 1)) {
+        if (a.owner === b.owner) continue;
+        const dx = b.at.x - a.at.x;
+        const dy = b.at.y - a.at.y;
+        const d = Math.hypot(dx, dy) || 1;
+        const need = a.at.r + b.at.r + GAP;
+        if (d >= need) continue;
+        moved = true;
+        const shove = ((need - d) / d) * strength;
+        // The MCU's stays put; the other takes it all.
+        const shareA = a.owner === mcu ? 0 : b.owner === mcu ? 1 : 0.5;
+        a.owner.x -= dx * shove * shareA;
+        a.owner.y -= dy * shove * shareA;
+        b.owner.x += dx * shove * (1 - shareA);
+        b.owner.y += dy * shove * (1 - shareA);
       }
     }
+    return moved;
+  };
+  for (let step = 0; step < 400; step++) {
+    face();
+    // Springs: toward just touching the circle each gathers round.
+    for (const c of circles) {
+      const parent = parentOf.get(c.earth);
+      if (!parent) continue;
+      const dx = c.x - parent.x;
+      const dy = c.y - parent.y;
+      const d = Math.hypot(dx, dy) || 1;
+      const rest = parent.r + c.r + GAP;
+      const pull = ((d - rest) / d) * 0.08;
+      c.x -= dx * pull;
+      c.y -= dy * pull;
+    }
+    push(0.25);
   }
+  for (let step = 0; step < 400; step++) {
+    face();
+    if (!push(0.5)) break;
+  }
+  face();
   const boxes = circles.flatMap((c) => [
     { left: c.x - c.r, right: c.x + c.r, top: c.y - c.r, bottom: c.y + c.r },
     labelBox(c),

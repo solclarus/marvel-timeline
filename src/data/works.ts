@@ -50,6 +50,8 @@ export type EarthId =
   | "928"
   | "138"
   | "50101"
+  // Ours, the real world, for fun: Stan Lee lives here.
+  | "1218"
   // Not an Earth: the TVA, outside time. No work is set there; it's for
   // the characters view, where its staff live and Loki crosses to it.
   | "tva";
@@ -149,6 +151,7 @@ export const EARTH_META: Record<EarthId, { label: string; colorClass: string; ca
     "928": { label: "Earth-928", colorClass: "bg-blue-600", cardClass: "border-blue-600/70" },
     "138": { label: "Earth-138", colorClass: "bg-lime-500", cardClass: "border-lime-500/70" },
     "50101": { label: "Earth-50101", colorClass: "bg-amber-400", cardClass: "border-amber-400/70" },
+    "1218": { label: "Earth-1218", colorClass: "bg-stone-500", cardClass: "border-stone-500/70" },
     tva: {
       label: "TVA",
       colorClass: "bg-orange-800",
