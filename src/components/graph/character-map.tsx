@@ -9,6 +9,8 @@ import { useI18n } from "@/lib/i18n";
 import { useWide } from "@/lib/use-wide";
 import { cn } from "@/lib/utils";
 
+import { Portrait } from "./portrait";
+
 interface Props {
   // The character whose card is open, if any.
   currentId: string | null;
@@ -145,16 +147,6 @@ export function CharacterMap({ currentId, onPick, cardShown }: Props) {
   );
 }
 
-// Initials from the name the credits give first ("Tony Stark" → TS).
-function initials(character: Character) {
-  return character.credits[0]
-    .split(/\s+/)
-    .filter((word) => /^[A-Z]/.test(word))
-    .slice(0, 2)
-    .map((word) => word[0])
-    .join("");
-}
-
 // The name a character goes by, short enough for an icon: the last of the
 // names joined with a slash ("Iron Man" for "Tony Stark / Iron Man").
 function shortName(name: string) {
@@ -185,18 +177,17 @@ function Icon({
       aria-pressed={state === "current"}
       title={name}
       className="group absolute flex flex-col items-center gap-1 rounded-item focus-visible:outline-none"
-      style={{ left: x - SLOT.width / 2, top: y - 22, width: SLOT.width }}
+      style={{ left: x - SLOT.width / 2, top: y - 24, width: SLOT.width }}
     >
-      <span
-        aria-hidden
-        className={cn(
-          "relative flex size-10 items-center justify-center rounded-full border-2 bg-card text-xs font-semibold text-foreground/80 shadow-sm transition-transform group-hover:scale-110 group-focus-visible:ring-2 group-focus-visible:ring-marquee",
-          EARTH_META[character.earth].cardClass,
-          state === "current" && "ring-3 ring-marquee",
-          state === "version" && "ring-2 ring-marquee/70 ring-offset-2 ring-offset-canvas",
-        )}
-      >
-        {initials(character)}
+      <span aria-hidden className="relative">
+        <Portrait
+          character={character}
+          className={cn(
+            "size-11 shadow-sm transition-transform group-hover:scale-110 group-focus-visible:ring-2 group-focus-visible:ring-marquee",
+            state === "current" && "ring-3 ring-marquee",
+            state === "version" && "ring-2 ring-marquee/70 ring-offset-2 ring-offset-canvas",
+          )}
+        />
         {others > 0 && (
           <span className="absolute -top-1 -right-2 rounded-full border border-tint/15 bg-card px-1 text-[0.625rem]/3.5 font-medium text-muted-foreground tabular-nums">
             +{others}
