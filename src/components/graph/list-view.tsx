@@ -96,12 +96,14 @@ export function ListView({
   return (
     <main
       className={cn(
-        "h-dvh overflow-y-auto overscroll-contain bg-canvas px-3 transition-[padding] duration-200 sm:px-6 lg:pr-28",
+        // The same on both sides: clear of the controls' column on the right
+        // where there is one (lg), and of nothing once they line the top (xl).
+        "h-dvh overflow-y-auto overscroll-contain bg-canvas px-3 transition-[padding] duration-200 sm:px-6 lg:px-28 xl:px-6",
         // Room below the last row for the command bar (and the selection bar).
         selecting ? "pb-44 lg:pb-24" : "pb-28 lg:pb-8",
         // Under the card, or beside it where it's a sidebar; on wide
         // screens, below the search at the top right too.
-        cardShown ? "pt-36 sm:pt-44 lg:pt-20 lg:pl-136" : "pt-4 lg:pt-20",
+        cardShown ? "pt-36 sm:pt-44 lg:pt-20 lg:pl-136 xl:pl-136" : "pt-4 lg:pt-20",
       )}
     >
       {/* As many columns as the room allows: one on a phone or beside the
