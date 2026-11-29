@@ -5,7 +5,15 @@ import { CHARACTER_BY_ID, CHARACTERS } from "@/data/characters";
 import { CROSSINGS } from "@/data/crossings";
 import { earthsOf, WORKS } from "@/data/works";
 
-import { CANVAS, CIRCLES, LABEL, labelAnchor, placeCharacters, SPACING } from "./character-venn";
+import {
+  CANVAS,
+  CIRCLES,
+  LABEL,
+  labelAnchor,
+  placeCharacters,
+  ringLayout,
+  SPACING,
+} from "./character-venn";
 
 const circle = (earth: string) => CIRCLES.find((c) => c.earth === earth)!;
 
@@ -86,6 +94,30 @@ describe("the characters' Earths", () => {
         );
       });
     expect(farther.map((p) => p.character.id)).toEqual([]);
+  });
+
+  it("seat the characters in most works nearest the middle", () => {
+    const mcu = circle("616");
+    const works = (id: string) => APPEARANCES[id].main.length;
+    const here = placed
+      .filter((p) => p.character.earth === "616")
+      .sort((a, b) => works(b.character.id) - works(a.character.id));
+    const out = (p: (typeof placed)[number]) => Math.hypot(p.x - mcu.x, p.y - mcu.y);
+    const mean = (ps: typeof placed) => ps.reduce((sum, p) => sum + out(p), 0) / ps.length;
+    expect(mean(here.slice(0, 5))).toBeLessThan(mean(here.slice(5)));
+  });
+
+  it("lay out any number in a pattern that keeps every icon the spacing apart", () => {
+    const tight = Array.from({ length: 80 }, (_, i) => i + 1).filter((n) => {
+      const points = ringLayout(n);
+      return (
+        points.length !== n ||
+        points.some((p, i) =>
+          points.slice(i + 1).some((q) => Math.hypot(p.x - q.x, p.y - q.y) < SPACING - 0.5),
+        )
+      );
+    });
+    expect(tight).toEqual([]);
   });
 
   it("keep icons the grid's spacing apart", () => {
