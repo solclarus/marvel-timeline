@@ -2626,6 +2626,15 @@ export const CHARACTERS: Character[] = [
     actors: ["Rama Vallury"],
     credits: ["Baron Zemo"],
   },
+  // Ours, for fun: the man himself, tied to no work.
+  {
+    id: "stan-lee",
+    name: "Stan Lee",
+    nameJa: "スタン・リー",
+    earth: "1218",
+    actors: ["Stan Lee"],
+    credits: [],
+  },
 ];
 
 export const CHARACTER_BY_ID = new Map(CHARACTERS.map((c) => [c.id, c]));

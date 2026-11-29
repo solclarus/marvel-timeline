@@ -5,9 +5,10 @@ import type { Character } from "@/data/characters";
 import { EARTH_META } from "@/data/works";
 import { cn } from "@/lib/utils";
 
-// Initials from the name the credits give first ("Tony Stark" → TS).
+// Initials from their name, before any slash ("Tony Stark" → TS).
 function initials(character: Character) {
-  return character.credits[0]
+  return character.name
+    .split("/")[0]
     .split(/\s+/)
     .filter((word) => /^[A-Z]/.test(word))
     .slice(0, 2)

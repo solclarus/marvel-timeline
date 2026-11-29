@@ -698,8 +698,18 @@ function CharacterHeader({ character, count }: { character: Character; count: nu
         <m.span variants={ITEM} className="flex items-center gap-1.5 text-xs text-muted-foreground">
           <span className={`size-2 rounded-full ${EARTH_META[character.earth].colorClass}`} />
           {earthLabel(character.earth)}
-          <span className="tabular-nums">· {t.appearsIn(count)}</span>
+          {/* Our world's Stan Lee is tied to no work: a word on him instead. */}
+          {character.earth === "1218" ? (
+            <span className="font-semibold text-marquee italic">· {t.excelsior}</span>
+          ) : (
+            <span className="tabular-nums">· {t.appearsIn(count)}</span>
+          )}
         </m.span>
+        {character.earth === "1218" && (
+          <m.span variants={ITEM} className="mt-1 text-xs/relaxed text-muted-foreground">
+            {t.stanLee}
+          </m.span>
+        )}
         {/* Where they crossed to, on screen. */}
         {crossings.map((crossing) => (
           <m.span

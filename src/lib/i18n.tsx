@@ -112,6 +112,7 @@ const en = {
     "928": "Nueva York, 2099: the Spider-Society's home",
     "138": "Spider-Punk's London",
     "50101": "Mumbattan, Spider-Man India's home",
+    "1218": "Our world, the real one",
     tva: "Outside time: the Time Variance Authority",
   } as Partial<Record<EarthId, string>>,
   orderLabel: "Order",
@@ -135,6 +136,10 @@ const en = {
   charactersIn: (title: string) => `The characters in ${title}`,
   character: "Character",
   cameo: "Cameo",
+  // Stan Lee, in our world.
+  excelsior: "Excelsior!",
+  stanLee:
+    "Co-creator of many of Marvel's heroes, here in the real world. He turns up in a cameo in almost every work.",
   appearsIn: (n: number) => `In ${n} works`,
   collapseCard: "Minimize the card",
   expandCard: "Show the whole card",
@@ -311,6 +316,7 @@ const ja: Messages = {
     "928": "2099年のヌエバヨーク（スパイダー・ソサエティ）",
     "138": "スパイダー・パンクのロンドン",
     "50101": "ムンバッタン（スパイダーマン・インディア）",
+    "1218": "私たちの現実世界",
     tva: "時間の外（時間変異取締局）",
   },
   orderLabel: "並び順",
@@ -333,6 +339,9 @@ const ja: Messages = {
   charactersIn: (title) => `${title} の登場キャラクター`,
   character: "キャラクター",
   cameo: "カメオ",
+  excelsior: "Excelsior!",
+  stanLee:
+    "マーベルの多くのヒーローの生みの親。ここ現実世界の住人で、ほぼすべての作品にカメオ出演しています。",
   appearsIn: (n) => `${n}作品に登場`,
   collapseCard: "カードを小さくする",
   expandCard: "カードを広げる",
