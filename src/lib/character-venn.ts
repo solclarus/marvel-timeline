@@ -1,3 +1,4 @@
+import { APPEARANCES } from "@/data/appearances";
 import { CHARACTERS, type Character, type Team } from "@/data/characters";
 import { CROSSINGS, type Crossing } from "@/data/crossings";
 import type { EarthId } from "@/data/works";
@@ -25,13 +26,60 @@ export interface Circle {
   label: number;
 }
 
-// A circle big enough for `count` icons on the grid, spread over its inner
-// part (see evenSlots), with room to spare.
+// `count` icon centres in a symmetric pattern round (0, 0), every two at
+// least SPACING apart: a regular polygon for a few; a centre with one
+// ring round it; or a centre and rings of SPACING, 2·SPACING, …, each
+// holding a share of the rest in proportion to its circumference, so every
+// ring is about as full, each turned half a step from the last. Of these,
+// the one with the smallest outer ring. Each starts at the top.
+export function ringLayout(count: number): { x: number; y: number }[] {
+  if (count === 0) return [];
+  if (count === 1) return [{ x: 0, y: 0 }];
+  const ring = (n: number, r: number, turn = 0) =>
+    Array.from({ length: n }, (_, i) => {
+      const a = -Math.PI / 2 + ((i + turn) * 2 * Math.PI) / n;
+      return { x: Math.cos(a) * r, y: Math.sin(a) * r };
+    });
+  // The radius at which `n` points round a ring are SPACING apart.
+  const fit = (n: number) => (n < 2 ? 0 : SPACING / (2 * Math.sin(Math.PI / n)));
+  const options: { x: number; y: number }[][] = [];
+  if (count <= 5) options.push(ring(count, fit(count)));
+  options.push([{ x: 0, y: 0 }, ...ring(count - 1, Math.max(SPACING, fit(count - 1)))]);
+  // Rings k = 1, 2, … hold up to ⌊2πk⌋, about SPACING apart.
+  const capacity = (k: number) => Math.floor(2 * Math.PI * k);
+  let rings = 2;
+  while (
+    1 + Array.from({ length: rings }, (_, i) => capacity(i + 1)).reduce((a, b) => a + b) <
+    count
+  ) {
+    rings++;
+  }
+  const weights = Array.from({ length: rings }, (_, i) => i + 1);
+  const total = weights.reduce((a, b) => a + b);
+  const counts = weights.map((k) => Math.min(capacity(k), Math.floor(((count - 1) * k) / total)));
+  // What rounding left over, to the outer rings first where there's room.
+  for (let left = count - 1 - counts.reduce((a, b) => a + b), k = rings - 1; left > 0;) {
+    if (counts[k] < capacity(k + 1)) {
+      counts[k]++;
+      left--;
+    }
+    k = k === 0 ? rings - 1 : k - 1;
+  }
+  options.push([
+    { x: 0, y: 0 },
+    ...counts.flatMap((n, i) => ring(n, Math.max((i + 1) * SPACING, fit(n)), i % 2 ? 0.5 : 0)),
+  ]);
+  const outer = (points: { x: number; y: number }[]) =>
+    Math.max(...points.map((p) => Math.hypot(p.x, p.y)));
+  return options.sort((p, q) => outer(p) - outer(q))[0];
+}
+
+// A circle big enough for `count` icons in their pattern (see ringLayout),
+// with room for the icons and the names under the lowest.
 function radiusFor(count: number) {
   if (count <= 1) return 64;
-  const perIcon = (SPACING * SPACING * Math.sqrt(3)) / 2;
-  const room = Math.sqrt((count * perIcon) / Math.PI) * 1.1 + SPACING * 0.4;
-  return Math.ceil((room + INSIDE) / 0.85);
+  const points = ringLayout(count);
+  return Math.ceil(Math.max(...points.map((p) => Math.hypot(p.x, p.y))) + INSIDE + 22);
 }
 
 // Where each Earth goes round the MCU's, by direction (degrees, 0 right,
@@ -156,17 +204,22 @@ const LAYOUT = layOut();
 export const CIRCLES = LAYOUT.circles;
 export const CANVAS = LAYOUT.canvas;
 const CIRCLE_BY_EARTH = new Map(CIRCLES.map((c) => [c.earth, c]));
-const MCU = CIRCLE_BY_EARTH.get("616")!;
 
-// Where each corner of the MCU gathers in its circle: the Spider-Man's
-// people toward the other Spider-Men's Earths, the Guardians up top, the
-// streets low on the left, the Avengers in the middle.
-const TEAM_ANCHORS: Record<Team, { x: number; y: number }> = {
-  "spider-man": { x: MCU.x + MCU.r * 0.6, y: MCU.y + MCU.r * 0.05 },
-  guardians: { x: MCU.x, y: MCU.y - MCU.r * 0.62 },
-  street: { x: MCU.x - MCU.r * 0.5, y: MCU.y + MCU.r * 0.55 },
-  avengers: { x: MCU.x - MCU.r * 0.07, y: MCU.y + MCU.r * 0.02 },
+// Which way each corner of the MCU leans in its circle, in degrees: the
+// Spider-Man's people right, toward the other Spider-Men's Earths; the
+// Guardians up; the streets down on the left. The Avengers lean nowhere.
+const TEAM_DIRECTIONS: Partial<Record<Team, number>> = {
+  "spider-man": 0,
+  guardians: -90,
+  street: 135,
 };
+
+// How central a character is: the works they're in, a cameo counting for
+// less.
+function weight(character: Character): number {
+  const { main = [], cameo = [] } = APPEARANCES[character.id] ?? {};
+  return main.length + cameo.length * 0.3;
+}
 
 export interface Placed {
   character: Character;
@@ -179,113 +232,69 @@ export interface Placed {
 const distance = (x: number, y: number, c: { x: number; y: number }) =>
   Math.hypot(x - c.x, y - c.y);
 
-// `count` points spread evenly over a circle: a triangular grid of icon
-// centres, the same distance apart every way, as widely spaced as still
-// fits that many inside, centred on the circle. If the
-// widest grid holds a few more, the outermost go. They keep to the inner
-// part of the circle, drawn toward its middle, and spread nearer its edge
-// only when that many need the room.
+// `count` slots over a circle, in their pattern (see ringLayout) round its
+// middle.
 export function evenSlots(circle: Circle, count: number): { x: number; y: number }[] {
-  if (count === 0) return [];
-  if (count === 1) return [{ x: circle.x, y: circle.y }];
-  const gridOf = (room: number, scale: number, shift: number) => {
-    const w = SPACING * scale;
-    const h = ((SPACING * Math.sqrt(3)) / 2) * scale;
-    const points: { x: number; y: number }[] = [];
-    const rows = Math.ceil(room / h) + 1;
-    for (let row = -rows; row <= rows; row++) {
-      const y = (row + shift) * h;
-      const offset = (row % 2 === 0 ? 0 : w / 2) + shift * w;
-      const cols = Math.ceil(room / w) + 1;
-      for (let col = -cols; col <= cols; col++) {
-        const x = col * w + offset;
-        if (Math.hypot(x, y) <= room) points.push({ x: circle.x + x, y: circle.y + y });
-      }
-    }
-    return points;
-  };
-  const fitsAt = (room: number) =>
-    [0, 0.25, 0.5].some((shift) => gridOf(room, 1, shift).length >= count);
-  let room = Math.round(circle.r * 0.85) - INSIDE;
-  while (!fitsAt(room) && room < circle.r - INSIDE) room += 4;
-  room = Math.min(room, circle.r - INSIDE);
-  const grid = (scale: number, shift: number) => gridOf(room, scale, shift);
-  // The widest spacing (a few grid offsets tried at each) that still fits.
-  let best = grid(1, 0);
-  for (let scale = 1; scale < 4; scale += 0.01) {
-    const fits = [0, 0.25, 0.5]
-      .map((shift) => grid(scale, shift))
-      .filter((points) => points.length >= count)
-      .sort((p, q) => p.length - q.length)[0];
-    if (!fits) break;
-    best = fits;
-  }
-  if (best.length < count) throw new Error(`No room for ${count} on Earth-${circle.earth}`);
-  return best
-    .sort((p, q) => distance(p.x, p.y, circle) - distance(q.x, q.y, circle))
-    .slice(0, count);
+  return ringLayout(count).map((p) => ({ x: circle.x + p.x, y: circle.y + p.y }));
 }
 
-// Places every character with a circle on slots spread evenly over it (see
-// evenSlots), in groups: those who crossed first, taking the slots on the
-// side facing where they went; then each Earth's others and each of the
-// MCU's teams, from fewest to most, the free slots nearest their team's
-// anchor.
+// Places every character with a circle on its slots (see evenSlots). Those
+// who crossed to another Earth go first, each taking the free slot nearest
+// the side facing where they went (the slots turning about the circle's
+// middle to whichever angle suits them best). Then the rest, the most
+// central first (see weight), each taking the free slot nearest the middle,
+// and, on the MCU's Earth, leaning further toward their team's side the
+// further out they sit.
 export function placeCharacters(): Placed[] {
   const crossingsOf = (id: string) => CROSSINGS.filter((c) => c.character === id);
-  const groups = new Map<
-    string,
-    { circle: Circle; anchor: { x: number; y: number }; characters: Character[]; crossed: boolean }
-  >();
-  for (const character of CHARACTERS) {
-    const circle = CIRCLE_BY_EARTH.get(character.earth);
-    if (!circle) continue;
-    // Seated toward the first Earth they went to.
-    const [crossing] = crossingsOf(character.id);
-    const target = crossing && CIRCLE_BY_EARTH.get(crossing.to);
-    const key = target
-      ? `${circle.earth}>${target.earth}`
-      : `${circle.earth}:${character.team ?? ""}`;
-    let anchor: { x: number; y: number } = circle;
-    if (target) {
-      const d = distance(target.x, target.y, circle);
-      anchor = {
+  const placed: Placed[] = [];
+  for (const circle of CIRCLES) {
+    const here = CHARACTERS.filter((c) => c.earth === circle.earth);
+    const facing = (character: Character) => {
+      // Toward the first Earth they went to.
+      const target = crossingsOf(character.id)
+        .map((c) => CIRCLE_BY_EARTH.get(c.to))
+        .find(Boolean);
+      if (!target) return null;
+      const d = distance(target.x, target.y, circle) || 1;
+      return {
         x: circle.x + ((target.x - circle.x) / d) * circle.r,
         y: circle.y + ((target.y - circle.y) / d) * circle.r,
       };
-    } else if (character.team && circle.earth === "616") {
-      anchor = TEAM_ANCHORS[character.team];
-    }
-    const group = groups.get(key) ?? { circle, anchor, characters: [], crossed: !!target };
-    group.characters.push(character);
-    groups.set(key, group);
-  }
-  const ordered = [...groups.values()].sort(
-    (a, b) => Number(b.crossed) - Number(a.crossed) || a.characters.length - b.characters.length,
-  );
-
-  // Each circle's slots, for as many as live there, handed out group by
-  // group, each taking the free ones nearest its anchor. Where some crossed
-  // to another Earth, the slots turn about the circle's middle to whichever
-  // angle seats them nearest where they went, so a few icons face the right
-  // way rather than keeping the grid's.
-  const placed: Placed[] = [];
-  for (const circle of CIRCLES) {
-    const here = ordered.filter((g) => g.circle === circle);
-    const count = here.reduce((n, g) => n + g.characters.length, 0);
-    const slots = evenSlots(circle, count);
+    };
+    const crossers = here.filter((c) => facing(c));
+    const rest = here
+      .filter((c) => !facing(c))
+      .sort((a, b) => weight(b) - weight(a) || a.id.localeCompare(b.id));
+    const slots = evenSlots(circle, here.length);
+    const outer = Math.max(1, ...slots.map((s) => distance(s.x, s.y, circle)));
+    // How well a slot suits someone who stayed: near the middle, and out
+    // toward their team's side.
+    const fit = (character: Character, slot: { x: number; y: number }) => {
+      const out = distance(slot.x, slot.y, circle) / outer;
+      const lean = circle.earth === "616" && character.team && TEAM_DIRECTIONS[character.team];
+      if (lean === undefined || lean === false || out === 0) return out;
+      const angle = Math.atan2(slot.y - circle.y, slot.x - circle.x);
+      let off = Math.abs(angle - (lean * Math.PI) / 180) % (2 * Math.PI);
+      if (off > Math.PI) off = 2 * Math.PI - off;
+      return out + (off / Math.PI) * out * 0.9;
+    };
     const assign = (turned: { x: number; y: number }[]) => {
       const free = [...turned];
       const seats: Placed[] = [];
       let cost = 0;
-      for (const { anchor, characters, crossed } of here) {
-        for (const character of characters) {
-          free.sort((p, q) => distance(p.x, p.y, anchor) - distance(q.x, q.y, anchor));
-          const slot = free.shift()!;
-          if (crossed) cost += distance(slot.x, slot.y, anchor);
-          seats.push({ character, crossings: crossingsOf(character.id), ...slot });
-        }
+      const take = (character: Character, score: (s: { x: number; y: number }) => number) => {
+        free.sort((p, q) => score(p) - score(q));
+        const slot = free.shift()!;
+        seats.push({ character, crossings: crossingsOf(character.id), ...slot });
+        return slot;
+      };
+      for (const character of crossers) {
+        const toward = facing(character)!;
+        const slot = take(character, (s) => distance(s.x, s.y, toward));
+        cost += distance(slot.x, slot.y, toward);
       }
+      for (const character of rest) take(character, (s) => fit(character, s));
       return { seats, cost };
     };
     const turn = (degrees: number) => {
@@ -295,7 +304,7 @@ export function placeCharacters(): Placed[] {
         y: circle.y + (x - circle.x) * Math.sin(a) + (y - circle.y) * Math.cos(a),
       }));
     };
-    const angles = here.some((g) => g.crossed) ? Array.from({ length: 72 }, (_, i) => i * 5) : [0];
+    const angles = crossers.length > 0 ? Array.from({ length: 72 }, (_, i) => i * 5) : [0];
     const best = angles
       .map((degrees) => assign(turn(degrees)))
       .reduce((a, b) => (b.cost < a.cost - 0.5 ? b : a));
