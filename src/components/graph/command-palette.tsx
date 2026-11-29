@@ -1,4 +1,5 @@
 import {
+  Users,
   UserRound,
   CalendarDays,
   ChartColumnBig,
@@ -113,6 +114,7 @@ export function CommandPalette(props: Props) {
       [
         ["map", t.displayMap, Map],
         ["list", t.displayList, List],
+        ["characters", t.displayCharacters, Users],
       ] as const
     ).map(([value, name, icon]) => ({
       key: `display-${value}`,

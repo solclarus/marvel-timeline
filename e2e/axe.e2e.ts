@@ -31,6 +31,20 @@ for (const colorScheme of ["dark", "light"] as const) {
       expect(await violations(page)).toEqual([]);
     });
 
+    test("the characters view, with a character's card", async ({ page }) => {
+      await page.goto("./?view=characters&list=character:peter-parker");
+      await expect(page.locator("[data-slot=detail-title]").first()).toBeVisible();
+      await page.waitForTimeout(800);
+      expect(await violations(page)).toEqual([]);
+    });
+
+    test("a work's card with its characters", async ({ page }) => {
+      await page.goto("./?work=avengers");
+      await page.getByRole("button", { name: /^Show the characters in The Avengers/ }).click();
+      await page.waitForTimeout(800);
+      expect(await violations(page)).toEqual([]);
+    });
+
     test("the menu's filter page", async ({ page }) => {
       await page.goto("./");
       await page.getByRole("button", { name: /^Menu( \(filtered\))?$/ }).click();

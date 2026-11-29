@@ -31,8 +31,8 @@ export type ListFocus =
   | { kind: "character"; id: string }
   | { kind: "progress" };
 
-export type Display = "map" | "list";
-const DISPLAYS: readonly Display[] = ["map", "list"];
+export type Display = "map" | "list" | "characters";
+const DISPLAYS: readonly Display[] = ["map", "list", "characters"];
 
 const GROUP_BYS: readonly GroupBy[] = ["franchise", "earth"];
 const VIEW_MODES: readonly ViewMode[] = ["recommended", "release", "chronology"];
