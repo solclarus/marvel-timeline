@@ -218,6 +218,7 @@ function layOut(): { circles: Circle[]; canvas: { width: number; height: number 
     if (!push(0.5)) break;
   }
   face();
+  placeLabels(circles);
   const boxes = circles.flatMap((c) => [
     { left: c.x - c.r, right: c.x + c.r, top: c.y - c.r, bottom: c.y + c.r },
     labelBox(c),
@@ -233,13 +234,60 @@ function layOut(): { circles: Circle[]; canvas: { width: number; height: number 
   };
 }
 
+// How much of a box a circle covers, by sampling the box on a grid.
+function covered(box: Box, c: { x: number; y: number; r: number }) {
+  let inside = 0;
+  for (let i = 0; i <= 8; i++) {
+    for (let j = 0; j <= 4; j++) {
+      const x = box.left + ((box.right - box.left) * i) / 8;
+      const y = box.top + ((box.bottom - box.top) * j) / 4;
+      if (Math.hypot(x - c.x, y - c.y) < c.r + 6) inside++;
+    }
+  }
+  return inside / 45;
+}
+
+// How much two boxes overlap, as a share of one.
+function overlap(a: Box, b: Box) {
+  const w = Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left));
+  const h = Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+  return (w * h) / ((a.right - a.left) * (a.bottom - a.top));
+}
+
+// Turns each Earth's name round its circle, the biggest circles first, to
+// where it covers the fewest other circles and names already placed,
+// keeping near its outward direction when that's as good.
+function placeLabels(circles: Circle[]) {
+  const placed: Box[] = [];
+  for (const c of [...circles].sort((a, b) => b.r - a.r)) {
+    const outward = c.label;
+    let best = { cost: Infinity, label: outward };
+    for (let turn = 0; turn < 360; turn += 15) {
+      const label = outward + turn;
+      const box = labelBox({ ...c, label });
+      const away = Math.abs(((turn + 180) % 360) - 180) / 180;
+      const cost =
+        circles.filter((o) => o !== c).reduce((sum, o) => sum + covered(box, o), 0) * 10 +
+        placed.reduce((sum, b) => sum + overlap(box, b), 0) * 20 +
+        away * 0.5;
+      if (cost < best.cost) best = { cost, label };
+    }
+    c.label = best.label;
+    placed.push(labelBox(c));
+  }
+}
+
 // Where an Earth's name sits: outside its edge, at its circle's label
-// angle, clear of the icons inside: half the label's height beyond the edge,
-// and half its width more as the angle turns sideways.
-export const LABEL = { width: 200, height: 36 };
+// angle, its box clear of the circle whichever way it turns.
+export const LABEL = { width: 180, height: 34 };
 export function labelAnchor(circle: Circle) {
   const a = (circle.label * Math.PI) / 180;
-  const r = circle.r + 22 + 64 * Math.abs(Math.cos(a));
+  // Far enough that the box's nearest corner clears the edge.
+  const r =
+    circle.r +
+    12 +
+    (LABEL.width / 2) * Math.abs(Math.cos(a)) +
+    (LABEL.height / 2) * Math.abs(Math.sin(a));
   return { x: circle.x + Math.cos(a) * r, y: circle.y + Math.sin(a) * r };
 }
 
