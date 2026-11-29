@@ -15,6 +15,7 @@
     "fetch:runtimes": "node --env-file-if-exists=.env.local scripts/fetch-runtimes.ts && oxfmt src/data/runtimes.ts",
     "fetch:logos": "node --env-file-if-exists=.env.local scripts/fetch-logos.ts && oxfmt src/data/logos.ts",
     "fetch:characters": "node --env-file-if-exists=.env.local scripts/fetch-characters.ts && oxfmt src/data/appearances.ts",
+    "fetch:character-images": "node scripts/fetch-character-images.ts && oxfmt src/data/character-images.ts",
     "fetch:providers": "node --env-file-if-exists=.env.local scripts/fetch-providers.ts && oxfmt src/data/providers.ts",
     "test:e2e": "playwright test",
     "prepare": "simple-git-hooks"

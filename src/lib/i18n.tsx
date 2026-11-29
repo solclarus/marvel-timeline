@@ -199,7 +199,7 @@ const en = {
     "An unofficial, fan-made map of how Marvel films and series connect, to help decide what to watch before what.",
   aboutData: "Data",
   aboutDataBody:
-    "Release dates, posters and running times come from TMDB; where each work streams in Japan comes from JustWatch, via TMDB. Connections between works and Earth designations are compiled by hand; Earth numbers not stated on screen follow the Marvel Database.",
+    "Release dates, posters and running times come from TMDB; where each work streams in Japan comes from JustWatch, via TMDB. Character pictures come from the Marvel Database (marvel.fandom.com), and where it has none, the actor's photo from TMDB. Connections between works and Earth designations are compiled by hand; Earth numbers not stated on screen follow the Marvel Database.",
   aboutOffMap: "Not on the map",
   aboutOffMapBody:
     "A work outside the MCU is on the map only when a line ties it in, and announced works wait for a title and a year. These are left off for now, each with what would bring it in.",
@@ -400,7 +400,7 @@ const ja: Messages = {
     "マーベルの映画・ドラマのつながりを1枚にまとめた、ファンによる非公式マップです。どの作品の前に何を観ればいいかを確かめられます。",
   aboutData: "データ",
   aboutDataBody:
-    "公開日・ポスター・上映時間は TMDB から、日本での配信情報は TMDB 経由で JustWatch から取得しています。作品同士のつながりとアース番号は手作業でまとめたもので、作中で明示されていないアース番号は Marvel Database に従っています。",
+    "公開日・ポスター・上映時間は TMDB から、日本での配信情報は TMDB 経由で JustWatch から取得しています。キャラクターの画像は Marvel Database（marvel.fandom.com）から、ないものは TMDB の俳優写真を使っています。作品同士のつながりとアース番号は手作業でまとめたもので、作中で明示されていないアース番号は Marvel Database に従っています。",
   aboutOffMap: "マップにない作品",
   aboutOffMapBody:
     "MCU 以外の作品は、MCU とつながる場合だけ載せています。発表済みの作品は、タイトルと公開年が決まってから載せます。いま載せていない作品と、載せる条件の一覧です。",
