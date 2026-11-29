@@ -1,0 +1,209 @@
+import { Toggle } from "@base-ui/react/toggle";
+import { ToggleGroup } from "@base-ui/react/toggle-group";
+import type { Earth } from "lucide-react";
+import { useRef } from "react";
+
+import { MEDIA, type Medium } from "@/data/works";
+import { GROUPS, type Grouping } from "@/lib/graph/groups";
+import type { MediaFilter } from "@/lib/graph/relations";
+import { useI18n } from "@/lib/i18n";
+import { cn } from "@/lib/utils";
+
+import { MEDIUM_META } from "./medium-badge";
+
+// The controls the View panel and the menu's pages share: labelled
+// sections, two-way switches, and the filters (media and groups).
+
+export function SectionLabel({ children }: { children: React.ReactNode }) {
+  return <p className="text-xs text-muted-foreground">{children}</p>;
+}
+
+// A page's controls, in one block under its header.
+export function Section({ children }: { children: React.ReactNode }) {
+  return (
+    <section className="flex flex-col gap-3 rounded-item bg-tint/3 p-3 ring-1 ring-tint/5">
+      {children}
+    </section>
+  );
+}
+
+export interface Option<T extends string> {
+  value: T;
+  label: string;
+  icon?: typeof Earth;
+  lang?: string;
+}
+
+// A switch: the choices side by side, the current one filled.
+export function Segmented<T extends string>({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  label: string;
+  value: T;
+  options: Option<T>[];
+  onChange: (value: T) => void;
+}) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <SectionLabel>{label}</SectionLabel>
+      <ToggleGroup
+        aria-label={label}
+        value={[value]}
+        // Pressing the current choice again would leave none; ignore it.
+        onValueChange={(next: T[]) => next[0] && onChange(next[0])}
+        className="grid auto-cols-fr grid-flow-col gap-0.5 rounded-full bg-black/7 p-0.5 dark:bg-black/30"
+      >
+        {options.map(({ value: option, label: optionLabel, icon: Icon, lang }) => (
+          <Toggle key={option} value={option} lang={lang} className={PILL_CLASS}>
+            {Icon && <Icon className="size-3.5" />}
+            {optionLabel}
+          </Toggle>
+        ))}
+      </ToggleGroup>
+    </div>
+  );
+}
+
+export const PILL_CLASS =
+  "flex min-h-8 items-center justify-center gap-1.5 rounded-full px-3 text-xs whitespace-nowrap text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-marquee data-pressed:bg-card data-pressed:text-foreground data-pressed:shadow-sm dark:data-pressed:bg-tint/15 dark:data-pressed:shadow-none";
+
+// Films, series and animation, each on or off; one always stays on.
+export function MediaToggles({
+  media,
+  onChange,
+}: {
+  media: MediaFilter;
+  onChange: (media: MediaFilter) => void;
+}) {
+  const { t } = useI18n();
+  return (
+    <div className="flex flex-col gap-1.5">
+      <SectionLabel>{t.media}</SectionLabel>
+      <ToggleGroup
+        multiple
+        aria-label={t.media}
+        value={[...media]}
+        onValueChange={(next: Medium[]) => {
+          if (next.length > 0) onChange(MEDIA.filter((medium) => next.includes(medium)));
+        }}
+        className="grid auto-cols-fr grid-flow-col gap-0.5 rounded-full bg-black/7 p-0.5 dark:bg-black/30"
+      >
+        {MEDIA.map((medium) => {
+          const { label, icon: Icon } = MEDIUM_META[medium];
+          return (
+            <Toggle
+              key={medium}
+              value={medium}
+              disabled={media.length === 1 && media[0] === medium}
+              className={`${PILL_CLASS} disabled:cursor-default`}
+            >
+              <Icon className="size-3.5" />
+              {t[label]}
+            </Toggle>
+          );
+        })}
+      </ToggleGroup>
+    </div>
+  );
+}
+
+const LONG_PRESS_MS = 450;
+
+// The groups as chips: tap to show or hide one, long-press (or right-click)
+// to show it alone.
+export function GroupChips({
+  grouping,
+  onVisibleChange,
+}: {
+  grouping: Grouping;
+  onVisibleChange: (visible: Set<string>) => void;
+}) {
+  const { t, groupLabel } = useI18n();
+  const groups = GROUPS[grouping.by];
+  const pressTimer = useRef<number | undefined>(undefined);
+  const longPressed = useRef(false);
+
+  const showOnly = (key: string) => onVisibleChange(new Set([key]));
+  const toggle = (key: string) => {
+    const visible = new Set(grouping.visible);
+    if (visible.has(key)) visible.delete(key);
+    else visible.add(key);
+    onVisibleChange(visible);
+  };
+  const cancelPress = () => window.clearTimeout(pressTimer.current);
+
+  const allShown = grouping.visible.size === groups.length;
+  return (
+    <div className="flex flex-col gap-1.5">
+      <div className="flex items-center justify-between gap-2">
+        <SectionLabel>
+          {t.show}{" "}
+          <span className="tabular-nums">
+            {t.groupsShown(grouping.visible.size, groups.length)}
+          </span>
+        </SectionLabel>
+        <button
+          type="button"
+          disabled={allShown}
+          onClick={() => onVisibleChange(new Set(groups.map((g) => g.key)))}
+          className="rounded-full px-2 py-0.5 text-xs text-marquee hover:bg-tint/5 disabled:pointer-events-none disabled:opacity-40"
+        >
+          {t.showAll}
+        </button>
+      </div>
+      <div className="flex max-h-60 flex-wrap gap-1 overflow-y-auto">
+        {groups.map(({ key, colorClass }) => {
+          const shown = grouping.visible.has(key);
+          const label = groupLabel(grouping.by, key);
+          return (
+            <button
+              key={key}
+              type="button"
+              aria-pressed={shown}
+              aria-label={label}
+              title={label}
+              disabled={shown && grouping.visible.size === 1}
+              onPointerDown={() => {
+                longPressed.current = false;
+                pressTimer.current = window.setTimeout(() => {
+                  longPressed.current = true;
+                  showOnly(key);
+                }, LONG_PRESS_MS);
+              }}
+              onPointerUp={cancelPress}
+              onPointerLeave={cancelPress}
+              onContextMenu={(event) => {
+                event.preventDefault();
+                cancelPress();
+                showOnly(key);
+              }}
+              onClick={() => {
+                if (!longPressed.current) toggle(key);
+              }}
+              className={cn(
+                "flex min-h-7 items-center gap-1.5 rounded-full border px-2.5 text-xs tabular-nums transition-colors select-none focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none disabled:cursor-default",
+                shown
+                  ? "border-tint/15 bg-tint/10 text-foreground hover:bg-tint/15"
+                  : "border-dashed border-tint/15 text-muted-foreground hover:border-tint/30 hover:text-foreground dark:text-muted-foreground/70",
+              )}
+            >
+              <span
+                className={cn(
+                  "size-2 shrink-0 rounded-full transition-opacity",
+                  colorClass,
+                  !shown && "opacity-30",
+                )}
+              />
+              {/* Earth numbers alone; the section already says they're Earths. */}
+              {grouping.by === "earth" && key !== "multiverse" ? key : label}
+            </button>
+          );
+        })}
+      </div>
+      <p className="text-xs text-muted-foreground">{t.showOnlyHint}</p>
+    </div>
+  );
+}
