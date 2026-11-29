@@ -58,16 +58,16 @@ export function CommandBar({
       onModeChange={onModeChange}
       display={display}
       onDisplayChange={onDisplayChange}
-      side={wide ? "left" : "top"}
-    />
-  );
-  const menu = (
-    <SettingsMenu
       media={media}
       onMediaChange={onMediaChange}
       grouping={grouping}
       onVisibleChange={onVisibleGroupsChange}
       onGroupByChange={onGroupByChange}
+      side={wide ? "left" : "top"}
+    />
+  );
+  const menu = (
+    <SettingsMenu
       onAbout={() => setAboutOpen(true)}
       onProgressOpen={onProgressOpen}
       onRouteOpen={onRouteOpen}

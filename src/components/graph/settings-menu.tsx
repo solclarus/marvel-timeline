@@ -1,60 +1,36 @@
-import { Toggle } from "@base-ui/react/toggle";
-import { ToggleGroup } from "@base-ui/react/toggle-group";
 import {
   ChartColumnBig,
   ChevronLeft,
-  CircleHelp,
   ChevronRight,
+  CircleHelp,
   Cog,
   Earth,
   Ellipsis,
   Info,
-  Library,
-  ListFilter,
   Moon,
   Sun,
 } from "lucide-react";
-import { useRef, useState } from "react";
+import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { MEDIA, type EdgeKind, type Medium } from "@/data/works";
-import { GROUPS, type GroupBy, type Grouping } from "@/lib/graph/groups";
-import type { MediaFilter } from "@/lib/graph/relations";
+import type { EdgeKind } from "@/data/works";
 import { LOCALE_NAMES, LOCALES, useI18n, type Locale, type Messages } from "@/lib/i18n";
 import { useOverlay } from "@/lib/overlay";
 import { useTheme, type Theme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
+import { Section, SectionLabel, Segmented } from "./filter-controls";
 import { EDGE_STYLE } from "./graph-edges";
-import { MEDIUM_META } from "./medium-badge";
 import { RouteList } from "./progress-card";
 import { VIEWS } from "./views";
 
 interface Props {
-  media: MediaFilter;
-  onMediaChange: (media: MediaFilter) => void;
-  grouping: Grouping;
-  onVisibleChange: (visible: Set<string>) => void;
-  onGroupByChange: (by: GroupBy) => void;
   onAbout: () => void;
   onProgressOpen: () => void;
   onRouteOpen: (id: string) => void;
   // Where the panel opens: above the bottom bar, or left of the side one.
   side: "top" | "left";
-}
-
-function SectionLabel({ children }: { children: React.ReactNode }) {
-  return <p className="text-xs text-muted-foreground">{children}</p>;
-}
-
-// A page's controls, in one block under its header.
-function Section({ children }: { children: React.ReactNode }) {
-  return (
-    <section className="flex flex-col gap-3 rounded-item bg-tint/3 p-3 ring-1 ring-tint/5">
-      {children}
-    </section>
-  );
 }
 
 type MessageKey = { [K in keyof Messages]: Messages[K] extends string ? K : never }[keyof Messages];
@@ -83,203 +59,18 @@ function LineSample({ style }: { style: EdgeKind }) {
   );
 }
 
-interface Option<T extends string> {
-  value: T;
-  label: string;
-  icon?: typeof Earth;
-  lang?: string;
-}
+type Page = "menu" | "help" | "settings";
 
-// A switch: the choices side by side, the current one filled.
-function Segmented<T extends string>({
-  label,
-  value,
-  options,
-  onChange,
-}: {
-  label: string;
-  value: T;
-  options: Option<T>[];
-  onChange: (value: T) => void;
-}) {
-  return (
-    <div className="flex flex-col gap-1.5">
-      <SectionLabel>{label}</SectionLabel>
-      <ToggleGroup
-        aria-label={label}
-        value={[value]}
-        // Pressing the current choice again would leave none; ignore it.
-        onValueChange={(next: T[]) => next[0] && onChange(next[0])}
-        className="grid auto-cols-fr grid-flow-col gap-0.5 rounded-full bg-black/7 p-0.5 dark:bg-black/30"
-      >
-        {options.map(({ value: option, label: optionLabel, icon: Icon, lang }) => (
-          <Toggle key={option} value={option} lang={lang} className={PILL_CLASS}>
-            {Icon && <Icon className="size-3.5" />}
-            {optionLabel}
-          </Toggle>
-        ))}
-      </ToggleGroup>
-    </div>
-  );
-}
-
-const PILL_CLASS =
-  "flex min-h-8 items-center justify-center gap-1.5 rounded-full px-3 text-xs whitespace-nowrap text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-marquee data-pressed:bg-card data-pressed:text-foreground data-pressed:shadow-sm dark:data-pressed:bg-tint/15 dark:data-pressed:shadow-none";
-
-// Films, series and animation, each on or off; one always stays on.
-function MediaToggles({
-  media,
-  onChange,
-}: Pick<Props, "media"> & { onChange: Props["onMediaChange"] }) {
-  const { t } = useI18n();
-  return (
-    <div className="flex flex-col gap-1.5">
-      <SectionLabel>{t.media}</SectionLabel>
-      <ToggleGroup
-        multiple
-        aria-label={t.media}
-        value={[...media]}
-        onValueChange={(next: Medium[]) => {
-          if (next.length > 0) onChange(MEDIA.filter((medium) => next.includes(medium)));
-        }}
-        className="grid auto-cols-fr grid-flow-col gap-0.5 rounded-full bg-black/7 p-0.5 dark:bg-black/30"
-      >
-        {MEDIA.map((medium) => {
-          const { label, icon: Icon } = MEDIUM_META[medium];
-          return (
-            <Toggle
-              key={medium}
-              value={medium}
-              disabled={media.length === 1 && media[0] === medium}
-              className={`${PILL_CLASS} disabled:cursor-default`}
-            >
-              <Icon className="size-3.5" />
-              {t[label]}
-            </Toggle>
-          );
-        })}
-      </ToggleGroup>
-    </div>
-  );
-}
-
-const LONG_PRESS_MS = 450;
-
-// The groups as chips: tap to show or hide one, long-press (or right-click)
-// to show it alone.
-function GroupChips({ grouping, onVisibleChange }: Pick<Props, "grouping" | "onVisibleChange">) {
-  const { t, groupLabel } = useI18n();
-  const groups = GROUPS[grouping.by];
-  const pressTimer = useRef<number | undefined>(undefined);
-  const longPressed = useRef(false);
-
-  const showOnly = (key: string) => onVisibleChange(new Set([key]));
-  const toggle = (key: string) => {
-    const visible = new Set(grouping.visible);
-    if (visible.has(key)) visible.delete(key);
-    else visible.add(key);
-    onVisibleChange(visible);
-  };
-  const cancelPress = () => window.clearTimeout(pressTimer.current);
-
-  const allShown = grouping.visible.size === groups.length;
-  return (
-    <div className="flex flex-col gap-1.5">
-      <div className="flex items-center justify-between gap-2">
-        <SectionLabel>
-          {t.show}{" "}
-          <span className="tabular-nums">
-            {t.groupsShown(grouping.visible.size, groups.length)}
-          </span>
-        </SectionLabel>
-        <button
-          type="button"
-          disabled={allShown}
-          onClick={() => onVisibleChange(new Set(groups.map((g) => g.key)))}
-          className="rounded-full px-2 py-0.5 text-xs text-marquee hover:bg-tint/5 disabled:pointer-events-none disabled:opacity-40"
-        >
-          {t.showAll}
-        </button>
-      </div>
-      <div className="flex max-h-60 flex-wrap gap-1 overflow-y-auto">
-        {groups.map(({ key, colorClass }) => {
-          const shown = grouping.visible.has(key);
-          const label = groupLabel(grouping.by, key);
-          return (
-            <button
-              key={key}
-              type="button"
-              aria-pressed={shown}
-              aria-label={label}
-              title={label}
-              disabled={shown && grouping.visible.size === 1}
-              onPointerDown={() => {
-                longPressed.current = false;
-                pressTimer.current = window.setTimeout(() => {
-                  longPressed.current = true;
-                  showOnly(key);
-                }, LONG_PRESS_MS);
-              }}
-              onPointerUp={cancelPress}
-              onPointerLeave={cancelPress}
-              onContextMenu={(event) => {
-                event.preventDefault();
-                cancelPress();
-                showOnly(key);
-              }}
-              onClick={() => {
-                if (!longPressed.current) toggle(key);
-              }}
-              className={cn(
-                "flex min-h-7 items-center gap-1.5 rounded-full border px-2.5 text-xs tabular-nums transition-colors select-none focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none disabled:cursor-default",
-                shown
-                  ? "border-tint/15 bg-tint/10 text-foreground hover:bg-tint/15"
-                  : "border-dashed border-tint/15 text-muted-foreground hover:border-tint/30 hover:text-foreground dark:text-muted-foreground/70",
-              )}
-            >
-              <span
-                className={cn(
-                  "size-2 shrink-0 rounded-full transition-opacity",
-                  colorClass,
-                  !shown && "opacity-30",
-                )}
-              />
-              {/* Earth numbers alone; the section already says they're Earths. */}
-              {grouping.by === "earth" && key !== "multiverse" ? key : label}
-            </button>
-          );
-        })}
-      </div>
-      <p className="text-xs text-muted-foreground">{t.showOnlyHint}</p>
-    </div>
-  );
-}
-
-type Page = "menu" | "filter" | "help" | "settings";
-
-// The bar's last button: a short menu, in three groups. Watching opens the
-// viewer's own card; the map and list's filters, how to use the app (the
-// views, what the lines mean, routes to try, tips) and its settings
-// (language, theme) open as pages in the same panel, so the map stays in
-// view while they change (‹ goes back); About opens a dialog.
-export function SettingsMenu({
-  media,
-  onMediaChange,
-  grouping,
-  onVisibleChange,
-  onGroupByChange,
-  onAbout,
-  onProgressOpen,
-  onRouteOpen,
-  side,
-}: Props) {
+// The bar's last button: a short menu. Watching opens the viewer's own
+// card; how to use the app (the views, what the lines mean, routes to try,
+// tips) and its settings (language, theme) open as pages in the same panel,
+// so the map stays in view (‹ goes back); About opens a dialog. What's shown
+// and the filters live in the View panel.
+export function SettingsMenu({ onAbout, onProgressOpen, onRouteOpen, side }: Props) {
   const { t, locale, setLocale } = useI18n();
   const [open, setOpen] = useOverlay("menu");
   const [page, setPage] = useState<Page>("menu");
   const [theme, setTheme] = useTheme();
-  // The bar no longer shows the filters, so the button flags when one is on.
-  const filtered =
-    media.length < MEDIA.length || grouping.visible.size < GROUPS[grouping.by].length;
   return (
     <Popover
       open={open}
@@ -289,19 +80,9 @@ export function SettingsMenu({
       }}
     >
       <PopoverTrigger
-        render={
-          <Button
-            variant="ghost"
-            size="icon"
-            className="relative"
-            aria-label={filtered ? t.menuFiltered : t.menu}
-          />
-        }
+        render={<Button variant="ghost" size="icon" className="relative" aria-label={t.menu} />}
       >
         <Ellipsis className="size-4" />
-        {filtered && (
-          <span className="absolute top-0.5 right-0.5 size-2 rounded-full bg-marquee ring-2 ring-card" />
-        )}
       </PopoverTrigger>
       <PopoverContent
         side={side}
@@ -324,15 +105,6 @@ export function SettingsMenu({
                 }}
               />
             </MenuGroup>
-            <MenuGroup label={t.menuView}>
-              <MenuLink
-                icon={ListFilter}
-                label={t.filterSection}
-                note={filtered ? t.filterOn : undefined}
-                more
-                onClick={() => setPage("filter")}
-              />
-            </MenuGroup>
             <MenuGroup label={t.menuApp}>
               <MenuLink icon={CircleHelp} label={t.howToUse} more onClick={() => setPage("help")} />
               <MenuLink
@@ -351,24 +123,6 @@ export function SettingsMenu({
               />
             </MenuGroup>
           </nav>
-        )}
-        {page === "filter" && (
-          <>
-            <PageHeader title={t.filterSection} onBack={() => setPage("menu")} />
-            <Section>
-              <MediaToggles media={media} onChange={onMediaChange} />
-              <Segmented<GroupBy>
-                label={t.groupBy}
-                value={grouping.by}
-                onChange={onGroupByChange}
-                options={[
-                  { value: "franchise", label: t.franchise, icon: Library },
-                  { value: "earth", label: t.earth, icon: Earth },
-                ]}
-              />
-              <GroupChips grouping={grouping} onVisibleChange={onVisibleChange} />
-            </Section>
-          </>
         )}
         {page === "help" && (
           <>

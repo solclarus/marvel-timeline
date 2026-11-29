@@ -16,7 +16,7 @@ test("phones open on the list, and picking a work highlights its relatives", asy
   );
 
   await page.getByRole("button", { name: /^View: List/ }).click();
-  await page.getByRole("menuitemradio", { name: "Map" }).click();
+  await page.getByRole("button", { name: "Map", exact: true }).click();
   await expect(page).toHaveURL(/view=map/);
   await expect(page.locator('button[aria-label="Iron Man 2"]')).toBeVisible();
 });

@@ -45,10 +45,9 @@ for (const colorScheme of ["dark", "light"] as const) {
       expect(await violations(page)).toEqual([]);
     });
 
-    test("the menu's filter page", async ({ page }) => {
+    test("the View panel, with its filters", async ({ page }) => {
       await page.goto("./");
-      await page.getByRole("button", { name: /^Menu( \(filtered\))?$/ }).click();
-      await page.getByRole("button", { name: /^Filter/ }).click();
+      await page.getByRole("button", { name: /^View:/ }).click();
       await page.waitForTimeout(400);
       expect(await violations(page)).toEqual([]);
     });
