@@ -120,10 +120,7 @@ export function CharacterMap({ currentId, onPick, cardShown }: Props) {
                 .filter((p) => p.character.id === currentId)
                 .flatMap((p) => p.crossings.map((crossing) => ({ p, crossing })))
                 .map(({ p, crossing }) => {
-                  const { d } = crossingPath(
-                    { ...p, earth: p.character.earth },
-                    CIRCLE_BY_EARTH.get(crossing.to)!,
-                  );
+                  const { d } = crossingPath(p, CIRCLE_BY_EARTH.get(crossing.to)!);
                   return (
                     <path
                       key={crossing.to}
@@ -140,10 +137,7 @@ export function CharacterMap({ currentId, onPick, cardShown }: Props) {
               .filter((p) => p.character.id === currentId)
               .flatMap((p) => p.crossings.map((crossing) => ({ p, crossing })))
               .map(({ p, crossing }) => {
-                const { middle } = crossingPath(
-                  { ...p, earth: p.character.earth },
-                  CIRCLE_BY_EARTH.get(crossing.to)!,
-                );
+                const { middle } = crossingPath(p, CIRCLE_BY_EARTH.get(crossing.to)!);
                 return (
                   <div
                     key={crossing.to}

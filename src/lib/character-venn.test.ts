@@ -5,15 +5,7 @@ import { CHARACTER_BY_ID, CHARACTERS } from "@/data/characters";
 import { CROSSINGS } from "@/data/crossings";
 import { earthsOf, WORKS } from "@/data/works";
 
-import {
-  CANVAS,
-  CIRCLES,
-  crossingPath,
-  LABEL,
-  labelAnchor,
-  placeCharacters,
-  SPACING,
-} from "./character-venn";
+import { CANVAS, CIRCLES, LABEL, labelAnchor, placeCharacters, SPACING } from "./character-venn";
 
 const circle = (earth: string) => CIRCLES.find((c) => c.earth === earth)!;
 
@@ -94,45 +86,6 @@ describe("the characters' Earths", () => {
         );
       });
     expect(farther.map((p) => p.character.id)).toEqual([]);
-  });
-
-  it("route arrows round the other Earths' circles, grazing an edge at most", () => {
-    const cutting = placed.flatMap((p) =>
-      p.crossings.flatMap((crossing) => {
-        const { points } = crossingPath({ ...p, earth: p.character.earth }, circle(crossing.to));
-        const others = CIRCLES.filter(
-          (c) => c.earth !== p.character.earth && c.earth !== crossing.to,
-        );
-        return others
-          .filter((c) =>
-            points.slice(1).some((q, i) => {
-              const a = points[i];
-              const dx = q.x - a.x;
-              const dy = q.y - a.y;
-              const t = Math.max(
-                0,
-                Math.min(1, ((c.x - a.x) * dx + (c.y - a.y) * dy) / (dx * dx + dy * dy || 1)),
-              );
-              return Math.hypot(a.x + dx * t - c.x, a.y + dy * t - c.y) < c.r - 24;
-            }),
-          )
-          .map((c) => `${p.character.id} > ${crossing.to} cuts ${c.earth}`);
-      }),
-    );
-    expect(cutting).toEqual([]);
-  });
-
-  it("keep arrows on the canvas", () => {
-    const off = placed.flatMap((p) =>
-      p.crossings
-        .filter((crossing) =>
-          crossingPath({ ...p, earth: p.character.earth }, circle(crossing.to)).points.some(
-            (q) => q.x < 0 || q.y < 0 || q.x > CANVAS.width || q.y > CANVAS.height,
-          ),
-        )
-        .map((crossing) => `${p.character.id} > ${crossing.to}`),
-    );
-    expect(off).toEqual([]);
   });
 
   it("keep icons the grid's spacing apart", () => {
