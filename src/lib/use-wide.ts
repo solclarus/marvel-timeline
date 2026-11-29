@@ -1,29 +1,28 @@
 import { useSyncExternalStore } from "react";
 
-// Wide screens (Tailwind's `lg`, 1024px on) lay the app out differently: the
-// card is a sidebar on the left and the controls stand on the right.
-export const WIDE_QUERY = "(min-width: 1024px)";
+// The layout's breakpoints, as Tailwind's: `md`, where the zoom controls
+// appear; `lg`, where the card becomes a sidebar on the left and the
+// controls stand on the right; `xl`, where the view controls line the top.
+export const BREAKPOINTS = { md: 768, lg: 1024, xl: 1280 } as const;
 
-const subscribe = (onChange: () => void) => {
-  const query = window.matchMedia(WIDE_QUERY);
-  query.addEventListener("change", onChange);
-  return () => query.removeEventListener("change", onChange);
+// One MediaQueryList per query, made once and shared by every subscriber.
+const lists = new Map<string, MediaQueryList>();
+const listFor = (query: string) => {
+  let list = lists.get(query);
+  if (!list) lists.set(query, (list = window.matchMedia(query)));
+  return list;
 };
 
-export function useWide(): boolean {
-  return useSyncExternalStore(subscribe, () => window.matchMedia(WIDE_QUERY).matches);
+function useMediaQuery(query: string): boolean {
+  return useSyncExternalStore(
+    (onChange) => {
+      const list = listFor(query);
+      list.addEventListener("change", onChange);
+      return () => list.removeEventListener("change", onChange);
+    },
+    () => listFor(query).matches,
+  );
 }
 
-// Wider still (Tailwind's `xl`, 1280px on): room for the view controls
-// along the top, beside the search.
-export const WIDER_QUERY = "(min-width: 1280px)";
-
-const subscribeWider = (onChange: () => void) => {
-  const query = window.matchMedia(WIDER_QUERY);
-  query.addEventListener("change", onChange);
-  return () => query.removeEventListener("change", onChange);
-};
-
-export function useWider(): boolean {
-  return useSyncExternalStore(subscribeWider, () => window.matchMedia(WIDER_QUERY).matches);
-}
+export const useWide = () => useMediaQuery(`(min-width: ${BREAKPOINTS.lg}px)`);
+export const useWider = () => useMediaQuery(`(min-width: ${BREAKPOINTS.xl}px)`);

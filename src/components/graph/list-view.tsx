@@ -1,12 +1,12 @@
 import { CheckCheck } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { FRANCHISE_META, isUpcoming, type Franchise, type WorkNode } from "@/data/works";
 import type { Grouping } from "@/lib/graph/groups";
 import { timelineYear, type ViewMode } from "@/lib/graph/layout";
 import { listSections } from "@/lib/graph/list";
 import type { WorkGraph } from "@/lib/graph/relations";
-import { useI18n, type Messages } from "@/lib/i18n";
+import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { setWatched } from "@/lib/watched";
 
@@ -38,8 +38,17 @@ export function ListView({
   cardShown,
 }: Props) {
   const { t, franchiseLabel } = useI18n();
-  const sections = listSections(mode, grouping, graph);
-  const ordered = sections.flatMap((section) => section.works);
+  // The sections and their runs depend only on the order, filters and
+  // graph, not on picking or the selection.
+  const sections = useMemo(
+    () =>
+      listSections(mode, grouping, graph).map((section) => ({
+        ...section,
+        runs: runsOf(section.works, mode),
+      })),
+    [mode, grouping, graph],
+  );
+  const ordered = useMemo(() => sections.flatMap((section) => section.works), [sections]);
 
   // Picking several works to mark at once. While on, a tap checks a row
   // instead of opening it, and shift-click checks the run since the last.
@@ -98,12 +107,12 @@ export function ListView({
       className={cn(
         // The same on both sides: clear of the controls' column on the right
         // where there is one (lg), and of nothing once they line the top (xl).
-        "h-dvh overflow-y-auto overscroll-contain bg-canvas px-3 transition-[padding] duration-200 sm:px-6 lg:px-28 xl:px-6",
+        "h-dvh overflow-y-auto overscroll-contain bg-canvas px-3 transition-[padding] duration-200 sm:px-6 lg:px-28 xl:pr-6",
         // Room below the last row for the command bar (and the selection bar).
         selecting ? "pb-44 lg:pb-24" : "pb-28 lg:pb-8",
         // Under the card, or beside it where it's a sidebar; on wide
         // screens, below the search at the top right too.
-        cardShown ? "pt-36 sm:pt-44 lg:pt-20 lg:pl-136 xl:pl-136" : "pt-4 lg:pt-20",
+        cardShown ? "pt-36 sm:pt-44 lg:pt-20 lg:pl-136" : "pt-4 lg:pt-20 xl:pl-6",
       )}
     >
       {/* As many columns as the room allows: one on a phone or beside the
@@ -139,11 +148,15 @@ export function ListView({
               )}
             </div>
             <div className="flex flex-col gap-3">
-              {runsOf(section.works, mode).map((run) => (
-                <div key={`${run.key}:${run.works[0].id}`}>
+              {section.runs.map((run) => (
+                <div key={run.works[0].id}>
                   <h3 className="mb-1 flex items-center gap-1.5 px-2 text-[0.6875rem] font-medium text-muted-foreground">
                     {run.dot && <span className={`size-1.5 rounded-full ${run.dot}`} aria-hidden />}
-                    {run.label(t, franchiseLabel)}
+                    {run.kind === "phase"
+                      ? t.phase(run.phase)
+                      : run.kind === "franchise"
+                        ? franchiseLabel(run.franchise)
+                        : run.year}
                   </h3>
                   <ol className="grid grid-cols-1 gap-1 @3xl:grid-cols-2 @6xl:grid-cols-3">
                     {run.works.map((work) => (
@@ -218,32 +231,34 @@ function SelectAll({
 
 // A section's works in runs under small headings, keeping their order: in
 // recommended order an MCU phase or another franchise, on the timelines a
-// year. Consecutive works alike share a run.
-interface Run {
-  key: string;
-  label: (t: Messages, franchiseLabel: (f: Franchise) => string) => string;
-  dot?: string;
-  works: WorkNode[];
-}
+// year. Consecutive works alike (the same `key`) share a run.
+type Run = { key: string; works: WorkNode[]; dot?: string } & (
+  | { kind: "phase"; phase: number }
+  | { kind: "franchise"; franchise: Franchise }
+  | { kind: "year"; year: number }
+);
 function runsOf(works: WorkNode[], mode: ViewMode): Run[] {
   const runs: Run[] = [];
   for (const work of works) {
-    const run: Omit<Run, "works"> =
-      mode === "recommended"
-        ? work.phase !== undefined
-          ? { key: `phase:${work.phase}`, label: (t) => t.phase(work.phase!) }
-          : {
-              key: `franchise:${work.franchise}`,
-              label: (_t, franchise) => franchise(work.franchise),
-              dot: FRANCHISE_META[work.franchise].colorClass,
-            }
-        : (() => {
-            const year = timelineYear(work, mode);
-            return { key: `year:${year}`, label: () => String(year) };
-          })();
+    let run: Run;
+    if (mode !== "recommended") {
+      const year = timelineYear(work, mode);
+      run = { key: `year:${year}`, kind: "year", year, works: [work] };
+    } else if (work.phase !== undefined) {
+      run = { key: `phase:${work.phase}`, kind: "phase", phase: work.phase, works: [work] };
+    } else {
+      const { franchise } = work;
+      run = {
+        key: `franchise:${franchise}`,
+        kind: "franchise",
+        franchise,
+        dot: FRANCHISE_META[franchise].colorClass,
+        works: [work],
+      };
+    }
     const last = runs.at(-1);
     if (last?.key === run.key) last.works.push(work);
-    else runs.push({ ...run, works: [work] });
+    else runs.push(run);
   }
   return runs;
 }

@@ -15,7 +15,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import type { EdgeKind } from "@/data/works";
-import { LOCALE_NAMES, LOCALES, useI18n, type Locale, type Messages } from "@/lib/i18n";
+import { LOCALE_NAMES, LOCALES, useI18n, type Locale, type MessageKey } from "@/lib/i18n";
 import { useOverlay } from "@/lib/overlay";
 import { useTheme, type Theme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
@@ -32,8 +32,6 @@ interface Props {
   // Where the panel opens: above the bottom bar, or left of the side one.
   side: "top" | "left";
 }
-
-type MessageKey = { [K in keyof Messages]: Messages[K] extends string ? K : never }[keyof Messages];
 
 // What each of the map's line styles means.
 const EDGE_LEGEND: Array<{ style: EdgeKind; label: MessageKey; detail?: MessageKey }> = [
@@ -134,7 +132,7 @@ export function SettingsMenu({ onAbout, onProgressOpen, onRouteOpen, side }: Pro
                   <div key={value} className="flex items-start gap-2 text-xs">
                     <Icon className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" aria-hidden />
                     <span>
-                      <span className="font-medium">{t[label] as string}</span>
+                      <span className="font-medium">{t[label]}</span>
                       <span className="text-muted-foreground"> · {t.howViewHints[value]}</span>
                     </span>
                   </div>

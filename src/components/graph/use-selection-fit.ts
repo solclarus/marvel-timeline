@@ -5,6 +5,7 @@ import { pointToPx, type GraphLayout } from "@/lib/graph/layout";
 import { getRelatedDistances, type WorkGraph } from "@/lib/graph/relations";
 import { fitBox } from "@/lib/graph/wheel-zoom";
 import { motionMs } from "@/lib/motion";
+import { BREAKPOINTS } from "@/lib/use-wide";
 
 const PAD = 24;
 const ANIMATION_MS = 450;
@@ -72,7 +73,7 @@ export function useSelectionFit({
         const viewport = { width: wrapper.clientWidth, height: wrapper.clientHeight };
         const phone = viewport.width < 640;
         // Wide screens show the card as a sidebar on the left.
-        const sidebar = viewport.width >= 1024;
+        const sidebar = viewport.width >= BREAKPOINTS.lg;
         const { min, max } = scale[phone ? "phone" : "desktop"];
         // Floating across the top, the card covers what its own height does
         // (folded, a bar; open, much of a phone), so the fit goes below it,
@@ -86,11 +87,11 @@ export function useSelectionFit({
           viewport,
           {
             // Below the bar along the top on the widest screens.
-            top: sidebar ? (viewport.width >= 1280 ? 96 : 32) : below,
+            top: sidebar ? (viewport.width >= BREAKPOINTS.xl ? 96 : 32) : below,
             bottom: sidebar ? 24 : 88,
             left: sidebar ? 544 : 24,
             // The desktop zoom controls sit on the right.
-            right: viewport.width >= 768 ? 96 : 24,
+            right: viewport.width >= BREAKPOINTS.md ? 96 : 24,
           },
           min,
           max,
