@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+import { Skeleton } from "@/components/ui/skeleton";
 import { LOGOS } from "@/data/logos";
 import { FRANCHISE_META, type WorkNode } from "@/data/works";
 import { cn } from "@/lib/utils";
@@ -62,6 +63,10 @@ export function Logo({ work }: { work: WorkNode }) {
           FRANCHISE_META[work.franchise].colorClass,
         )}
       />
+      {/* A pulse over the tile while the logo loads. */}
+      {status === "loading" && (
+        <Skeleton className="absolute inset-[18%] rounded-thumb bg-white/10" />
+      )}
       {status === "failed" ? (
         <span className="absolute inset-0 flex items-center justify-center p-2 text-center text-xs/tight font-bold text-balance text-white">
           <span className="line-clamp-3">{work.title}</span>

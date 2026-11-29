@@ -37,6 +37,18 @@
           600 14px/1.4 system-ui,
           sans-serif;
         letter-spacing: 0.04em;
+        /* A slow pulse while the app loads. */
+        animation: boot-pulse 1.6s ease-in-out infinite;
+      }
+      @keyframes boot-pulse {
+        50% {
+          opacity: 0.45;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #boot {
+          animation: none;
+        }
       }
       .dark #boot {
         background: #262626;
