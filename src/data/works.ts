@@ -40,6 +40,16 @@ export type EarthId =
   | "86445"
   | "89521"
   | "multiverse"
+  // The Spider-Verse's spider-people's homes. No work is set on them; they
+  // live in the characters view. 928 and 50101 are named on screen; the
+  // rest follow the Marvel Database.
+  | "616B"
+  | "8311"
+  | "14512"
+  | "90214"
+  | "928"
+  | "138"
+  | "50101"
   // Not an Earth: the TVA, outside time. No work is set there; it's for
   // the characters view, where its staff live and Loki crosses to it.
   | "tva";
@@ -128,6 +138,17 @@ export const EARTH_META: Record<EarthId, { label: string; colorClass: string; ca
       colorClass: "bg-fuchsia-500",
       cardClass: "border-fuchsia-500/70",
     },
+    "616B": { label: "Earth-616B", colorClass: "bg-red-400", cardClass: "border-red-400/70" },
+    "8311": { label: "Earth-8311", colorClass: "bg-pink-400", cardClass: "border-pink-400/70" },
+    "14512": { label: "Earth-14512", colorClass: "bg-sky-400", cardClass: "border-sky-400/70" },
+    "90214": {
+      label: "Earth-90214",
+      colorClass: "bg-neutral-500",
+      cardClass: "border-neutral-500/70",
+    },
+    "928": { label: "Earth-928", colorClass: "bg-blue-600", cardClass: "border-blue-600/70" },
+    "138": { label: "Earth-138", colorClass: "bg-lime-500", cardClass: "border-lime-500/70" },
+    "50101": { label: "Earth-50101", colorClass: "bg-amber-400", cardClass: "border-amber-400/70" },
     tva: {
       label: "TVA",
       colorClass: "bg-orange-800",

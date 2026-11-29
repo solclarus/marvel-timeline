@@ -117,13 +117,16 @@ export function CharacterMap({ currentId, onPick, cardShown }: Props) {
                 </marker>
               </defs>
               {placed
-                .filter((p) => p.crossing)
-                .map((p) => {
-                  const { d } = crossingPath(p, CIRCLE_BY_EARTH.get(p.crossing!.to)!);
+                .flatMap((p) => p.crossings.map((crossing) => ({ p, crossing })))
+                .map(({ p, crossing }) => {
+                  const { d } = crossingPath(
+                    { ...p, earth: p.character.earth },
+                    CIRCLE_BY_EARTH.get(crossing.to)!,
+                  );
                   const current = p.character.id === currentId;
                   return (
                     <path
-                      key={p.character.id}
+                      key={`${p.character.id}>${crossing.to}`}
                       d={d}
                       fill="none"
                       stroke="currentColor"
@@ -135,19 +138,20 @@ export function CharacterMap({ currentId, onPick, cardShown }: Props) {
                 })}
             </svg>
             {placed
-              .filter((p) => p.crossing && p.character.id === currentId)
-              .map((p) => {
-                const { middle } = crossingPath(p, CIRCLE_BY_EARTH.get(p.crossing!.to)!);
+              .filter((p) => p.character.id === currentId)
+              .flatMap((p) => p.crossings.map((crossing) => ({ p, crossing })))
+              .map(({ p, crossing }) => {
+                const { middle } = crossingPath(
+                  { ...p, earth: p.character.earth },
+                  CIRCLE_BY_EARTH.get(crossing.to)!,
+                );
                 return (
                   <div
-                    key={p.character.id}
+                    key={crossing.to}
                     className="absolute z-20 -translate-1/2 rounded-full bg-marquee px-2.5 py-1 text-xs font-medium whitespace-nowrap text-background shadow-sm"
                     style={{ left: middle.x, top: middle.y }}
                   >
-                    {t.crossedTo(
-                      earthLabel(p.crossing!.to),
-                      titleOf(WORK_BY_ID.get(p.crossing!.work)!),
-                    )}
+                    {t.crossedTo(earthLabel(crossing.to), titleOf(WORK_BY_ID.get(crossing.work)!))}
                   </div>
                 );
               })}

@@ -1,11 +1,10 @@
 import type { EarthId } from "./works.ts";
 
 // Characters who crossed onto another Earth on screen, and the work where
-// they first did. Compiled by hand: a work being set on several Earths
+// they did: one line per Earth they went to. Compiled by hand: a work being set on several Earths
 // doesn't mean everyone in it travelled between them. Left out until it's
 // clear where someone went: Deadpool & Wolverine (the TVA and the Void, not
-// another Earth) and Avengers: Doomsday (not out yet). An Earth with no
-// circle in the characters view (Miles' trip to Nueva York) isn't listed.
+// another Earth) and Avengers: Doomsday (not out yet).
 export interface Crossing {
   character: string;
   to: EarthId;
@@ -27,4 +26,15 @@ export const CROSSINGS: Crossing[] = [
   { character: "eddie-brock", to: "616", work: "venom-let-there-be-carnage" },
   // Drawn to Miles' Earth by the collider.
   { character: "gwen-stacy-65", to: "1610", work: "spider-man-into-the-spider-verse" },
+  { character: "peter-b-parker", to: "1610", work: "spider-man-into-the-spider-verse" },
+  { character: "spider-ham", to: "1610", work: "spider-man-into-the-spider-verse" },
+  { character: "peni-parker", to: "1610", work: "spider-man-into-the-spider-verse" },
+  { character: "spider-man-noir", to: "1610", work: "spider-man-into-the-spider-verse" },
+  // To the Spider-Society's Nueva York, and Miles on to Earth-42.
+  { character: "miles-morales", to: "928", work: "spider-man-across-the-spider-verse" },
+  { character: "miles-morales", to: "42", work: "spider-man-across-the-spider-verse" },
+  { character: "gwen-stacy-65", to: "928", work: "spider-man-across-the-spider-verse" },
+  { character: "peter-b-parker", to: "928", work: "spider-man-across-the-spider-verse" },
+  { character: "hobie-brown", to: "928", work: "spider-man-across-the-spider-verse" },
+  { character: "pavitr-prabhakar", to: "928", work: "spider-man-across-the-spider-verse" },
 ];

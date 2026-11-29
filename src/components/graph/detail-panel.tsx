@@ -673,7 +673,7 @@ function CastList({
 
 function CharacterHeader({ character, count }: { character: Character; count: number }) {
   const { t, locale, earthLabel, titleOf } = useI18n();
-  const crossing = CROSSINGS.find((c) => c.character === character.id);
+  const crossings = CROSSINGS.filter((c) => c.character === character.id);
   return (
     <m.div
       variants={CONTENTS}
@@ -701,15 +701,19 @@ function CharacterHeader({ character, count }: { character: Character; count: nu
           <span className="tabular-nums">· {t.appearsIn(count)}</span>
         </m.span>
         {/* Where they crossed to, on screen. */}
-        {crossing && (
-          <m.span variants={ITEM} className="flex items-center gap-1.5 text-xs text-marquee">
+        {crossings.map((crossing) => (
+          <m.span
+            key={crossing.to}
+            variants={ITEM}
+            className="flex items-center gap-1.5 text-xs text-marquee"
+          >
             <MoveRight className="size-3.5 shrink-0" aria-hidden />
             <span
               className={`size-2 shrink-0 rounded-full ${EARTH_META[crossing.to].colorClass}`}
             />
             {t.crossedTo(earthLabel(crossing.to), titleOf(WORK_BY_ID.get(crossing.work)!))}
           </m.span>
-        )}
+        ))}
       </span>
     </m.div>
   );
