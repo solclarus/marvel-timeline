@@ -45,6 +45,26 @@ describe("the characters' Earths", () => {
     expect(off.map((c) => c.earth)).toEqual([]);
   });
 
+  it("keep each Earth's name off the other circles", () => {
+    const covering = CIRCLES.flatMap((c) => {
+      const at = labelAnchor(c);
+      const box = {
+        left: at.x - LABEL.width / 2,
+        right: at.x + LABEL.width / 2,
+        top: at.y - LABEL.height / 2,
+        bottom: at.y + LABEL.height / 2,
+      };
+      return CIRCLES.filter((o) => {
+        if (o === c) return false;
+        const x = Math.max(box.left, Math.min(o.x, box.right));
+        const y = Math.max(box.top, Math.min(o.y, box.bottom));
+        // Grazing an edge is all right; reaching into a circle isn't.
+        return Math.hypot(o.x - x, o.y - y) < o.r - 16;
+      }).map((o) => `${c.earth}'s name on ${o.earth}`);
+    });
+    expect(covering).toEqual([]);
+  });
+
   it("include every Earth the works are set on", () => {
     const earths = new Set(WORKS.flatMap((w) => earthsOf(w)));
     earths.delete("multiverse");
