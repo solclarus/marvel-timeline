@@ -7,6 +7,7 @@ import {
 
 import { ROUTES } from "@/data/routes";
 import { mediumOf, WORKS } from "@/data/works";
+import { characterWorks } from "@/lib/characters";
 import { computeActiveSet, edgesToDraw } from "@/lib/graph/focus";
 import {
   GROUPS,
@@ -130,9 +131,11 @@ export function Graph() {
           ROUTES.find((r) => r.id === current.id)!,
           WORK_GRAPHS.all,
         )
-      : current?.kind === "work" && current.open
-        ? watchFirst(current.id, graph).map((step) => step.work)
-        : null;
+      : current?.kind === "character"
+        ? characterWorks(current.id).map((a) => a.work)
+        : current?.kind === "work" && current.open
+          ? watchFirst(current.id, graph).map((step) => step.work)
+          : null;
   // The selection, else a hovered poster: hovering previews what selecting
   // would light.
   const focusId = selectedId ?? (listed ? null : focus.focusedWorkId);
@@ -465,6 +468,7 @@ export function Graph() {
         onPick={(id) => reveal(id) && card.pick(id)}
         collapsed={card.collapsed}
         onToggleCollapsed={card.toggleCollapsed}
+        onCharacter={(id) => card.openCharacter(id, "card")}
       />
 
       <CommandBar
@@ -473,6 +477,7 @@ export function Graph() {
         onDisplayChange={setDisplay}
         onProgressOpen={card.openProgress}
         onRouteOpen={card.openRoute}
+        onCharacterOpen={(id) => card.openCharacter(id, "search")}
         onSearchSelect={handleSearchSelect}
         mode={mode}
         onModeChange={setMode}

@@ -62,12 +62,9 @@ export function watchFirst(id: string, graph: WorkGraph): WatchStep[] {
   }));
 }
 
-// A route's works, in watch order. Ordering the whole graph first keeps
-// chains through works the route leaves out.
-export function routeWorks(route: Route, graph: WorkGraph): WorkNode[] {
-  const ids = route.goal
-    ? [...(graph.incoming.get(route.goal) ?? []), route.goal]
-    : (route.works ?? []);
+// Works in watch order. Ordering the whole graph first keeps chains through
+// works the list leaves out.
+export function inWatchOrder(ids: string[], graph: WorkGraph): WorkNode[] {
   const rank = new Map(
     prerequisiteOrder(
       graph.works.map((w) => w.id),
@@ -79,4 +76,12 @@ export function routeWorks(route: Route, graph: WorkGraph): WorkNode[] {
     .filter((id) => rank.has(id))
     .sort((a, b) => rank.get(a)! - rank.get(b)!)
     .map((id) => WORK_BY_ID.get(id)!);
+}
+
+// A route's works, in watch order.
+export function routeWorks(route: Route, graph: WorkGraph): WorkNode[] {
+  const ids = route.goal
+    ? [...(graph.incoming.get(route.goal) ?? []), route.goal]
+    : (route.works ?? []);
+  return inWatchOrder(ids, graph);
 }

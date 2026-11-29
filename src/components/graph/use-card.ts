@@ -7,6 +7,7 @@ import type { ListFocus } from "@/lib/url-state";
 export type CardView =
   | { kind: "work"; id: string; open: boolean }
   | { kind: "route"; id: string }
+  | { kind: "character"; id: string }
   | { kind: "progress" };
 
 // The card is the one place a selection lives, and it never switches the
@@ -18,6 +19,7 @@ export function useCard(initial: { selectedId: string | null; listFocus: ListFoc
   const [current, setCurrent] = useState<CardView | null>(() => {
     const focus = initial.listFocus;
     if (focus?.kind === "route") return { kind: "route", id: focus.id };
+    if (focus?.kind === "character") return { kind: "character", id: focus.id };
     if (focus?.kind === "progress") return { kind: "progress" };
     if (focus?.kind === "before") return { kind: "work", id: focus.id, open: true };
     return initial.selectedId ? { kind: "work", id: initial.selectedId, open: false } : null;
@@ -42,6 +44,12 @@ export function useCard(initial: { selectedId: string | null; listFocus: ListFoc
     select: (id: string | null) => startOver(id ? { kind: "work", id, open: false } : null),
     openRoute: (id: string) => startOver({ kind: "route", id }),
     openProgress: () => startOver({ kind: "progress" }),
+    // From search, a fresh card; from a work's card, one ‹ leads back from.
+    openCharacter: (id: string, from: "search" | "card") => {
+      if (from === "card" && current) setHistory((stack) => [...stack, current]);
+      else setHistory([]);
+      setCurrent({ kind: "character", id });
+    },
     // From the card's own list.
     pick: (id: string) => {
       if (current) setHistory((stack) => [...stack, current]);
@@ -62,8 +70,8 @@ export function useCard(initial: { selectedId: string | null; listFocus: ListFoc
       else startOver(null);
     },
     // For the URL: an open list, a route or the progress card, as before.
-    listFocus: (current?.kind === "route"
-      ? { kind: "route", id: current.id }
+    listFocus: (current?.kind === "route" || current?.kind === "character"
+      ? { kind: current.kind, id: current.id }
       : current?.kind === "progress"
         ? { kind: "progress" }
         : current?.open

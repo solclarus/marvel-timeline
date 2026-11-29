@@ -10,11 +10,14 @@ import {
   MonitorPlay,
   Shapes,
   Signpost,
+  UserRound,
+  Users,
   X,
 } from "lucide-react";
 import { AnimatePresence, type Variants } from "motion/react";
 import * as m from "motion/react-m";
 
+import { CHARACTER_BY_ID, type Character } from "@/data/characters";
 import { PROVIDER_INFO, PROVIDERS } from "@/data/providers";
 import { ROUTES } from "@/data/routes";
 import {
@@ -26,6 +29,7 @@ import {
   posterUrl,
   type WorkNode,
 } from "@/data/works";
+import { characterWorks, charactersIn } from "@/lib/characters";
 import { WORK_BY_ID, WORK_GRAPHS, type WorkGraph } from "@/lib/graph/relations";
 import { routeWorks, watchFirst } from "@/lib/graph/watch-order";
 import { useI18n } from "@/lib/i18n";
@@ -56,6 +60,8 @@ interface Props {
   // Folded to a bar (phones and tablets only), and the toggle for it.
   collapsed: boolean;
   onToggleCollapsed: () => void;
+  // A character picked from a work's card.
+  onCharacter: (id: string) => void;
 }
 
 // Soft and a little springy, so the card floats in rather than snapping.
@@ -84,6 +90,7 @@ export function DetailPanel({
   onPick,
   collapsed,
   onToggleCollapsed,
+  onCharacter,
 }: Props) {
   const { t, titleOf, locale } = useI18n();
   const wide = useWide();
@@ -94,21 +101,31 @@ export function DetailPanel({
   const ja = locale === "ja";
   const watched = useWatched();
   const progress = view?.kind === "progress" ? progressOf(watched) : null;
+  const character = view?.kind === "character" ? CHARACTER_BY_ID.get(view.id) : undefined;
   const labelOf = (card: CardView) => {
     if (card.kind === "work") return titleOf(WORK_BY_ID.get(card.id)!);
     if (card.kind === "progress") return t.progress;
+    if (card.kind === "character") {
+      const { name, nameJa } = CHARACTER_BY_ID.get(card.id)!;
+      return ja ? nameJa : name;
+    }
     const { title, titleJa } = ROUTES.find((r) => r.id === card.id)!;
     return ja ? titleJa : title;
   };
 
   // What the card lists, in watch order: a work's prerequisites (when
-  // folded out) or a route's works.
+  // folded out), a route's works, or a character's, cameos marked.
   const steps = work ? watchFirst(work.id, graph) : [];
-  const items = route
-    ? routeWorks(route, WORK_GRAPHS.all).map((w) => ({ work: w, direct: false }))
-    : view?.kind === "work" && view.open
-      ? steps
-      : null;
+  const items: CardItem[] | null = route
+    ? routeWorks(route, WORK_GRAPHS.all).map((w) => ({ work: w }))
+    : character
+      ? characterWorks(character.id).map(({ work: w, appearance }) => ({
+          work: w,
+          note: appearance === "cameo" ? t.cameo : undefined,
+        }))
+      : view?.kind === "work" && view.open
+        ? steps
+        : null;
   const cardKey = view ? (view.kind === "progress" ? view.kind : `${view.kind}:${view.id}`) : "";
 
   // Along the card's top right: share (progress), fold or unfold (phones and
@@ -154,7 +171,7 @@ export function DetailPanel({
         {/* The card floats in and out once; moving to another work or route
             only replays its contents, so it stays in place. */}
         <AnimatePresence>
-          {view && (work || route || progress) && (
+          {view && (work || route || character || progress) && (
             <m.div
               key="detail-panel"
               // It comes in from where it lives: the left edge as a sidebar,
@@ -219,9 +236,17 @@ export function DetailPanel({
                           before={steps.length}
                           open={view.open}
                           onToggle={onToggle}
+                          onCharacter={onCharacter}
                         />
                       )}
                       {route && <RouteHeader key={route.id} route={route} />}
+                      {character && (
+                        <CharacterHeader
+                          key={character.id}
+                          character={character}
+                          count={items?.length ?? 0}
+                        />
+                      )}
                       {progress && <ProgressHeader />}
                     </div>
                     <div className="absolute top-0 right-0 z-20">{controls}</div>
@@ -259,7 +284,7 @@ export function DetailPanel({
                         <CardList
                           items={items}
                           label={work ? t.watchBefore(titleOf(work)) : labelOf(view)}
-                          showTotal={!!work}
+                          showTotal={!!work || !!character}
                           onPick={onPick}
                         />
                       </m.div>
@@ -315,11 +340,13 @@ function WorkHeader({
   before,
   open,
   onToggle,
+  onCharacter,
 }: {
   work: WorkNode;
   before: number;
   open: boolean;
   onToggle: () => void;
+  onCharacter: (id: string) => void;
 }) {
   const { t, titleOf, franchiseLabel, earthLabel, locale } = useI18n();
   const runtime = runtimeOf(work);
@@ -409,6 +436,7 @@ function WorkHeader({
         )}
         <Streaming work={work} />
       </m.dl>
+      <Characters work={work} onPick={onCharacter} />
       {/* What the viewer can do with it, along the card's foot: what to watch
           first on the left, watched on the right. */}
       <m.div
@@ -541,6 +569,97 @@ function RouteHeader({ route }: { route: (typeof ROUTES)[number] }) {
   );
 }
 
+// A work in a card's list, with a word on how it belongs there.
+interface CardItem {
+  work: WorkNode;
+  note?: string;
+}
+
+// The name a character goes by, short enough for a chip: the last of the
+// names the credits join with a slash ("Iron Man" for "Tony Stark / Iron
+// Man").
+function shortName(name: string) {
+  return name.split(/\s*[/／]\s*/).at(-1)!;
+}
+
+// The characters in a work, credited first and cameos after, in a row that
+// scrolls sideways on narrow screens; picking one opens their card.
+function Characters({ work, onPick }: { work: WorkNode; onPick: (id: string) => void }) {
+  const { t, locale } = useI18n();
+  const cast = charactersIn(work.id);
+  if (cast.length === 0) return null;
+  return (
+    <m.div variants={ITEM} className="col-span-2 min-w-0">
+      <p className="flex items-center gap-1 text-xs text-muted-foreground">
+        <Users className="size-3.5" aria-hidden />
+        {t.characters}
+      </p>
+      <ul
+        aria-label={t.characters}
+        className="-mx-1 mt-1.5 flex scrollbar-none gap-1.5 overflow-x-auto px-1 pb-1 lg:flex-wrap"
+      >
+        {cast.map(({ character, appearance }) => {
+          const name = locale === "ja" ? character.nameJa : character.name;
+          return (
+            <li key={character.id} className="shrink-0">
+              <button
+                type="button"
+                onClick={() => onPick(character.id)}
+                aria-label={appearance === "cameo" ? `${name} (${t.cameo})` : name}
+                title={name}
+                className={cn(
+                  "inline-flex h-7 items-center rounded-full border px-2.5 text-xs whitespace-nowrap transition-colors hover:bg-tint/10 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none",
+                  appearance === "cameo"
+                    ? "border-dashed border-tint/20 text-muted-foreground"
+                    : "border-tint/15 bg-tint/5",
+                )}
+              >
+                {shortName(name)}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </m.div>
+  );
+}
+
+function CharacterHeader({ character, count }: { character: Character; count: number }) {
+  const { t, locale, earthLabel } = useI18n();
+  return (
+    <m.div
+      variants={CONTENTS}
+      initial="hidden"
+      animate="shown"
+      className="flex items-start gap-3 sm:gap-4"
+    >
+      <m.span
+        variants={ITEM}
+        className="flex size-11 shrink-0 items-center justify-center rounded-full bg-marquee/15 text-marquee ring-1 ring-marquee/30"
+      >
+        <UserRound className="size-5" aria-hidden />
+      </m.span>
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5 pr-16">
+        <m.span variants={ITEM} className="text-xs text-muted-foreground">
+          {t.character}
+        </m.span>
+        <m.span
+          variants={ITEM}
+          data-slot="detail-title"
+          className="block text-base/snug font-semibold text-balance [word-break:auto-phrase] sm:text-xl/snug lg:text-lg/snug"
+        >
+          {locale === "ja" ? character.nameJa : character.name}
+        </m.span>
+        <m.span variants={ITEM} className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          <span className={`size-2 rounded-full ${EARTH_META[character.earth].colorClass}`} />
+          {earthLabel(character.earth)}
+          <span className="tabular-nums">· {t.appearsIn(count)}</span>
+        </m.span>
+      </span>
+    </m.div>
+  );
+}
+
 // A card's list in watch order; picking a work moves the card to it.
 function CardList({
   items,
@@ -550,7 +669,7 @@ function CardList({
   bulk = true,
   onPick,
 }: {
-  items: Array<{ work: WorkNode; direct: boolean }>;
+  items: CardItem[];
   label: string;
   heading?: string;
   showTotal: boolean;
@@ -583,8 +702,8 @@ function CardList({
         aria-label={label}
         className="flex max-h-[min(52dvh,26rem)] min-h-0 flex-col gap-1 overflow-y-auto overscroll-contain px-2 pb-2 lg:max-h-none lg:flex-1"
       >
-        {items.map(({ work }) => (
-          <WorkRow key={work.id} id={`card-${work.id}`} work={work} onSelect={onPick} />
+        {items.map(({ work, note }) => (
+          <WorkRow key={work.id} id={`card-${work.id}`} work={work} note={note} onSelect={onPick} />
         ))}
       </ol>
     </div>
