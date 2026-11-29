@@ -3,6 +3,7 @@ import { ToggleGroup } from "@base-ui/react/toggle-group";
 import {
   ChartColumnBig,
   ChevronLeft,
+  CircleHelp,
   ChevronRight,
   Cog,
   Earth,
@@ -11,8 +12,6 @@ import {
   Library,
   ListFilter,
   Moon,
-  Signpost,
-  Spline,
   Sun,
 } from "lucide-react";
 import { useRef, useState } from "react";
@@ -30,6 +29,7 @@ import { cn } from "@/lib/utils";
 import { EDGE_STYLE } from "./graph-edges";
 import { MEDIUM_META } from "./medium-badge";
 import { RouteList } from "./progress-card";
+import { VIEWS } from "./views";
 
 interface Props {
   media: MediaFilter;
@@ -255,12 +255,13 @@ function GroupChips({ grouping, onVisibleChange }: Pick<Props, "grouping" | "onV
   );
 }
 
-type Page = "menu" | "routes" | "filter" | "lines" | "settings";
+type Page = "menu" | "filter" | "help" | "settings";
 
 // The bar's last button: a short menu, in three groups. Watching opens the
-// viewer's own card; the map and list's filters and what the lines mean, and
-// the app's settings (language, theme), open as pages in the same panel, so the map
-// stays in view while they change (‹ goes back); About opens a dialog.
+// viewer's own card; the map and list's filters, how to use the app (the
+// views, what the lines mean, routes to try, tips) and its settings
+// (language, theme) open as pages in the same panel, so the map stays in
+// view while they change (‹ goes back); About opens a dialog.
 export function SettingsMenu({
   media,
   onMediaChange,
@@ -322,7 +323,6 @@ export function SettingsMenu({
                   onProgressOpen();
                 }}
               />
-              <MenuLink icon={Signpost} label={t.routes} more onClick={() => setPage("routes")} />
             </MenuGroup>
             <MenuGroup label={t.menuView}>
               <MenuLink
@@ -332,9 +332,9 @@ export function SettingsMenu({
                 more
                 onClick={() => setPage("filter")}
               />
-              <MenuLink icon={Spline} label={t.linesPage} more onClick={() => setPage("lines")} />
             </MenuGroup>
             <MenuGroup label={t.menuApp}>
+              <MenuLink icon={CircleHelp} label={t.howToUse} more onClick={() => setPage("help")} />
               <MenuLink
                 icon={Cog}
                 label={t.menuSettings}
@@ -351,17 +351,6 @@ export function SettingsMenu({
               />
             </MenuGroup>
           </nav>
-        )}
-        {page === "routes" && (
-          <>
-            <PageHeader title={t.routes} onBack={() => setPage("menu")} />
-            <RouteList
-              onPick={(id) => {
-                setOpen(false);
-                onRouteOpen(id);
-              }}
-            />
-          </>
         )}
         {page === "filter" && (
           <>
@@ -381,22 +370,52 @@ export function SettingsMenu({
             </Section>
           </>
         )}
-        {page === "lines" && (
+        {page === "help" && (
           <>
-            <PageHeader title={t.linesPage} onBack={() => setPage("menu")} />
-            <Section>
-              {EDGE_LEGEND.map(({ style, label, detail }) => (
-                <div key={style} className="flex items-start gap-2 text-xs">
-                  <span className="flex h-4 items-center">
-                    <LineSample style={style} />
-                  </span>
-                  <span>
-                    {t[label]}
-                    {detail && <span className="text-muted-foreground"> · {t[detail]}</span>}
-                  </span>
-                </div>
-              ))}
-            </Section>
+            <PageHeader title={t.howToUse} onBack={() => setPage("menu")} />
+            <div className="-mx-1 flex max-h-[min(70dvh,34rem)] flex-col gap-3 overflow-y-auto overscroll-contain px-1">
+              <SectionLabel>{t.howViews}</SectionLabel>
+              <Section>
+                {VIEWS.map(({ value, label, icon: Icon }) => (
+                  <div key={value} className="flex items-start gap-2 text-xs">
+                    <Icon className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" aria-hidden />
+                    <span>
+                      <span className="font-medium">{t[label] as string}</span>
+                      <span className="text-muted-foreground"> · {t.howViewHints[value]}</span>
+                    </span>
+                  </div>
+                ))}
+              </Section>
+              <SectionLabel>{t.linesPage}</SectionLabel>
+              <Section>
+                {EDGE_LEGEND.map(({ style, label, detail }) => (
+                  <div key={style} className="flex items-start gap-2 text-xs">
+                    <span className="flex h-4 items-center">
+                      <LineSample style={style} />
+                    </span>
+                    <span>
+                      {t[label]}
+                      {detail && <span className="text-muted-foreground"> · {t[detail]}</span>}
+                    </span>
+                  </div>
+                ))}
+              </Section>
+              <SectionLabel>{t.howRoutes}</SectionLabel>
+              <RouteList
+                onPick={(id) => {
+                  setOpen(false);
+                  onRouteOpen(id);
+                }}
+              />
+              <SectionLabel>{t.howTips}</SectionLabel>
+              <Section>
+                <ul className="flex list-disc flex-col gap-1.5 pl-4 text-xs">
+                  {t.howTipList.map((tip) => (
+                    <li key={tip}>{tip}</li>
+                  ))}
+                </ul>
+              </Section>
+            </div>
           </>
         )}
         {page === "settings" && (

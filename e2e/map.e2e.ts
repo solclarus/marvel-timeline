@@ -213,7 +213,7 @@ test("settings switch with buttons and filter groups with chips", async ({ page 
 test("a route's card lists its works, and picking one shows it", async ({ page }) => {
   await page.goto("./?media=movie");
   await page.getByRole("button", { name: /^Menu( \(filtered\))?$/ }).click();
-  await page.getByRole("button", { name: "Routes" }).click();
+  await page.getByRole("button", { name: "How to use" }).click();
   await page.getByRole("button", { name: /The Defenders Saga/ }).click();
   await expect(page).toHaveURL(/list=route%3Adefenders/);
   await expect(page.getByRole("list", { name: "The Defenders Saga" }).locator("li")).toHaveCount(
@@ -251,15 +251,17 @@ test("the app can be installed: its manifest loads without errors", async ({ pag
   expect(icon.headers()["content-type"]).toBe("image/png");
 });
 
-test("the menu leads to filters and the lines, and back", async ({ page }) => {
+test("the menu leads to filters and how to use, and back", async ({ page }) => {
   await page.goto("./");
   await page.getByRole("button", { name: /^Menu( \(filtered\))?$/ }).click();
   const panel = page.locator("[data-slot=popover-content]");
   await panel.getByRole("button", { name: /^Filter/ }).click();
   await expect(panel.getByRole("button", { name: "Show all" })).toBeVisible();
   await panel.getByRole("button", { name: "Back to Menu" }).click();
-  await panel.getByRole("button", { name: "Lines", exact: true }).click();
+  // How to use: the views, the lines, routes to try and tips, together.
+  await panel.getByRole("button", { name: "How to use" }).click();
   await expect(panel).toContainText("Reference only");
+  await expect(panel).toContainText("Routes to try");
   await page.keyboard.press("Escape");
 
   // Whatever can be clicked shows a pointer, menu items included.
