@@ -11,7 +11,6 @@ import {
   MonitorPlay,
   Shapes,
   Signpost,
-  UserRound,
   Users,
   X,
 } from "lucide-react";
@@ -43,6 +42,7 @@ import { useWatched } from "@/lib/watched";
 
 import { BulkWatched, ICON_BUTTON, ShareProgress, WatchedToggle } from "./card-buttons";
 import { MEDIUM_META } from "./medium-badge";
+import { Portrait } from "./portrait";
 import { Poster } from "./poster";
 import { ProgressBreakdown, ProgressHeader, ProgressStats } from "./progress-card";
 import type { CardView, WorkPanel } from "./use-card";
@@ -641,9 +641,7 @@ function CastList({
                 onClick={() => onPick(character.id)}
                 className="flex w-full items-center gap-3 rounded-item border border-transparent bg-tint/5 p-2 text-left transition-colors hover:bg-tint/9 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none"
               >
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-marquee/12 text-marquee ring-1 ring-marquee/25">
-                  <UserRound className="size-5" aria-hidden />
-                </span>
+                <Portrait character={character} className="size-10" />
                 <span className="min-w-0 flex-1">
                   <span className="line-clamp-2 text-sm/snug font-medium [word-break:auto-phrase]">
                     {locale === "ja" ? character.nameJa : character.name}
@@ -680,11 +678,8 @@ function CharacterHeader({ character, count }: { character: Character; count: nu
       animate="shown"
       className="flex items-start gap-3 sm:gap-4"
     >
-      <m.span
-        variants={ITEM}
-        className="flex size-11 shrink-0 items-center justify-center rounded-full bg-marquee/15 text-marquee ring-1 ring-marquee/30"
-      >
-        <UserRound className="size-5" aria-hidden />
+      <m.span variants={ITEM}>
+        <Portrait character={character} className="size-14 shadow-md shadow-black/15" />
       </m.span>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5 pr-16">
         <m.span variants={ITEM} className="text-xs text-muted-foreground">

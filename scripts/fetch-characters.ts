@@ -7,7 +7,13 @@ import { writeFileSync } from "node:fs";
 
 import { CHARACTERS } from "../src/data/characters.ts";
 import { earthsOf, WORKS } from "../src/data/works.ts";
-import { appearanceIn, creditNames, type Appearance, type Credit } from "../src/lib/credits.ts";
+import {
+  appearanceIn,
+  creditNames,
+  creditsOf,
+  type Appearance,
+  type Credit,
+} from "../src/lib/credits.ts";
 import { tmdbPath } from "../src/lib/tmdb-diff.ts";
 
 const token = process.env.TMDB_TOKEN;
@@ -18,6 +24,7 @@ if (!token) {
 
 interface TmdbCast {
   name: string;
+  profile_path?: string | null;
   character?: string;
   roles?: { character: string }[];
 }
@@ -32,6 +39,7 @@ async function fetchCast(path: string): Promise<Credit[] | null> {
   const { cast = [] } = (await response.json()) as { cast?: TmdbCast[] };
   return cast.map((c) => ({
     actor: c.name,
+    profile: c.profile_path ?? undefined,
     character: c.character ?? (c.roles ?? []).map((r) => r.character).join(" | "),
   }));
 }
@@ -61,16 +69,29 @@ if (failures.length > 0) {
 // Each character's works, in the works' own order: only those set on the
 // character's Earth, so a What If variant or a crossover's other Earths
 // don't count.
+// Each character's portrait: the photo of the actor who plays them in the
+// most works (TMDB has no pictures of characters themselves).
 const lines: string[] = [];
+const portraits: string[] = [];
 const empty: string[] = [];
 for (const character of CHARACTERS) {
   const found: Record<Appearance, string[]> = { main: [], cameo: [] };
+  const byActor = new Map<string, { works: number; profile?: string }>();
   for (const work of WORKS) {
     const cast = casts.get(work.id);
     if (!cast || !earthsOf(work).includes(character.earth)) continue;
     const appearance = appearanceIn(cast, character);
-    if (appearance) found[appearance].push(work.id);
+    if (!appearance) continue;
+    found[appearance].push(work.id);
+    for (const actor of new Set(creditsOf(cast, character).map((c) => c.actor))) {
+      const entry = byActor.get(actor) ?? { works: 0 };
+      entry.works++;
+      entry.profile ??= creditsOf(cast, character).find((c) => c.actor === actor)?.profile;
+      byActor.set(actor, entry);
+    }
   }
+  const [lead] = [...byActor.values()].sort((a, b) => b.works - a.works);
+  if (lead?.profile) portraits.push(`  "${character.id}": "${lead.profile}",`);
   if (found.main.length + found.cameo.length === 0) empty.push(character.id);
   const list = (ids: string[]) => `[${ids.map((id) => `"${id}"`).join(", ")}]`;
   lines.push(
@@ -85,6 +106,12 @@ writeFileSync(
 // uncredited only (cameo).
 export const APPEARANCES: Record<string, { main: string[]; cameo?: string[] }> = {
 ${lines.join("\n")}
+};
+
+// Each character's portrait on TMDB's image CDN: the photo of the actor who
+// plays them in the most works.
+export const PORTRAITS: Record<string, string> = {
+${portraits.join("\n")}
 };
 `,
 );

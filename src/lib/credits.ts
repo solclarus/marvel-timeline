@@ -6,6 +6,8 @@
 export interface Credit {
   actor: string;
   character: string;
+  // The actor's photo on TMDB, if it has one.
+  profile?: string;
 }
 
 export interface CreditNames {
@@ -42,17 +44,20 @@ export interface CreditKey {
 
 export type Appearance = "main" | "cameo";
 
+// The credits in a cast that are this character (archive footage aside).
+export function creditsOf(cast: Credit[], key: CreditKey): Credit[] {
+  return cast.filter((credit) => {
+    if (!key.actors.includes(credit.actor)) return false;
+    const { names, archive } = creditNames(credit.character);
+    return !archive && names.some((name) => key.credits.includes(name));
+  });
+}
+
 // How a character appears in a work's cast, or not at all. Credited anywhere
 // is a main appearance; only uncredited is a cameo; only archive footage
 // doesn't count.
 export function appearanceIn(cast: Credit[], key: CreditKey): Appearance | null {
-  let found: Appearance | null = null;
-  for (const credit of cast) {
-    if (!key.actors.includes(credit.actor)) continue;
-    const { names, uncredited, archive } = creditNames(credit.character);
-    if (archive || !names.some((name) => key.credits.includes(name))) continue;
-    if (!uncredited) return "main";
-    found = "cameo";
-  }
-  return found;
+  const credits = creditsOf(cast, key);
+  if (credits.length === 0) return null;
+  return credits.some((credit) => !creditNames(credit.character).uncredited) ? "main" : "cameo";
 }
