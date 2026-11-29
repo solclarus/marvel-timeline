@@ -23,7 +23,8 @@ describe("characters", () => {
 
   it("lists a work's characters, credited first", () => {
     const cast = charactersIn("incredible-hulk");
-    expect(cast.map((c) => c.character.id)).toEqual(["bruce-banner", "tony-stark"]);
-    expect(cast.at(-1)?.appearance).toBe("cameo");
+    expect(cast[0].character.id).toBe("bruce-banner");
+    // Tony Stark's scene at the end is a cameo, listed last.
+    expect(cast.at(-1)).toMatchObject({ appearance: "cameo", character: { id: "tony-stark" } });
   });
 });

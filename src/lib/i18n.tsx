@@ -86,6 +86,7 @@ const en = {
     guardians: "The Guardians and the cosmos",
     "spider-man": "The MCU's Spider-Man",
     street: "Hell's Kitchen and the streets",
+    shield: "S.H.I.E.L.D. and its agents",
   } as Record<Team, string>,
   // Whose world each Earth is, under its number.
   earthHome: {
@@ -285,6 +286,7 @@ const ja: Messages = {
     guardians: "ガーディアンズと宇宙",
     "spider-man": "MCUのスパイダーマン",
     street: "ヘルズ・キッチンと街の物語",
+    shield: "S.H.I.E.L.D.とエージェントたち",
   },
   earthHome: {
     "616": "MCU、Netflixのディフェンダーズ",

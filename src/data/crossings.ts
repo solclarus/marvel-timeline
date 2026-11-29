@@ -22,6 +22,8 @@ export const CROSSINGS: Crossing[] = [
   { character: "curt-connors", to: "616", work: "spider-man-no-way-home" },
   // Arrested by the TVA, where he stays to the end.
   { character: "loki", to: "tva", work: "loki-s1" },
+  // Sent to Morbius's Earth when No Way Home's spell ends.
+  { character: "adrian-toomes", to: "688", work: "morbius" },
   // Pulled across in the credits scene.
   { character: "eddie-brock", to: "616", work: "venom-let-there-be-carnage" },
   // Drawn to Miles' Earth by the collider.

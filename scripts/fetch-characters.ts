@@ -103,7 +103,8 @@ for (const character of CHARACTERS) {
     // How high they're billed: their first credit's place, 1 for the top.
     const place = Math.min(...creditsOf(cast, character).map((c) => c.order ?? 99));
     billing += 1 / (1 + place);
-    if (place === 0) leading++;
+    // A season of a series counts half a film.
+    if (place === 0) leading += work.tmdb.type === "movie" ? 1 : 0.5;
     for (const actor of new Set(creditsOf(cast, character).map((c) => c.actor))) {
       const entry = byActor.get(actor) ?? { works: 0 };
       entry.works++;
@@ -143,7 +144,8 @@ export const BILLING: Record<string, number> = {
 ${billings.join("\n")}
 };
 
-// The works each character leads: billed first in the cast.
+// The works each character leads, billed first in the cast: a film counts
+// one, a season of a series a half.
 export const LEADS: Record<string, number> = {
 ${leads.join("\n")}
 };
