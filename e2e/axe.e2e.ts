@@ -28,6 +28,8 @@ for (const colorScheme of ["dark", "light"] as const) {
     test("the list view", async ({ page }) => {
       await page.goto("./?view=list");
       await expect(page.locator("#list-iron-man")).toBeVisible();
+      // Once the bars have faded in: mid-fade, their text reads too faint.
+      await page.waitForTimeout(600);
       expect(await violations(page)).toEqual([]);
     });
 

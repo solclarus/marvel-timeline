@@ -89,6 +89,9 @@ export function AboutDialog({
                 <img
                   src={`${import.meta.env.BASE_URL}tmdb-logo.svg`}
                   alt="TMDB"
+                  // Its size before it loads, so it holds its place.
+                  width={273}
+                  height={36}
                   className="h-3 w-auto"
                 />
               </a>
