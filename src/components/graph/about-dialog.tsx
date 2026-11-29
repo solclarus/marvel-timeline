@@ -1,12 +1,14 @@
-import { ArrowUpRight, ChevronDown, Scale } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { useState } from "react";
 
+import { BuyMeACoffeeMark } from "@/components/graph/buy-me-a-coffee-mark";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { NOT_ON_THE_MAP, type OffMapReason } from "@/data/not-on-the-map";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 const REPO_URL = "https://github.com/solclarus/marvel-timeline";
+const COFFEE_URL = "https://buymeacoffee.com/solclarus";
 const TAGLINE = "For all titles. Always.";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
@@ -18,14 +20,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
-const chip = "rounded-full border border-tint/10 px-2.5 py-0.5 text-muted-foreground";
-const chipLink = cn(
-  chip,
-  "inline-flex items-center gap-1 hover:bg-tint/10 hover:text-foreground focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none",
-);
-
-// GitHub's mark (Octicons' mark-github); lucide has no brand icons. The MIT
-// License has no logo of its own, so its chip takes lucide's scale.
+// GitHub's mark (Octicons' mark-github); lucide has no brand icons.
 function GitHubMark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 16 16" fill="currentColor" className={className} aria-hidden>
@@ -35,8 +30,9 @@ function GitHubMark({ className }: { className?: string }) {
 }
 
 // What the site is, where its data comes from, what it leaves off, and who
-// owns what: the name and icon, the required TMDB notice, and as fine print
-// the unofficial-fan-project disclaimer and the license. Opened from the
+// owns what: the name and icon, the required TMDB notice, a way to support
+// it, and as fine print the unofficial-fan-project disclaimer and the
+// license. Opened from the
 // settings menu; there are no other pages.
 export function AboutDialog({
   open,
@@ -79,27 +75,6 @@ export function AboutDialog({
         <DialogDescription className="mt-4 text-sm/relaxed text-foreground">
           {t.aboutLead}
         </DialogDescription>
-        <ul className="mt-3 flex flex-wrap gap-1.5 text-xs">
-          <li className={chip}>{t.aboutUnofficial}</li>
-          <li>
-            <a
-              href={`${REPO_URL}/blob/main/LICENSE`}
-              target="_blank"
-              rel="noreferrer"
-              className={chipLink}
-            >
-              <Scale className="size-3.5" aria-hidden />
-              MIT License
-            </a>
-          </li>
-          <li>
-            <a href={REPO_URL} target="_blank" rel="noreferrer" className={chipLink}>
-              <GitHubMark className="size-3.5" />
-              {t.viewOnGitHub}
-              <ArrowUpRight className="size-3" aria-hidden />
-            </a>
-          </li>
-        </ul>
 
         <div className="mt-6 divide-y divide-tint/10 border-t border-tint/10">
           <Section title={t.aboutData}>
@@ -137,11 +112,39 @@ export function AboutDialog({
             <OffMapList />
           </Section>
 
-          {/* The fine print: who owns what, and what the license covers. */}
+          {/* Support, not payment: everything stays free and open. The
+              button in Buy Me a Coffee's own colors and cup. */}
+          <Section title={t.aboutSupport}>
+            <p>{t.aboutSupportBody}</p>
+            <a
+              href={COFFEE_URL}
+              target="_blank"
+              rel="noreferrer"
+              lang="en"
+              className="inline-flex items-center gap-2 rounded-full bg-[#FFDD00] py-1.5 pr-3.5 pl-3 text-sm font-medium text-[#0D0C22] hover:brightness-95 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:ring-offset-2 focus-visible:ring-offset-card focus-visible:outline-none"
+            >
+              <BuyMeACoffeeMark className="h-4.5 w-auto" inkClassName="fill-[#0D0C22]" />
+              Buy me a coffee
+            </a>
+          </Section>
+
+          {/* The fine print: who owns what, and what the license covers, with
+              the source a link away. */}
           <footer className="space-y-2 pt-5 text-xs/relaxed text-muted-foreground">
             <h3 className="sr-only">{t.aboutRights}</h3>
             <p>{t.aboutRightsBody}</p>
-            <p>{t.aboutLicenseBody}</p>
+            <p>
+              {t.aboutLicenseBody}{" "}
+              <a
+                href={REPO_URL}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1 whitespace-nowrap underline underline-offset-2 hover:text-foreground"
+              >
+                <GitHubMark className="size-3" />
+                {t.viewOnGitHub}
+              </a>
+            </p>
           </footer>
         </div>
       </DialogContent>

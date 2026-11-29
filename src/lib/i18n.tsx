@@ -143,7 +143,6 @@ const en = {
   about: "About",
   aboutTitle: "TVA",
   aboutExpansion: "Timeline Viewing Assistant",
-  aboutUnofficial: "Unofficial fan project",
   aboutLead:
     "An unofficial, fan-made map of how Marvel films and series connect, to help decide what to watch before what.",
   aboutData: "Data",
@@ -161,6 +160,9 @@ const en = {
     extra: "Extras",
   } as Record<OffMapReason, string>,
   offMapRemoved: "Was on the map",
+  aboutSupport: "Support",
+  aboutSupportBody:
+    "TVA is free, with no ads. If you'd like to support it, a coffee goes toward keeping it up to date.",
   aboutRights: "Rights",
   aboutRightsBody:
     "This is a fan project, not affiliated with or endorsed by Marvel, Disney, Sony Pictures, Netflix, or 20th Century Studios; TVA here stands for Timeline Viewing Assistant. Titles, characters, and logos are trademarks of their owners; posters are © their respective studios and are shown via TMDB to identify each work.",
@@ -293,7 +295,6 @@ const ja: Messages = {
   about: "このサイトについて",
   aboutTitle: "TVA",
   aboutExpansion: "Timeline Viewing Assistant",
-  aboutUnofficial: "非公式ファンプロジェクト",
   aboutLead:
     "マーベルの映画・ドラマのつながりを1枚にまとめた、ファンによる非公式マップです。どの作品の前に何を観ればいいかを確かめられます。",
   aboutData: "データ",
@@ -311,6 +312,9 @@ const ja: Messages = {
     extra: "補足的な短編",
   },
   offMapRemoved: "以前は掲載",
+  aboutSupport: "応援",
+  aboutSupportBody:
+    "TVA は無料・広告なしで公開しています。応援してもらえると、作品データを最新に保つ励みになります。",
   aboutRights: "権利表記",
   aboutRightsBody:
     "本サイトはファンによる非公式プロジェクトで、Marvel、Disney、Sony Pictures、Netflix、20th Century Studios とは関係がなく、承認も受けていません。サイト名の TVA は Timeline Viewing Assistant の略です。作品名・キャラクター・ロゴは各権利者の商標です。ポスターの著作権は各スタジオに帰属し、作品を識別するために TMDB 経由で表示しています。",
