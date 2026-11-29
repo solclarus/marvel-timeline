@@ -133,7 +133,7 @@ export function Graph() {
         )
       : current?.kind === "character"
         ? characterWorks(current.id).map((a) => a.work)
-        : current?.kind === "work" && current.open
+        : current?.kind === "work" && current.panel === "before"
           ? watchFirst(current.id, graph).map((step) => step.work)
           : null;
   // The selection, else a hovered poster: hovering previews what selecting
@@ -464,7 +464,7 @@ export function Graph() {
         graph={graph}
         onClose={card.close}
         onBack={card.back}
-        onToggle={card.toggleOpen}
+        onTogglePanel={card.togglePanel}
         onPick={(id) => reveal(id) && card.pick(id)}
         collapsed={card.collapsed}
         onToggleCollapsed={card.toggleCollapsed}

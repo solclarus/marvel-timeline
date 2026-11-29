@@ -80,6 +80,8 @@ const en = {
   watchBefore: (title: string) => `Before ${title}`,
   backTo: (title: string) => `Back to ${title}`,
   hideWatchFirst: "Hide what to watch first",
+  showCast: (title: string) => `Show the characters in ${title}`,
+  hideCast: "Hide the characters",
   // Map
   phase: (n: number) => `Phase ${n}`,
   saga: (saga: Saga) =>
@@ -92,6 +94,7 @@ const en = {
   workCount: (n: number) => `${n} ${n === 1 ? "work" : "works"}`,
   clearSelection: "Clear selection",
   characters: "Characters",
+  charactersIn: (title: string) => `The characters in ${title}`,
   character: "Character",
   cameo: "Cameo",
   appearsIn: (n: number) => `In ${n} works`,
@@ -240,6 +243,8 @@ const ja: Messages = {
   watchBefore: (title) => `${title}の前に観る作品`,
   backTo: (title) => `${title}に戻る`,
   hideWatchFirst: "先に観る作品を閉じる",
+  showCast: (title) => `${title} の登場キャラクターを表示`,
+  hideCast: "登場キャラクターを閉じる",
   phase: (n) => `フェーズ${n}`,
   saga: (saga) =>
     ({
@@ -251,6 +256,7 @@ const ja: Messages = {
   workCount: (n) => `${n}作品`,
   clearSelection: "選択を解除",
   characters: "キャラクター",
+  charactersIn: (title) => `${title} の登場キャラクター`,
   character: "キャラクター",
   cameo: "カメオ",
   appearsIn: (n) => `${n}作品に登場`,

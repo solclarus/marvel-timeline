@@ -2,6 +2,7 @@ import {
   CalendarDays,
   ChevronDown,
   ChevronLeft,
+  ChevronRight,
   ChevronUp,
   Clock,
   Earth,
@@ -44,7 +45,7 @@ import { BulkWatched, ICON_BUTTON, ShareProgress, WatchedToggle } from "./card-b
 import { MEDIUM_META } from "./medium-badge";
 import { Poster } from "./poster";
 import { ProgressBreakdown, ProgressHeader, ProgressStats } from "./progress-card";
-import type { CardView } from "./use-card";
+import type { CardView, WorkPanel } from "./use-card";
 import { WorkRow } from "./work-row";
 
 interface Props {
@@ -54,7 +55,7 @@ interface Props {
   graph: WorkGraph;
   onClose: () => void;
   onBack: () => void;
-  onToggle: () => void;
+  onTogglePanel: (panel: WorkPanel) => void;
   // A work picked from the card's list.
   onPick: (id: string) => void;
   // Folded to a bar (phones and tablets only), and the toggle for it.
@@ -86,7 +87,7 @@ export function DetailPanel({
   graph,
   onClose,
   onBack,
-  onToggle,
+  onTogglePanel,
   onPick,
   collapsed,
   onToggleCollapsed,
@@ -123,9 +124,12 @@ export function DetailPanel({
           work: w,
           note: appearance === "cameo" ? t.cameo : undefined,
         }))
-      : view?.kind === "work" && view.open
+      : view?.kind === "work" && view.panel === "before"
         ? steps
         : null;
+  // Or a work's characters, as rows of their own.
+  const cast =
+    work && view?.kind === "work" && view.panel === "cast" ? charactersIn(work.id) : null;
   const cardKey = view ? (view.kind === "progress" ? view.kind : `${view.kind}:${view.id}`) : "";
 
   // Along the card's top right: share (progress), fold or unfold (phones and
@@ -234,9 +238,8 @@ export function DetailPanel({
                           key={work.id}
                           work={work}
                           before={steps.length}
-                          open={view.open}
-                          onToggle={onToggle}
-                          onCharacter={onCharacter}
+                          panel={view.panel}
+                          onTogglePanel={onTogglePanel}
                         />
                       )}
                       {route && <RouteHeader key={route.id} route={route} />}
@@ -260,16 +263,17 @@ export function DetailPanel({
                   )}
 
                   <AnimatePresence initial={false}>
-                    {!progress && items && items.length > 0 && (
+                    {!progress && ((items && items.length > 0) || (cast && cast.length > 0)) && (
                       <m.div
-                        key={cardKey}
+                        // Switching tabs replays the fold.
+                        key={`${cardKey}:${cast ? "cast" : "list"}`}
                         // A list of a few keeps at least 10rem as the card
                         // shortens, so it never folds to nothing; closing takes
                         // that floor down with it, at once.
                         initial={{ height: 0, minHeight: 0, opacity: 0 }}
                         animate={{
                           height: "auto",
-                          minHeight: items.length > 2 ? 160 : 0,
+                          minHeight: (cast ?? items ?? []).length > 2 ? 160 : 0,
                           opacity: 1,
                         }}
                         exit={{
@@ -281,12 +285,20 @@ export function DetailPanel({
                         transition={{ ...FLOAT, opacity: { duration: 0.2 } }}
                         className="relative -mx-2 flex flex-col overflow-hidden"
                       >
-                        <CardList
-                          items={items}
-                          label={work ? t.watchBefore(titleOf(work)) : labelOf(view)}
-                          showTotal={!!work || !!character}
-                          onPick={onPick}
-                        />
+                        {cast ? (
+                          <CastList
+                            cast={cast}
+                            label={t.charactersIn(titleOf(work!))}
+                            onPick={onCharacter}
+                          />
+                        ) : (
+                          <CardList
+                            items={items!}
+                            label={work ? t.watchBefore(titleOf(work)) : labelOf(view)}
+                            showTotal={!!work || !!character}
+                            onPick={onPick}
+                          />
+                        )}
                       </m.div>
                     )}
                   </AnimatePresence>
@@ -338,16 +350,16 @@ function PosterWash({ work }: { work: WorkNode }) {
 function WorkHeader({
   work,
   before,
-  open,
-  onToggle,
-  onCharacter,
+  panel,
+  onTogglePanel,
 }: {
   work: WorkNode;
   before: number;
-  open: boolean;
-  onToggle: () => void;
-  onCharacter: (id: string) => void;
+  panel: WorkPanel | null;
+  onTogglePanel: (panel: WorkPanel) => void;
 }) {
+  const open = panel === "before";
+  const castCount = charactersIn(work.id).length;
   const { t, titleOf, franchiseLabel, earthLabel, locale } = useI18n();
   const runtime = runtimeOf(work);
   const upcoming = isUpcoming(work);
@@ -436,39 +448,61 @@ function WorkHeader({
         )}
         <Streaming work={work} />
       </m.dl>
-      <Characters work={work} onPick={onCharacter} />
       {/* What the viewer can do with it, along the card's foot: what to watch
-          first on the left, watched on the right. */}
+          first and who's in it on the left, folding out like tabs; watched
+          on the right. */}
       <m.div
         variants={ITEM}
         className="col-span-2 flex items-center justify-between gap-3 border-t border-tint/10 pt-3"
       >
-        {before > 0 ? (
-          <button
-            type="button"
-            onClick={onToggle}
-            aria-expanded={open}
-            // The name holds the count it shows, for voice control.
-            aria-label={`${open ? t.hideWatchFirst : t.showDetails(titleOf(work))}: ${t.watchFirstCount(before)}`}
-            title={`${t.watchFirst} · ${t.watchFirstCount(before)}`}
-            className="group inline-flex h-8 items-center gap-1.5 rounded-full border border-tint/10 bg-tint/5 pr-2.5 pl-3 text-sm whitespace-nowrap text-foreground/85 transition-colors hover:border-tint/20 hover:bg-tint/10 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none aria-expanded:border-marquee/40 aria-expanded:bg-marquee/10"
-          >
-            <ListOrdered className="size-4 text-marquee" aria-hidden />
-            <span className="tabular-nums">{before}</span>
-            <ChevronDown
-              className={cn(
-                "size-4 text-muted-foreground transition-transform duration-300",
-                open && "rotate-180",
-              )}
-              aria-hidden
-            />
-          </button>
-        ) : (
-          <span className="inline-flex h-8 items-center gap-1.5 text-xs text-muted-foreground">
-            <ListOrdered className="size-4" aria-hidden />
-            {t.startHere}
-          </span>
-        )}
+        <span className="flex min-w-0 items-center gap-2">
+          {before > 0 ? (
+            <button
+              type="button"
+              onClick={() => onTogglePanel("before")}
+              aria-expanded={open}
+              // The name holds the count it shows, for voice control.
+              aria-label={`${open ? t.hideWatchFirst : t.showDetails(titleOf(work))}: ${t.watchFirstCount(before)}`}
+              title={`${t.watchFirst} · ${t.watchFirstCount(before)}`}
+              className={TAB}
+            >
+              <ListOrdered className="size-4 text-marquee" aria-hidden />
+              <span className="tabular-nums">{before}</span>
+              <ChevronDown
+                className={cn(
+                  "size-4 text-muted-foreground transition-transform duration-300",
+                  open && "rotate-180",
+                )}
+                aria-hidden
+              />
+            </button>
+          ) : (
+            <span className="inline-flex h-8 items-center gap-1.5 text-xs text-muted-foreground">
+              <ListOrdered className="size-4" aria-hidden />
+              {t.startHere}
+            </span>
+          )}
+          {castCount > 0 && (
+            <button
+              type="button"
+              onClick={() => onTogglePanel("cast")}
+              aria-expanded={panel === "cast"}
+              aria-label={`${panel === "cast" ? t.hideCast : t.showCast(titleOf(work))}: ${castCount}`}
+              title={`${t.characters} · ${castCount}`}
+              className={TAB}
+            >
+              <Users className="size-4 text-marquee" aria-hidden />
+              <span className="tabular-nums">{castCount}</span>
+              <ChevronDown
+                className={cn(
+                  "size-4 text-muted-foreground transition-transform duration-300",
+                  panel === "cast" && "rotate-180",
+                )}
+                aria-hidden
+              />
+            </button>
+          )}
+        </span>
         <WatchedToggle work={work} />
       </m.div>
     </m.div>
@@ -575,52 +609,65 @@ interface CardItem {
   note?: string;
 }
 
-// The name a character goes by, short enough for a chip: the last of the
-// names the credits join with a slash ("Iron Man" for "Tony Stark / Iron
-// Man").
-function shortName(name: string) {
-  return name.split(/\s*[/／]\s*/).at(-1)!;
-}
+// The fold-out buttons along a work card's foot.
+const TAB =
+  "group inline-flex h-8 items-center gap-1.5 rounded-full border border-tint/10 bg-tint/5 pr-2.5 pl-3 text-sm whitespace-nowrap text-foreground/85 transition-colors hover:border-tint/20 hover:bg-tint/10 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none aria-expanded:border-marquee/40 aria-expanded:bg-marquee/10";
 
-// The characters in a work, credited first and cameos after, in a row that
-// scrolls sideways on narrow screens; picking one opens their card.
-function Characters({ work, onPick }: { work: WorkNode; onPick: (id: string) => void }) {
-  const { t, locale } = useI18n();
-  const cast = charactersIn(work.id);
-  if (cast.length === 0) return null;
+// A work's characters as rows, credited first and cameos after, like the
+// works in a list: each with their Earth and how many works they're in;
+// picking one opens their card.
+function CastList({
+  cast,
+  label,
+  onPick,
+}: {
+  cast: ReturnType<typeof charactersIn>;
+  label: string;
+  onPick: (id: string) => void;
+}) {
+  const { t, locale, earthLabel } = useI18n();
   return (
-    <m.div variants={ITEM} className="col-span-2 min-w-0">
-      <p className="flex items-center gap-1 text-xs text-muted-foreground">
-        <Users className="size-3.5" aria-hidden />
-        {t.characters}
-      </p>
-      <ul
-        aria-label={t.characters}
-        className="-mx-1 mt-1.5 flex scrollbar-none gap-1.5 overflow-x-auto px-1 pb-1 lg:flex-wrap"
+    <div className="flex min-h-0 flex-col pt-3">
+      <ol
+        aria-label={label}
+        className="flex max-h-[min(52dvh,26rem)] min-h-0 flex-col gap-1 overflow-y-auto overscroll-contain px-2 pb-2 lg:max-h-none lg:flex-1"
       >
         {cast.map(({ character, appearance }) => {
-          const name = locale === "ja" ? character.nameJa : character.name;
+          const works = characterWorks(character.id).length;
           return (
-            <li key={character.id} className="shrink-0">
+            <li key={character.id}>
               <button
                 type="button"
                 onClick={() => onPick(character.id)}
-                aria-label={appearance === "cameo" ? `${name} (${t.cameo})` : name}
-                title={name}
-                className={cn(
-                  "inline-flex h-7 items-center rounded-full border px-2.5 text-xs whitespace-nowrap transition-colors hover:bg-tint/10 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none",
-                  appearance === "cameo"
-                    ? "border-dashed border-tint/20 text-muted-foreground"
-                    : "border-tint/15 bg-tint/5",
-                )}
+                className="flex w-full items-center gap-3 rounded-item border border-transparent bg-tint/5 p-2 text-left transition-colors hover:bg-tint/9 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none"
               >
-                {shortName(name)}
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-marquee/12 text-marquee ring-1 ring-marquee/25">
+                  <UserRound className="size-5" aria-hidden />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="line-clamp-2 text-sm/snug font-medium [word-break:auto-phrase]">
+                    {locale === "ja" ? character.nameJa : character.name}
+                  </span>
+                  <span className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-muted-foreground">
+                    {appearance === "cameo" && (
+                      <span className="rounded-full border border-tint/15 px-1.5 text-[0.6875rem]/4">
+                        {t.cameo}
+                      </span>
+                    )}
+                    <span
+                      className={`size-1.5 rounded-full ${EARTH_META[character.earth].colorClass}`}
+                    />
+                    {earthLabel(character.earth)}
+                    <span className="tabular-nums">· {t.appearsIn(works)}</span>
+                  </span>
+                </span>
+                <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
               </button>
             </li>
           );
         })}
-      </ul>
-    </m.div>
+      </ol>
+    </div>
   );
 }
 
