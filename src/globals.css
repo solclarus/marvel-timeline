@@ -36,12 +36,11 @@
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
   /* Radii by role, used across the app: floating surfaces (panels, menus,
-     dialogs, map cards); rows and blocks inside them, and pictures as large
-     as a card's own poster (inset by their padding, so the curves nest);
-     and small thumbnails and logos. Controls, chips and labels are pills
-     (rounded-full); faces are circles. Nothing else. */
+     dialogs, map cards); and, inside them, one gentle corner for rows,
+     blocks, posters and thumbnails alike (a poster's own). Controls, chips
+     and labels are pills (rounded-full); faces are circles. Nothing else. */
   --radius-surface: 1.125rem;
-  --radius-item: 0.75rem;
+  --radius-item: 0.375rem;
   --radius-thumb: 0.375rem;
 }
 
