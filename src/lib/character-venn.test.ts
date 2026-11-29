@@ -5,7 +5,15 @@ import { CHARACTER_BY_ID, CHARACTERS } from "@/data/characters";
 import { CROSSINGS } from "@/data/crossings";
 import { earthsOf, WORKS } from "@/data/works";
 
-import { CANVAS, CIRCLES, LABEL, labelAnchor, placeCharacters, SPACING } from "./character-venn";
+import {
+  CANVAS,
+  CIRCLES,
+  crossingPath,
+  LABEL,
+  labelAnchor,
+  placeCharacters,
+  SPACING,
+} from "./character-venn";
 
 const circle = (earth: string) => CIRCLES.find((c) => c.earth === earth)!;
 
@@ -44,6 +52,13 @@ describe("the characters' Earths", () => {
     expect(missing).toEqual([]);
   });
 
+  it("include every Earth a character comes from", () => {
+    const missing = [...new Set(CHARACTERS.map((c) => c.earth))].filter(
+      (e) => !CIRCLES.some((c) => c.earth === e),
+    );
+    expect(missing).toEqual([]);
+  });
+
   it("list crossings to another Earth with a circle, in a work the character is in", () => {
     for (const { character, to, work } of CROSSINGS) {
       const c = CHARACTER_BY_ID.get(character);
@@ -70,15 +85,41 @@ describe("the characters' Earths", () => {
 
   it("seat those who crossed nearer where they went than the rest of their Earth", () => {
     const farther = placed
-      .filter((p) => p.crossing)
+      .filter((p) => p.crossings.length > 0)
       .filter((p) => {
-        const to = circle(p.crossing!.to);
+        const to = circle(p.crossings[0].to);
         const d = (q: { x: number; y: number }) => Math.hypot(q.x - to.x, q.y - to.y);
         return placed.some(
-          (q) => !q.crossing && q.character.earth === p.character.earth && d(q) < d(p),
+          (q) => q.crossings.length === 0 && q.character.earth === p.character.earth && d(q) < d(p),
         );
       });
     expect(farther.map((p) => p.character.id)).toEqual([]);
+  });
+
+  it("route arrows round the other Earths' circles", () => {
+    const cutting = placed.flatMap((p) =>
+      p.crossings.flatMap((crossing) => {
+        const { points } = crossingPath({ ...p, earth: p.character.earth }, circle(crossing.to));
+        const others = CIRCLES.filter(
+          (c) => c.earth !== p.character.earth && c.earth !== crossing.to,
+        );
+        return others
+          .filter((c) =>
+            points.slice(1).some((q, i) => {
+              const a = points[i];
+              const dx = q.x - a.x;
+              const dy = q.y - a.y;
+              const t = Math.max(
+                0,
+                Math.min(1, ((c.x - a.x) * dx + (c.y - a.y) * dy) / (dx * dx + dy * dy || 1)),
+              );
+              return Math.hypot(a.x + dx * t - c.x, a.y + dy * t - c.y) < c.r;
+            }),
+          )
+          .map((c) => `${p.character.id} > ${crossing.to} cuts ${c.earth}`);
+      }),
+    );
+    expect(cutting).toEqual([]);
   });
 
   it("keep icons the grid's spacing apart", () => {

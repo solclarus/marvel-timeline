@@ -71,11 +71,13 @@ if (failures.length > 0) {
 // don't count.
 // Whether a work can hold this character: one set on their Earth (so a
 // What If variant or a crossover's other Earths don't count), save any
-// listed as another version's. The TVA's staff, outside time, may turn
-// up anywhere.
+// listed as another version's. Those from somewhere no work is set (the
+// TVA, outside time; the Spider-Verse's spider-people) count wherever
+// they're credited.
+const SETTINGS = new Set(WORKS.flatMap((w) => earthsOf(w)));
 function setOn(work: (typeof WORKS)[number], character: (typeof CHARACTERS)[number]) {
   if (character.notIn?.includes(work.id)) return false;
-  return character.earth === "tva" || earthsOf(work).includes(character.earth);
+  return !SETTINGS.has(character.earth) || earthsOf(work).includes(character.earth);
 }
 
 // Each character's portrait: the photo of the actor who plays them in the

@@ -786,6 +786,33 @@ export const APPEARANCES: Record<string, { main: string[]; cameo?: string[] }> =
   "valkyrie-zombies": { main: ["marvel-zombies"] },
   "scott-lang-zombies": { main: ["what-if-s1", "marvel-zombies"] },
   "peter-parker-zombies": { main: ["what-if-s1", "marvel-zombies"] },
+  "peter-b-parker": {
+    main: [
+      "spider-man-into-the-spider-verse",
+      "spider-man-across-the-spider-verse",
+      "spider-man-beyond-the-spider-verse",
+    ],
+  },
+  "spider-ham": {
+    main: ["spider-man-into-the-spider-verse", "spider-man-beyond-the-spider-verse"],
+  },
+  "peni-parker": {
+    main: ["spider-man-into-the-spider-verse", "spider-man-beyond-the-spider-verse"],
+    cameo: ["spider-man-across-the-spider-verse"],
+  },
+  "spider-man-noir": {
+    main: ["spider-man-into-the-spider-verse", "spider-man-beyond-the-spider-verse"],
+  },
+  "miguel-ohara": {
+    main: ["spider-man-across-the-spider-verse", "spider-man-beyond-the-spider-verse"],
+  },
+  lyla: { main: ["spider-man-across-the-spider-verse", "spider-man-beyond-the-spider-verse"] },
+  "hobie-brown": {
+    main: ["spider-man-across-the-spider-verse", "spider-man-beyond-the-spider-verse"],
+  },
+  "pavitr-prabhakar": {
+    main: ["spider-man-across-the-spider-verse", "spider-man-beyond-the-spider-verse"],
+  },
 };
 
 // Each character's portrait on TMDB's image CDN: the photo of the actor who
@@ -971,4 +998,12 @@ export const PORTRAITS: Record<string, string> = {
   "valkyrie-zombies": "/19ze60jXlb2j7dXc2UpA3MujXA8.jpg",
   "scott-lang-zombies": "/6jtwNOLKy0LdsRAKwZqgYMAfd5n.jpg",
   "peter-parker-zombies": "/7VpYPW62UlqwFhKyhN7tR1olv4X.jpg",
+  "peter-b-parker": "/3UNfW2qZgRkW81neNVfQvaRC92K.jpg",
+  "spider-ham": "/i3dGv3WoIONVLSlOpW4NIaT8Fs2.jpg",
+  "peni-parker": "/6QnVIyHKbzx0ZsUr3BmIwnZxujL.jpg",
+  "spider-man-noir": "/y1RtezurZYveYkVNRht7CwEgSYY.jpg",
+  "miguel-ohara": "/dW5U5yrIIPmMjRThR9KT2xH6nTz.jpg",
+  lyla: "/6SydTis4XUcovlwIGskT59JowLX.jpg",
+  "hobie-brown": "/jj2kZqJobjom36wlhlYhc38nTwN.jpg",
+  "pavitr-prabhakar": "/t3eNrzRKy3wTVCUiEp002UXbjxX.jpg",
 };
