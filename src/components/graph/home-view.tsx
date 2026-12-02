@@ -38,6 +38,7 @@ import { comingSoon, journeyIndex, RECOMMENDED } from "@/lib/next-up";
 import { progressOf, type Progress, type Tally } from "@/lib/progress";
 import { daysUntil, formatRelease } from "@/lib/release-date";
 import { runtimeOf, totalRuntime } from "@/lib/runtime";
+import { useWide } from "@/lib/use-wide";
 import { cn } from "@/lib/utils";
 import { toggleWatched, useWatched } from "@/lib/watched";
 
@@ -585,7 +586,7 @@ const MAP_MASK = {
 } as const;
 
 // The connections map, as the map draws it, to move about in: drag to pan,
-// the wheel or a pinch to zoom. Posters and lines, watched ones lit, the
+// the wheel or a pinch to zoom (on a phone, two fingers). Posters and lines, watched ones lit, the
 // open card's work marked; a poster opens its card. It opens where the map
 // itself does, at the Avengers.
 function MiniMap({
@@ -602,6 +603,7 @@ function MiniMap({
   const ref = useRef<HTMLDivElement>(null);
   const size = useSize(ref);
   const transform = useRef<ReactZoomPanPinchRef | null>(null);
+  const wide = useWide();
   // The open card's work and those just before and after it.
   const related = new Set(
     selectedId
@@ -646,7 +648,7 @@ function MiniMap({
       onPointerDownCapture={(event) => {
         pressed.current = { x: event.clientX, y: event.clientY };
       }}
-      className="relative h-80 w-full shrink-0 cursor-grab touch-none active:cursor-grabbing lg:absolute lg:-inset-x-6 lg:top-10 lg:bottom-[36%] lg:size-auto xl:-inset-x-8"
+      className="relative h-80 w-full shrink-0 touch-pan-y lg:absolute lg:-inset-x-6 lg:top-10 lg:bottom-[36%] lg:size-auto lg:cursor-grab lg:touch-none lg:active:cursor-grabbing xl:-inset-x-8"
     >
       {size.width > 0 && (
         <TransformWrapper
@@ -662,6 +664,9 @@ function MiniMap({
           centerOnInit={false}
           doubleClick={{ disabled: true }}
           wheel={{ step: 0.04 }}
+          // On a phone one finger scrolls the page past it; two pinch and
+          // move it.
+          panning={{ disabled: !wide }}
         >
           <TransformComponent wrapperClass="!size-full" contentClass="!items-start">
             <div className="relative" style={{ width: canvas.width, height: canvas.height }}>
