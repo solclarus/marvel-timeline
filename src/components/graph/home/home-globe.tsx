@@ -3,9 +3,10 @@ import { useMemo } from "react";
 import { PLACES, placeLabel, SPOTS } from "@/data/locations";
 import { useI18n } from "@/lib/i18n";
 
-import { Globe, middleOf, type GlobeView } from "./globe";
+import { Globe, middleOf, type GlobeView } from "../globe";
 
 const HOME = middleOf(SPOTS);
+
 // On home the globe rises from the foot of the screen, its lower part
 // hidden: it faces a little below what it means to show, so that sits in
 // the part that's seen rather than under the edge.

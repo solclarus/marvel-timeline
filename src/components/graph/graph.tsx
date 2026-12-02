@@ -60,7 +60,7 @@ import { DetailPanel } from "./detail-panel";
 import { GraphEdges } from "./graph-edges";
 import { GraphNode, PosterTooltip, type NodeState } from "./graph-node";
 import { GroupHoverChip } from "./group-hover-chip";
-import { HomeView } from "./home-view";
+import { HomeView } from "./home/home-view";
 import { ListView } from "./list-view";
 import { MapBackdrop } from "./map-backdrop";
 import { TimelineLabels } from "./timeline-labels";

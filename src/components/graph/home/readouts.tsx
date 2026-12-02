@@ -1,0 +1,212 @@
+// The figures on home: how far through what's out, phase by phase, year by
+// year and franchise by franchise.
+
+import { useMemo } from "react";
+
+import { FRANCHISE_META, isUpcoming, WORKS, type WorkNode } from "@/data/works";
+import { useI18n } from "@/lib/i18n";
+import { type Progress, type Tally } from "@/lib/progress";
+import { cn } from "@/lib/utils";
+
+import { ROWS } from "./shared";
+import { share } from "./shared";
+
+// How far through what's out: a ring of light round the share, its degree
+// ticks turning slowly, with the figures beside it.
+export function Gauge({ works, minutes }: { works: Tally; minutes: Tally }) {
+  const { t } = useI18n();
+  const size = 92;
+  const c = size / 2;
+  const r = 33;
+  const length = 2 * Math.PI * r;
+  const filled = share(works);
+  return (
+    <div className="flex items-center gap-4">
+      <div className="relative shrink-0 text-marquee" style={{ width: size, height: size }}>
+        <svg
+          width={size}
+          height={size}
+          aria-hidden
+          className="absolute inset-0 fill-none stroke-current"
+        >
+          <g className="hologram-spin" style={{ transformOrigin: `${c}px ${c}px` }}>
+            {Array.from({ length: 60 }, (_, i) => {
+              const a = (i * 6 * Math.PI) / 180;
+              const long = i % 5 === 0;
+              const outer = r + 10;
+              const inner = outer - (long ? 4 : 2);
+              return (
+                <line
+                  key={i}
+                  x1={c + Math.cos(a) * inner}
+                  y1={c + Math.sin(a) * inner}
+                  x2={c + Math.cos(a) * outer}
+                  y2={c + Math.sin(a) * outer}
+                  strokeOpacity={long ? 0.5 : 0.22}
+                />
+              );
+            })}
+          </g>
+          <circle cx={c} cy={c} r={r} strokeOpacity={0.14} strokeWidth={5} />
+          <circle
+            cx={c}
+            cy={c}
+            r={r}
+            strokeWidth={5}
+            strokeLinecap="round"
+            strokeDasharray={`${length * filled} ${length}`}
+            transform={`rotate(-90 ${c} ${c})`}
+            className="drop-shadow-[0_0_6px_currentColor] transition-[stroke-dasharray] duration-700"
+          />
+        </svg>
+        <span className="absolute inset-0 flex items-center justify-center font-mono text-xl font-medium text-foreground tabular-nums">
+          {Math.round(filled * 100)}
+          <span className="text-xs text-muted-foreground">%</span>
+        </span>
+      </div>
+      <dl className="flex min-w-0 flex-col gap-1">
+        <Readout label={t.statWatched} value={t.worksOf(works.watched, works.total)} />
+        <Readout label={t.statTime} value={t.duration(minutes.watched)} />
+        <Readout label={t.homeTimeLeft} value={t.duration(minutes.total - minutes.watched)} />
+      </dl>
+    </div>
+  );
+}
+
+function Readout({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex items-baseline gap-2">
+      <dt className="w-16 shrink-0 text-[0.6875rem] text-muted-foreground">{label}</dt>
+      <dd className="font-mono text-sm font-medium whitespace-nowrap tabular-nums">{value}</dd>
+    </div>
+  );
+}
+
+// The MCU phase by phase, as short columns of light.
+export function PhaseBars({ phases }: { phases: Progress["phases"] }) {
+  const { t } = useI18n();
+  return (
+    <ol
+      aria-label={t.byPhase}
+      className="grid grid-flow-col gap-1.5"
+      style={{ gridAutoColumns: "minmax(0, 1fr)" }}
+    >
+      {phases.map((p) => (
+        <li
+          key={p.phase}
+          className="flex flex-col items-center gap-1"
+          aria-label={`${t.phase(p.phase)}: ${t.worksOf(p.watched, p.total)}`}
+        >
+          <span
+            aria-hidden
+            className="relative flex h-7 w-full items-end overflow-hidden rounded-xs bg-marquee/10"
+          >
+            <span
+              className="w-full bg-marquee shadow-[0_0_8px_var(--marquee)] transition-[height] duration-700"
+              style={{ height: `${share(p) * 100}%` }}
+            />
+          </span>
+          <span
+            aria-hidden
+            className="font-mono text-[0.625rem] text-muted-foreground tabular-nums"
+          >
+            {p.phase} · {p.watched}/{p.total}
+          </span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+// Works out each year, a column per year: lit as far as watched, what's
+// still to come left hollow.
+export function YearBars({ watched }: { watched: ReadonlySet<string> }) {
+  const { t } = useI18n();
+  const years = useMemo(() => {
+    const byYear = new Map<number, WorkNode[]>();
+    for (const work of WORKS) {
+      const year = Number(work.releaseDate.slice(0, 4));
+      byYear.set(year, [...(byYear.get(year) ?? []), work]);
+    }
+    const all = [...byYear.keys()];
+    const first = Math.min(...all);
+    const last = Math.max(...all);
+    return Array.from({ length: last - first + 1 }, (_, i) => ({
+      year: first + i,
+      works: byYear.get(first + i) ?? [],
+    }));
+  }, []);
+  const most = Math.max(...years.map((y) => y.works.length));
+  return (
+    <div className="flex h-20 shrink-0 flex-col gap-1">
+      <ol className="flex min-h-0 flex-1 items-end gap-px">
+        {years.map(({ year, works }) => {
+          const seen = works.filter((w) => watched.has(w.id)).length;
+          const coming = works.filter((w) => isUpcoming(w)).length;
+          return (
+            <li
+              key={year}
+              title={`${year}: ${t.worksOf(seen, works.length)}`}
+              className="flex h-full min-w-0 flex-1 flex-col justify-end"
+            >
+              <span
+                className="flex w-full flex-col-reverse overflow-hidden rounded-t-xs"
+                style={{ height: `${(works.length / most) * 100}%` }}
+              >
+                <span
+                  className="w-full bg-marquee shadow-[0_0_6px_var(--marquee)]"
+                  style={{ flexGrow: seen }}
+                />
+                <span
+                  className="w-full bg-tint/15"
+                  style={{ flexGrow: works.length - seen - coming }}
+                />
+                <span
+                  className="w-full border border-dashed border-tint/25"
+                  style={{ flexGrow: coming }}
+                />
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+      <div className="flex justify-between font-mono text-[0.625rem] text-muted-foreground tabular-nums">
+        <span>{years[0].year}</span>
+        <span>{years[Math.floor(years.length / 2)].year}</span>
+        <span>{years.at(-1)!.year}</span>
+      </div>
+    </div>
+  );
+}
+
+// Every franchise: a name, a thin bar and the figure, one line each.
+export function FranchiseList({ franchises }: { franchises: Progress["franchises"] }) {
+  const { t, franchiseLabel } = useI18n();
+  return (
+    <ul className={cn(ROWS, "gap-y-1.5")}>
+      {franchises.map((f) => (
+        <li
+          key={f.franchise}
+          className="grid w-full shrink-0 grid-cols-[minmax(0,8rem)_1fr_auto] items-center gap-x-3 text-[0.6875rem]"
+        >
+          <span className="flex min-w-0 items-center gap-1.5">
+            <span
+              className={`size-1.5 shrink-0 rounded-full ${FRANCHISE_META[f.franchise].colorClass}`}
+              aria-hidden
+            />
+            <span className="truncate">{franchiseLabel(f.franchise)}</span>
+          </span>
+          <span aria-hidden className="h-1 overflow-hidden rounded-full bg-marquee/15">
+            <span
+              className="block h-full rounded-full bg-marquee shadow-[0_0_6px_var(--marquee)]"
+              style={{ width: `${share(f) * 100}%` }}
+            />
+          </span>
+          <span className="text-right font-mono text-muted-foreground tabular-nums">
+            {t.worksOf(f.watched, f.total)}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
