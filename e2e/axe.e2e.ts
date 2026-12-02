@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
-// Checks each main screen with axe (WCAG 2 A and AA), in both themes.
+// Checks each main screen with axe (WCAG 2 A and AA).
 async function violations(page: Page) {
   const { violations } = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
@@ -14,62 +14,56 @@ async function violations(page: Page) {
   }));
 }
 
-for (const colorScheme of ["dark", "light"] as const) {
-  test.describe(`${colorScheme} theme`, () => {
-    test.use({ colorScheme });
+test("the map with a work's card and its watch-first list", async ({ page }) => {
+  await page.goto("./?work=avengers&list=before:avengers");
+  await expect(page.locator("[data-slot=detail-title]").first()).toBeVisible();
+  await page.waitForTimeout(800);
+  expect(await violations(page)).toEqual([]);
+});
 
-    test("the map with a work's card and its watch-first list", async ({ page }) => {
-      await page.goto("./?work=avengers&list=before:avengers");
-      await expect(page.locator("[data-slot=detail-title]").first()).toBeVisible();
-      await page.waitForTimeout(800);
-      expect(await violations(page)).toEqual([]);
-    });
+test("the list view", async ({ page }) => {
+  await page.goto("./?view=list");
+  await expect(page.locator("#list-iron-man")).toBeVisible();
+  // Once the bars have faded in: mid-fade, their text reads too faint.
+  await page.waitForTimeout(600);
+  expect(await violations(page)).toEqual([]);
+});
 
-    test("the list view", async ({ page }) => {
-      await page.goto("./?view=list");
-      await expect(page.locator("#list-iron-man")).toBeVisible();
-      // Once the bars have faded in: mid-fade, their text reads too faint.
-      await page.waitForTimeout(600);
-      expect(await violations(page)).toEqual([]);
-    });
+test("the characters view, with a character's card", async ({ page }) => {
+  await page.goto("./?view=characters&list=character:peter-parker");
+  await expect(page.locator("[data-slot=detail-title]").first()).toBeVisible();
+  await page.waitForTimeout(800);
+  expect(await violations(page)).toEqual([]);
+});
 
-    test("the characters view, with a character's card", async ({ page }) => {
-      await page.goto("./?view=characters&list=character:peter-parker");
-      await expect(page.locator("[data-slot=detail-title]").first()).toBeVisible();
-      await page.waitForTimeout(800);
-      expect(await violations(page)).toEqual([]);
-    });
+test("a work's card with its characters", async ({ page }) => {
+  await page.goto("./?work=avengers");
+  await page.getByRole("button", { name: /^Show the characters in The Avengers/ }).click();
+  await page.waitForTimeout(800);
+  expect(await violations(page)).toEqual([]);
+});
 
-    test("a work's card with its characters", async ({ page }) => {
-      await page.goto("./?work=avengers");
-      await page.getByRole("button", { name: /^Show the characters in The Avengers/ }).click();
-      await page.waitForTimeout(800);
-      expect(await violations(page)).toEqual([]);
-    });
+test("the View panel, with its filters", async ({ page }) => {
+  // Narrower than the top bar's 1280px: the View panel.
+  await page.setViewportSize({ width: 1200, height: 800 });
+  await page.goto("./?view=map");
+  await page.getByRole("button", { name: /^View:/ }).click();
+  await page.waitForTimeout(400);
+  expect(await violations(page)).toEqual([]);
+});
 
-    test("the View panel, with its filters", async ({ page }) => {
-      // Narrower than the top bar's 1280px: the View panel.
-      await page.setViewportSize({ width: 1200, height: 800 });
-      await page.goto("./");
-      await page.getByRole("button", { name: /^View:/ }).click();
-      await page.waitForTimeout(400);
-      expect(await violations(page)).toEqual([]);
-    });
+test("the command palette", async ({ page }) => {
+  await page.goto("./?view=map");
+  await expect(page.locator('button[aria-label="Iron Man"]')).toBeVisible();
+  await page.keyboard.press("ControlOrMeta+k");
+  await page.keyboard.type("thor");
+  await page.waitForTimeout(300);
+  expect(await violations(page)).toEqual([]);
+});
 
-    test("the command palette", async ({ page }) => {
-      await page.goto("./");
-      await expect(page.locator('button[aria-label="Iron Man"]')).toBeVisible();
-      await page.keyboard.press("ControlOrMeta+k");
-      await page.keyboard.type("thor");
-      await page.waitForTimeout(300);
-      expect(await violations(page)).toEqual([]);
-    });
-
-    test("your watching", async ({ page }) => {
-      await page.goto("./?list=progress");
-      await expect(page.locator("[data-slot=detail-title]").first()).toBeVisible();
-      await page.waitForTimeout(800);
-      expect(await violations(page)).toEqual([]);
-    });
-  });
-}
+test("your watching", async ({ page }) => {
+  await page.goto("./?list=progress");
+  await expect(page.locator("[data-slot=detail-title]").first()).toBeVisible();
+  await page.waitForTimeout(800);
+  expect(await violations(page)).toEqual([]);
+});

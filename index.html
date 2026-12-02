@@ -8,31 +8,17 @@
       name="description"
       content="For all titles. Always. TVA (Timeline Viewing Assistant) is an unofficial, fan-made Marvel watch-order map: how the MCU, the Netflix Defenders Saga, Fox X-Men, Sony's Spider-Man films and more connect. Pick a work to see what to watch first."
     />
-    <meta name="theme-color" content="#f5f3ef" />
-    <!-- The theme before first paint: the viewer's pick, else the system's.
-         Mirrors src/lib/theme.ts. -->
-    <script>
-      (function () {
-        var theme = null;
-        try {
-          theme = localStorage.getItem("marvel-timeline:theme");
-        } catch (e) {}
-        var dark =
-          theme === "dark" ||
-          (theme !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
-        document.documentElement.classList.toggle("dark", dark);
-        if (dark) document.querySelector('meta[name="theme-color"]').content = "#141414";
-      })();
-    </script>
+    <!-- The page's --background (globals.css): the app is dark only. -->
+    <meta name="theme-color" content="#060d17" />
     <style>
-      /* The placeholder below, in each theme's canvas color. */
+      /* The placeholder below, in the canvas color. */
       #boot {
         display: flex;
         height: 100vh;
         align-items: center;
         justify-content: center;
-        background: #e0ddd9;
-        color: rgba(0, 0, 0, 0.6);
+        background: #0b1624;
+        color: rgba(92, 214, 255, 0.6);
         font:
           600 14px/1.4 system-ui,
           sans-serif;
@@ -49,10 +35,6 @@
         #boot {
           animation: none;
         }
-      }
-      .dark #boot {
-        background: #262626;
-        color: rgba(255, 255, 255, 0.55);
       }
     </style>
     <link rel="canonical" href="https://solclarus.github.io/marvel-timeline/" />

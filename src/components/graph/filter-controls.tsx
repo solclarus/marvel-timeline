@@ -59,7 +59,7 @@ export function Segmented<T extends string>({
       // Pressing the current choice again would leave none; ignore it.
       onValueChange={(next: T[]) => next[0] && onChange(next[0])}
       className={cn(
-        "gap-0.5 rounded-full bg-black/7 p-0.5 dark:bg-black/30",
+        "gap-0.5 rounded-full bg-black/30 p-0.5",
         inline ? "flex" : "grid auto-cols-fr grid-flow-col",
       )}
     >
@@ -89,7 +89,7 @@ export function Segmented<T extends string>({
 // On a switch's tinted track muted text falls short of 4.5:1, so the
 // choices not taken are a shade darker.
 export const PILL_CLASS =
-  "flex min-h-8 items-center justify-center gap-1.5 rounded-full px-3 text-xs whitespace-nowrap text-foreground/70 transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-marquee data-pressed:bg-card data-pressed:text-foreground data-pressed:shadow-sm dark:data-pressed:bg-tint/15 dark:data-pressed:shadow-none";
+  "flex min-h-8 items-center justify-center gap-1.5 rounded-full px-3 text-xs whitespace-nowrap text-foreground/70 transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-marquee data-pressed:bg-tint/15 data-pressed:text-foreground";
 
 // Films, series and animation, each on or off; one always stays on.
 export function MediaToggles({
@@ -110,7 +110,7 @@ export function MediaToggles({
         onValueChange={(next: Medium[]) => {
           if (next.length > 0) onChange(MEDIA.filter((medium) => next.includes(medium)));
         }}
-        className="grid auto-cols-fr grid-flow-col gap-0.5 rounded-full bg-black/7 p-0.5 dark:bg-black/30"
+        className="grid auto-cols-fr grid-flow-col gap-0.5 rounded-full bg-black/30 p-0.5"
       >
         {MEDIA.map((medium) => {
           const { label, icon: Icon } = MEDIUM_META[medium];
@@ -208,7 +208,7 @@ export function GroupChips({
                 "flex min-h-7 items-center gap-1.5 rounded-full border px-2.5 text-xs tabular-nums transition-colors select-none focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none disabled:cursor-default",
                 shown
                   ? "border-tint/15 bg-tint/10 text-foreground hover:bg-tint/15"
-                  : "border-dashed border-tint/15 text-muted-foreground hover:border-tint/30 hover:text-foreground dark:text-muted-foreground/70",
+                  : "border-dashed border-tint/15 text-muted-foreground/70 hover:border-tint/30 hover:text-foreground",
               )}
             >
               <span

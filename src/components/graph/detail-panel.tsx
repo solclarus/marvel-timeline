@@ -198,7 +198,7 @@ export function DetailPanel({
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.4, ease: "easeOut" }}
-              className="pointer-events-none absolute inset-0 overflow-hidden rounded-surface border border-tint/10 bg-card/90 shadow-2xl shadow-black/15 backdrop-blur-md dark:shadow-black/40"
+              className="pointer-events-none absolute inset-0 overflow-hidden rounded-surface hud-glass"
             >
               {work && <PosterWash work={work} />}
             </m.div>
@@ -329,7 +329,7 @@ function PosterWash({ work }: { work: WorkNode }) {
           <img
             src={posterUrl(work, "w154")}
             alt=""
-            className="absolute inset-0 size-full scale-150 object-cover opacity-45 blur-3xl brightness-125 saturate-200 dark:opacity-70 dark:brightness-100 dark:saturate-150"
+            className="absolute inset-0 size-full scale-150 object-cover opacity-70 blur-3xl saturate-150"
           />
         ) : (
           <div
@@ -341,7 +341,7 @@ function PosterWash({ work }: { work: WorkNode }) {
         )}
         {/* …brightest at the top, by the poster and title, settling into the
             card toward its foot so the facts and lists read cleanly. */}
-        <div className="absolute inset-0 bg-linear-to-b from-card/25 via-card/70 to-card/95 dark:from-card/10 dark:via-card/60" />
+        <div className="absolute inset-0 bg-linear-to-b from-card/10 via-card/60 to-card/95" />
       </m.div>
     </AnimatePresence>
   );
@@ -372,7 +372,7 @@ function WorkHeader({
       animate="shown"
       className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3 sm:gap-x-5"
     >
-      <span className="relative z-10 row-span-1 block h-24 w-16 shrink-0 overflow-hidden rounded-thumb bg-muted shadow-lg ring-1 shadow-black/20 ring-tint/15 sm:row-span-2 sm:h-40 sm:w-[6.7rem] lg:row-span-1 lg:h-32 lg:w-[5.35rem] dark:shadow-black/50">
+      <span className="relative z-10 row-span-1 block h-24 w-16 shrink-0 overflow-hidden rounded-thumb bg-muted shadow-lg ring-1 shadow-black/50 ring-tint/15 sm:row-span-2 sm:h-40 sm:w-[6.7rem] lg:row-span-1 lg:h-32 lg:w-[5.35rem]">
         <Poster key={work.id} work={work} loading="eager" />
       </span>
       <span className="flex min-w-0 flex-col gap-2 self-center sm:self-start sm:pt-1">

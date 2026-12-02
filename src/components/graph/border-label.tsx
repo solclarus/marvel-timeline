@@ -16,7 +16,7 @@ export function BorderLabel({
   pinned?: boolean;
   onToggle?: () => void;
 }) {
-  const className = `absolute top-0 z-10 flex -translate-y-1/2 items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold whitespace-nowrap shadow-md shadow-black/20 ${centered ? "left-1/2 -translate-x-1/2" : "left-4"} ${pinned ? "bg-card-foreground text-card" : "bg-card/95 text-card-foreground"}`;
+  const className = `absolute top-0 z-10 flex -translate-y-1/2 items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold whitespace-nowrap ${centered ? "left-1/2 -translate-x-1/2" : "left-4"} ${pinned ? "border border-marquee bg-marquee text-background" : "hud-glass text-card-foreground"}`;
   const content = (
     <>
       <span

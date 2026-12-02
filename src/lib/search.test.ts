@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { searchWorks } from "./search-box";
+import { searchWorks } from "./search";
 
 describe("searchWorks", () => {
   it("ignores case and punctuation", () => {

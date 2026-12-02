@@ -74,7 +74,7 @@ function MeterRow({ name, tally, dot }: { name: string; tally: Tally; dot?: stri
       {/* The figure beside it says the same for screen readers. */}
       <span aria-hidden className="h-1.5 overflow-hidden rounded-full bg-marquee/15">
         <span
-          className="block h-full rounded-full bg-marquee transition-[width] duration-500"
+          className="block h-full rounded-full bg-marquee shadow-[0_0_8px_var(--marquee)] transition-[width] duration-500"
           style={{ width: `${percent(tally)}%` }}
         />
       </span>

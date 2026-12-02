@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
-test("phones open on the list, and picking a work highlights its relatives", async ({ page }) => {
-  await page.goto("./");
+test("on a phone, picking a work in the list highlights its relatives", async ({ page }) => {
+  await page.goto("./?view=list");
   await expect(page.getByRole("button", { name: /^View: List/ })).toBeVisible();
   const ironMan2 = page.locator("#list-iron-man-2 button");
   await ironMan2.click();

@@ -7,8 +7,6 @@ import {
   Earth,
   Ellipsis,
   Info,
-  Moon,
-  Sun,
 } from "lucide-react";
 import { useState } from "react";
 
@@ -17,7 +15,6 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import type { EdgeKind } from "@/data/works";
 import { LOCALE_NAMES, LOCALES, useI18n, type Locale, type MessageKey } from "@/lib/i18n";
 import { useOverlay } from "@/lib/overlay";
-import { useTheme, type Theme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
 import { Section, SectionLabel, Segmented } from "./filter-controls";
@@ -61,14 +58,13 @@ type Page = "menu" | "help" | "settings";
 
 // The bar's last button: a short menu. Watching opens the viewer's own
 // card; how to use the app (the views, what the lines mean, routes to try,
-// tips) and its settings (language, theme) open as pages in the same panel,
+// tips) and its settings (language) open as pages in the same panel,
 // so the map stays in view (‹ goes back); About opens a dialog. What's shown
 // and the filters live in the View panel.
 export function SettingsMenu({ onAbout, onProgressOpen, onRouteOpen, side }: Props) {
   const { t, locale, setLocale } = useI18n();
   const [open, setOpen] = useOverlay("menu");
   const [page, setPage] = useState<Page>("menu");
-  const [theme, setTheme] = useTheme();
   return (
     <Popover
       open={open}
@@ -87,7 +83,7 @@ export function SettingsMenu({ onAbout, onProgressOpen, onRouteOpen, side }: Pro
         align={side === "top" ? "end" : "start"}
         sideOffset={14}
         className={cn(
-          "flex flex-col gap-1.5 bg-card/95 backdrop-blur-md",
+          "flex flex-col gap-1.5",
           page === "menu" ? "w-56 p-1.5" : "w-[min(22rem,calc(100vw-2rem))]",
         )}
       >
@@ -183,15 +179,6 @@ export function SettingsMenu({ onAbout, onProgressOpen, onRouteOpen, side }: Pro
                   label: LOCALE_NAMES[option],
                   lang: option,
                 }))}
-              />
-              <Segmented<Theme>
-                label={t.theme}
-                value={theme}
-                onChange={setTheme}
-                options={[
-                  { value: "light", label: t.themeLight, icon: Sun },
-                  { value: "dark", label: t.themeDark, icon: Moon },
-                ]}
               />
             </Section>
           </>

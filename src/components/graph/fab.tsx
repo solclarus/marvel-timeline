@@ -16,10 +16,7 @@ export function FabBar({
       initial={{ y: from === "top" ? -60 : 60, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.3, ease: "easeOut" }}
-      className={cn(
-        "flex items-center gap-1 rounded-full border border-border/60 bg-card/95 p-2 shadow-xl shadow-black/10 backdrop-blur-md dark:shadow-black/20",
-        className,
-      )}
+      className={cn("flex items-center gap-1 rounded-full hud-glass p-2", className)}
     >
       {children}
     </m.div>

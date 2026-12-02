@@ -119,14 +119,14 @@ export function MapBackdrop({
       {timeline?.today && (
         <div
           aria-hidden
-          className="pointer-events-none absolute w-0.5 -translate-x-1/2 rounded-full bg-foreground"
+          className="pointer-events-none absolute w-0.5 -translate-x-1/2 rounded-full bg-marquee shadow-[0_0_10px_var(--marquee)]"
           style={{
             left: `${timeline.today.x}%`,
             top: `${timeline.today.top}%`,
             height: `${timeline.today.bottom - timeline.today.top}%`,
           }}
         >
-          <span className="absolute top-1 left-1.5 rounded-full bg-foreground px-1.5 text-xs font-medium text-background">
+          <span className="absolute top-1 left-1.5 rounded-full bg-marquee px-1.5 font-mono text-xs font-medium text-background">
             {t.today}
           </span>
         </div>

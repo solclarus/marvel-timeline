@@ -72,3 +72,29 @@ test("the characters view zooms with the map's controls, and fits back", async (
   await fit.click();
   await expect.poll(percent).toBe(start);
 });
+
+test("the places view puts the works on a globe, and opens one from a place", async ({ page }) => {
+  await page.goto("./?view=places");
+  const view = page.getByRole("main", { name: "Places" });
+  await view.getByRole("button", { name: "Prague" }).click({ force: true });
+  const works = page.getByRole("list", { name: "Works set in Prague" });
+  await expect(works.getByRole("listitem")).toHaveCount(1);
+  await works.getByRole("button", { name: /Spider-Man: Far From Home/ }).click();
+  await expect(page.locator("[data-slot=detail-title]").first()).toHaveText(
+    "Spider-Man: Far From Home",
+  );
+  await expect(page).toHaveURL(/view=places/);
+});
+
+test("the places view goes up to space, where Earth is one world, and back", async ({ page }) => {
+  // A work mostly off Earth opens on space.
+  await page.goto("./?view=places&work=guardians-of-the-galaxy-vol-2");
+  const view = page.getByRole("main", { name: "Places" });
+  await view.getByRole("button", { name: "Berhert" }).click();
+  await expect(page.getByRole("list", { name: "Works set in Berhert" })).toContainText(
+    "Guardians of the Galaxy Vol. 2",
+  );
+  // Earth, picked in space, comes down to the globe.
+  await view.getByRole("button", { name: "Earth", exact: true }).first().click();
+  await expect(view.getByRole("button", { name: "Missouri (1980)" })).toHaveCount(1);
+});

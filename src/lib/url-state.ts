@@ -19,7 +19,8 @@ export interface UrlState {
   groupBy: GroupBy;
   visibleGroups: Set<string>;
   media: MediaFilter;
-  // Map or list; null leaves it to the device (a list on phones).
+  // Which screen; null leaves it to the link: the home dashboard for the
+  // bare address, else the device's (a list on phones, the map elsewhere).
   display: Display | null;
   // The list narrowed to one work's watch-first path or a route.
   listFocus: ListFocus | null;
@@ -31,8 +32,8 @@ export type ListFocus =
   | { kind: "character"; id: string }
   | { kind: "progress" };
 
-export type Display = "map" | "list" | "characters";
-const DISPLAYS: readonly Display[] = ["map", "list", "characters"];
+export type Display = "home" | "map" | "list" | "characters" | "places";
+const DISPLAYS: readonly Display[] = ["home", "map", "list", "characters", "places"];
 
 const GROUP_BYS: readonly GroupBy[] = ["franchise", "earth"];
 const VIEW_MODES: readonly ViewMode[] = ["recommended", "release", "chronology"];

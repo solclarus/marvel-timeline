@@ -93,7 +93,7 @@ export function GraphNode({
       onFocus={(e) => {
         if (e.currentTarget.matches(":focus-visible")) onKeyboardFocus(work.id);
       }}
-      className={`absolute rounded-thumb outline-none focus-visible:ring-4 focus-visible:ring-marquee focus-visible:ring-offset-2 focus-visible:ring-offset-canvas ${state === "selected" ? "ring-2 ring-marquee ring-offset-2 ring-offset-canvas" : ""}`}
+      className={`absolute rounded-thumb outline-none focus-visible:ring-4 focus-visible:ring-marquee focus-visible:ring-offset-2 focus-visible:ring-offset-canvas ${state === "selected" ? "shadow-[0_0_18px_2px_color-mix(in_oklab,var(--marquee)_55%,transparent)] ring-2 ring-marquee ring-offset-2 ring-offset-canvas" : ""}`}
       aria-pressed={state === "selected"}
       style={{
         left: 0,
@@ -123,11 +123,11 @@ export function GraphNode({
     >
       {hasIncoming && <span aria-hidden className={nubClass.incoming} />}
       <div
-        className={`relative size-full overflow-hidden rounded-thumb border border-border/70 shadow-[0_4px_10px_rgba(0,0,0,0.2)] dark:shadow-[0_4px_10px_rgba(0,0,0,0.45)] ${style.grayscale ? "grayscale" : ""}`}
+        className={`relative size-full overflow-hidden rounded-thumb border border-border/70 shadow-[0_4px_10px_rgba(0,0,0,0.45)] ${style.grayscale ? "grayscale" : ""}`}
       >
         {art === "logo" ? <Logo work={work} /> : <Poster work={work} />}
       </div>
-      {/* Selected: once the map has come to it, a orange ring spreads from the
+      {/* Selected: once the map has come to it, a ring of light spreads from the
           poster and fades, so the eye finds it. */}
       {state === "selected" && (
         <m.span
@@ -136,7 +136,7 @@ export function GraphNode({
           initial={{ opacity: 0.9, scale: 1 }}
           animate={{ opacity: 0, scale: 1.35 }}
           transition={{ duration: 0.8, delay: 0.45, ease: "easeOut" }}
-          className="pointer-events-none absolute -inset-1 rounded-thumb ring-2 ring-marquee"
+          className="pointer-events-none absolute -inset-1 rounded-thumb text-marquee shadow-[0_0_14px_currentColor] ring-2 ring-marquee"
         />
       )}
       {watched && (
@@ -211,7 +211,7 @@ export function PosterTooltip() {
       data-slot="tooltip-content"
       role="tooltip"
       style={{ left: tip.x, top: tip.y }}
-      className="pointer-events-none fixed z-50 max-w-xs -translate-x-1/2 -translate-y-[calc(100%+6px)] animate-in rounded-item border bg-card/95 px-3 py-1.5 text-xs text-card-foreground shadow-xl shadow-black/12 duration-150 fade-in-0 zoom-in-95 dark:shadow-black/30"
+      className="pointer-events-none fixed z-50 max-w-xs -translate-x-1/2 -translate-y-[calc(100%+6px)] animate-in rounded-item hud-glass px-3 py-1.5 text-xs text-card-foreground duration-150 fade-in-0 zoom-in-95"
     >
       {tip.title}
     </div>,

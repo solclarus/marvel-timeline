@@ -5,7 +5,7 @@ import type { TimelineGrid } from "@/lib/graph/layout";
 import { useI18n } from "@/lib/i18n";
 
 const LABEL_CLASS =
-  "absolute rounded-full bg-card/90 px-2 py-0.5 text-xs font-semibold text-card-foreground tabular-nums shadow-md shadow-black/20 whitespace-nowrap";
+  "absolute rounded-full hud-glass px-2 py-0.5 font-mono text-xs font-medium text-card-foreground tabular-nums whitespace-nowrap";
 
 // A timeline's year labels (left) and month labels (top), kept on screen
 // while the map pans, at a size that reads at any zoom. They sit over the

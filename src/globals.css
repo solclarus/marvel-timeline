@@ -1,17 +1,19 @@
 @import "tailwindcss";
 @import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
 @import "tw-animate-css";
-
-@custom-variant dark (&:is(.dark *));
 
 @theme inline {
   --color-marquee: var(--marquee);
+  --color-ember: var(--ember);
   --color-canvas: var(--canvas);
   --color-tint: var(--tint);
   --color-nub: var(--nub);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  /* The instruments' readouts: years, counts, labels on the map. */
+  --font-mono: "Geist Mono Variable", ui-monospace, monospace;
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -35,87 +37,86 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
-  /* One gentle corner across the app, a poster's own: floating surfaces
-     (panels, menus, dialogs, map cards), and the rows, blocks, posters and
-     thumbnails in them alike. Controls, chips and labels are pills
+  /* Near-square corners, an instrument's: floating surfaces (panels, menus,
+     dialogs, map cards) and the rows and blocks in them; posters and
+     thumbnails a touch softer. Controls, chips and labels are pills
      (rounded-full); faces are circles. Nothing else. */
-  --radius-surface: 0.375rem;
-  --radius-item: 0.375rem;
-  --radius-thumb: 0.375rem;
+  --radius-surface: 0.25rem;
+  --radius-item: 0.1875rem;
+  --radius-thumb: 0.25rem;
 }
 
-/* Light by default; `class="dark"` on <html> (set from the theme setting,
-   see src/lib/theme.ts and the inline script in index.html) switches to dark
-   and turns on the `dark:` variants. */
 :root {
-  color-scheme: light;
-  /* Light is paper rather than white: warm, a little dimmed, with soft
-     black type, so it's easy on the eyes. */
-  /* The one accent: a warm retro orange (after the TVA's Miss Minutes), on
-     the watch-first lines. Deeper on light surfaces, so orange text still
-     reads (5.8:1 on the cards, 4.8:1 on the canvas). */
-  --marquee: #9a4600;
+  /* The whole app is a hologram (after the places' globe): a deep navy
+     ground, fine lines, and one light, a cyan. Dark only: the light needs
+     the dark to glow in. */
+  color-scheme: dark;
+  --marquee: #5cd6ff;
+  /* The one warm light left: the watch-first lines, after Miss Minutes. */
+  --ember: #f08a24;
   /* The map's and the list's ground, under the cards and posters. */
-  --canvas: oklch(0.9 0.007 80);
-  /* Faint washes and hairlines over any surface: black on light, white on
-     dark. Always used with an opacity (`bg-tint/5`, `border-tint/10`). */
-  --tint: #000;
+  --canvas: oklch(0.16 0.025 240);
+  /* Faint washes and hairlines over any surface, a pale cyan. Always used
+     with an opacity (`bg-tint/5`, `border-tint/10`). */
+  --tint: oklch(0.93 0.04 215);
   /* The stubs where lines meet a poster. */
-  --nub: oklch(0.6 0 0);
+  --nub: oklch(0.8 0.06 220);
+  /* The instruments' grid over the grounds: barely there, felt more than seen. */
+  --grid: oklch(0.8 0.12 220 / 3%);
   /* MCU phase bands. */
-  --phase-fill: rgba(37, 99, 235, 0.07);
-  --phase-border: rgba(37, 99, 235, 0.45);
+  --phase-fill: rgba(92, 214, 255, 0.05);
+  --phase-border: rgba(92, 214, 255, 0.42);
   /* Lightness of the timelines' decade-band borders. */
-  --decade-border-l: 48%;
-  --background: oklch(0.965 0.006 85);
-  --foreground: oklch(0.24 0.01 60);
-  --card: oklch(0.965 0.006 85);
-  --card-foreground: oklch(0.24 0.01 60);
-  --popover: oklch(0.965 0.006 85);
-  --popover-foreground: oklch(0.24 0.01 60);
-  --primary: oklch(0.28 0.01 60);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.93 0.006 85);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.915 0.006 85);
-  /* 6.2:1 on the cards, 5.1:1 on the canvas. */
-  --muted-foreground: oklch(0.47 0.01 70);
-  --accent: oklch(0.915 0.006 85);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0 0 0 / 12%);
-  --input: oklch(0 0 0 / 15%);
-  --ring: oklch(0.708 0 0);
+  --decade-border-l: 62%;
+  --background: oklch(0.13 0.02 245);
+  --foreground: oklch(0.96 0.015 220);
+  --card: oklch(0.19 0.03 240);
+  --card-foreground: oklch(0.96 0.015 220);
+  --popover: oklch(0.19 0.03 240);
+  --popover-foreground: oklch(0.96 0.015 220);
+  --primary: oklch(0.86 0.12 215);
+  --primary-foreground: oklch(0.17 0.03 240);
+  --secondary: oklch(0.24 0.035 240);
+  --secondary-foreground: oklch(0.96 0.015 220);
+  --muted: oklch(0.24 0.035 240);
+  --muted-foreground: oklch(0.74 0.035 225);
+  --accent: oklch(0.24 0.035 240);
+  --accent-foreground: oklch(0.96 0.015 220);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(0.85 0.1 215 / 14%);
+  --input: oklch(0.85 0.1 215 / 18%);
+  --ring: #5cd6ff;
   --radius: 0.625rem;
 }
 
-.dark {
-  color-scheme: dark;
-  --marquee: #f08a24;
-  --canvas: oklch(0.269 0 0);
-  --tint: #fff;
-  --nub: oklch(0.87 0 0);
-  --phase-fill: rgba(96, 165, 250, 0.09);
-  --phase-border: rgba(96, 165, 250, 0.45);
-  --decade-border-l: 62%;
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
+/* A floating surface as a pane of the hologram: a tinted glass, a hairline
+   of the light round it, and a faint glow. */
+@utility hud-glass {
+  background-color: color-mix(in oklab, var(--card) 86%, transparent);
+  backdrop-filter: blur(14px) saturate(1.3);
+  border: 1px solid color-mix(in oklab, var(--marquee) 26%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, var(--marquee) 12%, transparent),
+    0 0 22px -8px color-mix(in oklab, var(--marquee) 45%, transparent),
+    0 18px 40px -16px rgb(0 0 0 / 0.35);
+}
+/* The grounds under the map, the list and the views: a fine grid of the
+   light, brighter toward the middle, as on the hologram's projector. */
+@utility hud-ground {
+  background-color: var(--canvas);
+  background-image:
+    radial-gradient(
+      ellipse at 50% 40%,
+      color-mix(in oklab, var(--marquee) 7%, transparent),
+      transparent 70%
+    ),
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size:
+    100% 100%,
+    64px 64px,
+    64px 64px;
+  background-attachment: fixed;
 }
 
 @layer base {
@@ -127,6 +128,22 @@
   }
   html {
     @apply font-sans;
+  }
+  /* The hologram's scan lines, faint, over everything. */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      to bottom,
+      transparent 0 2px,
+      oklch(0.85 0.1 215 / 2.2%) 2px 3px
+    );
+  }
+  ::selection {
+    background-color: color-mix(in oklab, var(--marquee) 30%, transparent);
   }
   /* The page itself never scrolls (the map pans, the list scrolls inside
      its own box), so it doesn't rubber-band either: past the list's end a
@@ -151,6 +168,27 @@
     [role="checkbox"]
   ):not([aria-disabled="true"], [data-disabled]) {
     cursor: pointer;
+  }
+}
+
+/* The hologram's rings turn slowly, in opposite directions; its points pulse. */
+.hologram-spin {
+  animation: hologram-spin 80s linear infinite;
+}
+.hologram-spin-back {
+  animation: hologram-spin 120s linear infinite reverse;
+}
+.hologram-pulse {
+  animation: hologram-pulse 2.4s ease-in-out infinite;
+}
+@keyframes hologram-pulse {
+  50% {
+    opacity: 0.4;
+  }
+}
+@keyframes hologram-spin {
+  to {
+    rotate: 360deg;
   }
 }
 

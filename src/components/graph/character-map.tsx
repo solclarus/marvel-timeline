@@ -85,7 +85,7 @@ export function CharacterMap({ currentId, onPick, cardShown }: Props) {
   const [zoom, setZoom] = useState(scale);
 
   return (
-    <main aria-label={t.displayCharacters} className="h-dvh overflow-hidden bg-canvas">
+    <main aria-label={t.displayCharacters} className="h-dvh overflow-hidden hud-ground">
       <TransformWrapper
         // Refit when the card comes or goes.
         key={`${cardShown}-${wide}-${wider}`}
@@ -112,7 +112,7 @@ export function CharacterMap({ currentId, onPick, cardShown }: Props) {
                   <div key={c.earth} aria-hidden>
                     <div
                       className={cn(
-                        "absolute rounded-full opacity-[0.07] dark:opacity-[0.1]",
+                        "absolute rounded-full opacity-[0.1]",
                         EARTH_META[c.earth].colorClass,
                       )}
                       style={{ left: c.x - c.r, top: c.y - c.r, width: c.r * 2, height: c.r * 2 }}
@@ -183,7 +183,7 @@ export function CharacterMap({ currentId, onPick, cardShown }: Props) {
                   return (
                     <div
                       key={c.earth}
-                      className="absolute z-10 flex -translate-1/2 flex-col items-center rounded-full border border-tint/10 bg-card px-3 py-1 text-center shadow-sm"
+                      className="absolute z-10 flex -translate-1/2 flex-col items-center rounded-full hud-glass px-3 py-1 text-center"
                       style={{ left: at.x, top: at.y }}
                     >
                       <span className="flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap">

@@ -22,6 +22,11 @@ const subscribe = (listener: () => void) => {
   return () => listeners.delete(listener);
 };
 
+// Opens it, closing whatever else is open.
+export function openOverlay(name: Overlay) {
+  set(name);
+}
+
 // Opens it, or closes it if it's the one open (a shortcut's toggle).
 export function toggleOverlay(name: Overlay) {
   set(current === name ? null : name);

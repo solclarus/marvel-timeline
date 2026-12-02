@@ -2,16 +2,17 @@ import type { Messages } from "@/lib/i18n";
 import type { Progress } from "@/lib/progress";
 
 // The progress card as a picture to share: 1200×630 (the size link previews
-// use), always in the dark theme so it looks the same wherever it's posted.
+// use), in the app's hologram colors.
 export const IMAGE = { width: 1200, height: 630 };
 
 const COLORS = {
-  ground: "#141414",
-  card: "#1f1f1f",
-  track: "rgba(240, 138, 36, 0.18)",
-  accent: "#f08a24",
-  text: "#f5f5f5",
-  muted: "rgba(245, 245, 245, 0.6)",
+  ground: "#0a1220",
+  card: "#101c2c",
+  track: "rgba(92, 214, 255, 0.16)",
+  accent: "#5cd6ff",
+  text: "#eef7fb",
+  muted: "rgba(238, 247, 251, 0.6)",
+  grid: "rgba(92, 214, 255, 0.03)",
 };
 const FONT = '"Geist Variable", ui-sans-serif, system-ui, sans-serif';
 
@@ -59,10 +60,13 @@ export async function progressImage(progress: Progress, t: Messages, site: strin
 
   ctx.fillStyle = COLORS.ground;
   ctx.fillRect(0, 0, IMAGE.width, IMAGE.height);
-  // An orange glow in the corner, as the card's poster wash does.
+  // The hologram's grid, and its light glowing in the corner.
+  ctx.fillStyle = COLORS.grid;
+  for (let x = 0; x < IMAGE.width; x += 64) ctx.fillRect(x, 0, 1, IMAGE.height);
+  for (let y = 0; y < IMAGE.height; y += 64) ctx.fillRect(0, y, IMAGE.width, 1);
   const glow = ctx.createRadialGradient(140, 90, 0, 140, 90, 520);
-  glow.addColorStop(0, "rgba(240, 138, 36, 0.22)");
-  glow.addColorStop(1, "rgba(240, 138, 36, 0)");
+  glow.addColorStop(0, "rgba(92, 214, 255, 0.2)");
+  glow.addColorStop(1, "rgba(92, 214, 255, 0)");
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, IMAGE.width, IMAGE.height);
 

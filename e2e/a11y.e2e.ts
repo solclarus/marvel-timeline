@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test("a poster reached by Tab is brought into view and selectable with Enter", async ({ page }) => {
-  await page.goto("./");
+  await page.goto("./?view=map");
   await expect(page.locator('button[aria-label="Iron Man"]')).toBeVisible();
   // Card and phase labels come first in tab order; go on to the first poster.
   let id = "";
@@ -21,7 +21,7 @@ test("a poster reached by Tab is brought into view and selectable with Enter", a
 
 test("reduced motion dims the other posters without animating their scale", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("./");
+  await page.goto("./?view=map");
   const ironMan = page.locator('button[aria-label="Iron Man"]');
   await expect(ironMan).toBeVisible();
   // Record an unrelated poster's scale every frame from the click on: with

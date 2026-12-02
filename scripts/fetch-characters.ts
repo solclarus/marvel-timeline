@@ -15,12 +15,7 @@ import {
   type Credit,
 } from "../src/lib/credits.ts";
 import { tmdbPath } from "../src/lib/tmdb-diff.ts";
-
-const token = process.env.TMDB_TOKEN;
-if (!token) {
-  console.error("Set TMDB_TOKEN to a TMDB API read access token (themoviedb.org/settings/api).");
-  process.exit(2);
-}
+import { exitOnFailures, forEachWork, tmdb } from "./tmdb.ts";
 
 interface TmdbCast {
   name: string;
@@ -32,12 +27,9 @@ interface TmdbCast {
 
 // A film's credits, or a season's credits across its episodes.
 async function fetchCast(path: string): Promise<Credit[] | null> {
-  const response = await fetch(`https://api.themoviedb.org/3${path}`, {
-    headers: { Authorization: `Bearer ${token}`, Accept: "application/json" },
-  });
-  if (response.status === 404) return null;
-  if (!response.ok) throw new Error(`${path}: HTTP ${response.status}`);
-  const { cast = [] } = (await response.json()) as { cast?: TmdbCast[] };
+  const answer = await tmdb<{ cast?: TmdbCast[] }>(path);
+  if (!answer) return null;
+  const { cast = [] } = answer;
   return cast.map((c) => ({
     actor: c.name,
     profile: c.profile_path ?? undefined,
@@ -47,26 +39,12 @@ async function fetchCast(path: string): Promise<Credit[] | null> {
 }
 
 const casts = new Map<string, Credit[]>();
-const failures: string[] = [];
-// A few at a time, well under TMDB's rate limit.
-const BATCH = 8;
-for (let i = 0; i < WORKS.length; i += BATCH) {
-  await Promise.all(
-    WORKS.slice(i, i + BATCH).map(async (work) => {
-      const credits = work.tmdb.type === "movie" ? "credits" : "aggregate_credits";
-      try {
-        const cast = await fetchCast(`${tmdbPath(work)}/${credits}`);
-        if (cast) casts.set(work.id, cast);
-      } catch (error) {
-        failures.push(`${work.id}: ${(error as Error).message}`);
-      }
-    }),
-  );
-}
-if (failures.length > 0) {
-  for (const failure of failures) console.error(`failed  ${failure}`);
-  process.exit(1);
-}
+const failures = await forEachWork(async (work) => {
+  const credits = work.tmdb.type === "movie" ? "credits" : "aggregate_credits";
+  const cast = await fetchCast(`${tmdbPath(work)}/${credits}`);
+  if (cast) casts.set(work.id, cast);
+});
+exitOnFailures(failures);
 
 // Each character's works, in the works' own order: only those set on the
 // character's Earth, so a What If variant or a crossover's other Earths

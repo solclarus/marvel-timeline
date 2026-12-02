@@ -7,8 +7,8 @@ import { pointToPx, type Axis, type Point } from "@/lib/graph/layout";
 
 // Prerequisites are drawn solid; references dashed, since they aren't.
 export const EDGE_STYLE: Record<EdgeKind, { stroke: string; width: number; dash?: string }> = {
-  prerequisite: { stroke: "var(--marquee)", width: 3.5 },
-  reference: { stroke: "#78716c", width: 2.5, dash: "5 5" },
+  prerequisite: { stroke: "var(--ember)", width: 3.5 },
+  reference: { stroke: "#6b8394", width: 2.5, dash: "5 5" },
 };
 
 const HOVER_DELAY_MS = 250;
