@@ -9,6 +9,11 @@ export type ListSection =
   | { kind: "saga"; saga: Saga; works: WorkNode[] }
   | { kind: "decade"; decade: number; works: WorkNode[] };
 
+// Which run of a recommended list a work falls in: its MCU phase, else its
+// franchise. The list keeps each run together where it can.
+export const runKey = (work: WorkNode) =>
+  work.phase !== undefined ? `phase:${work.phase}` : `franchise:${work.franchise}`;
+
 // The map's works as one list, in the view mode's order, split into the
 // recommended order's sagas or the timelines' decades.
 export function listSections(mode: ViewMode, grouping: Grouping, graph: WorkGraph): ListSection[] {
@@ -26,18 +31,28 @@ export function listSections(mode: ViewMode, grouping: Grouping, graph: WorkGrap
       bySaga.get(saga)!.push(work);
     }
     // Each saga in watch order, otherwise following the recommended order
-    // (MCU first, then the rest in story order).
+    // (MCU first, then the rest in story order). The recommended order
+    // goes back and forth between phases; so that each phase reads as one
+    // run, a second pass keeps a phase's works together, the phases as they
+    // first come, wherever what each builds on allows.
     const rank = recommendedTimeRank();
     const byRank = (a: string, b: string) => rank.get(a)! - rank.get(b)!;
-    return SAGAS.filter((saga) => bySaga.has(saga)).map((saga) => ({
-      kind: "saga" as const,
-      saga,
-      works: prerequisiteOrder(
-        bySaga.get(saga)!.map((w) => w.id),
-        graph,
-        byRank,
-      ).map((id) => WORK_BY_ID.get(id)!),
-    }));
+    return SAGAS.filter((saga) => bySaga.has(saga)).map((saga) => {
+      const ids = bySaga.get(saga)!.map((w) => w.id);
+      const first = new Map<string, number>();
+      for (const id of prerequisiteOrder(ids, graph, byRank)) {
+        const key = runKey(WORK_BY_ID.get(id)!);
+        if (!first.has(key)) first.set(key, first.size);
+      }
+      const runOf = (id: string) => first.get(runKey(WORK_BY_ID.get(id)!))!;
+      return {
+        kind: "saga" as const,
+        saga,
+        works: prerequisiteOrder(ids, graph, (a, b) => runOf(a) - runOf(b) || byRank(a, b)).map(
+          (id) => WORK_BY_ID.get(id)!,
+        ),
+      };
+    });
   }
 
   const sorted = [...works].sort((a, b) =>

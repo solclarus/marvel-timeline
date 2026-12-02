@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { GROUPS, type Grouping } from "./groups";
-import { listSections } from "./list";
+import { listSections, runKey } from "./list";
 import { graphForMedia, WORK_GRAPHS } from "./relations";
 import { watchFirst } from "./watch-order";
 
@@ -41,6 +41,14 @@ describe("listSections", () => {
       (s) => s.kind === "decade" && s.decade,
     );
     expect(decades).toEqual([...decades].sort());
+  });
+
+  it("keeps each phase together in recommended order", () => {
+    for (const section of listSections("recommended", grouping, WORK_GRAPHS.all)) {
+      const runs = section.works.map(runKey).filter((key, i, keys) => key !== keys[i - 1]);
+      const phases = runs.filter((key) => key.startsWith("phase:"));
+      expect(new Set(phases).size).toBe(phases.length);
+    }
   });
 
   it("follows the media filter", () => {
