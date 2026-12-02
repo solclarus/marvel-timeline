@@ -7,6 +7,16 @@ import type { Character } from "@/data/characters";
 import { EARTH_META } from "@/data/works";
 import { cn } from "@/lib/utils";
 
+// A picture from the Marvel Database, at a width that stays sharp at the
+// sizes a face is drawn: a path and cache key under its image host, or a
+// whole address as it was found.
+const WIKI_IMAGES = "https://static.wikia.nocookie.net/marveldatabase/images/";
+export function characterImageUrl(stored: string) {
+  if (stored.startsWith("https://")) return stored;
+  const [path, cacheKey] = stored.split("?");
+  return `${WIKI_IMAGES}${path}/revision/latest/scale-to-width-down/160?cb=${cacheKey}`;
+}
+
 // Initials from their name, before any slash ("Tony Stark" → TS).
 function initials(character: Character) {
   return character.name
@@ -26,7 +36,7 @@ export function Portrait({ character, className }: { character: Character; class
   // The character's own picture from the Marvel Database, else their
   // actor's photo from TMDB; the next when one fails.
   const sources = [
-    CHARACTER_IMAGES[character.id]?.image,
+    CHARACTER_IMAGES[character.id] && characterImageUrl(CHARACTER_IMAGES[character.id]),
     PORTRAITS[character.id] && `https://image.tmdb.org/t/p/w185${PORTRAITS[character.id]}`,
   ].filter((s): s is string => !!s);
   const [failed, setFailed] = useState(0);

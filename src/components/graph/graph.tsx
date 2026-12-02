@@ -45,12 +45,14 @@ import { motionMs } from "@/lib/motion";
 import { useNodeArt } from "@/lib/node-art";
 import { parseUrlState, withMedium } from "@/lib/url-state";
 
-import { CharacterMap } from "./character-map";
-
 // The globe and its map of the world load only when the places are first
 // shown.
 const PlacesView = lazy(() =>
   import("./places-view").then((module) => ({ default: module.PlacesView })),
+);
+// The characters' Earths, and the layout that places them, likewise.
+const CharacterMap = lazy(() =>
+  import("./character-map").then((module) => ({ default: module.CharacterMap })),
 );
 import { CommandBar } from "./command-bar";
 import { attachDesktopInput, keepInView } from "./desktop-input";
@@ -499,11 +501,13 @@ export function Graph() {
           />
         </Suspense>
       ) : display === "characters" ? (
-        <CharacterMap
-          currentId={current?.kind === "character" ? current.id : null}
-          onPick={(id) => card.openCharacter(id, "search")}
-          cardShown={card.current !== null}
-        />
+        <Suspense fallback={<Skeleton className="m-auto mt-[20dvh] size-[50dvh] rounded-full" />}>
+          <CharacterMap
+            currentId={current?.kind === "character" ? current.id : null}
+            onPick={(id) => card.openCharacter(id, "search")}
+            cardShown={card.current !== null}
+          />
+        </Suspense>
       ) : (
         <ListView
           mode={mode}
