@@ -1,10 +1,11 @@
-import { useDeferredValue, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useDeferredValue, useEffect, useRef, useState } from "react";
 import {
   TransformComponent,
   TransformWrapper,
   type ReactZoomPanPinchRef,
 } from "react-zoom-pan-pinch";
 
+import { Skeleton } from "@/components/ui/skeleton";
 import { ROUTES } from "@/data/routes";
 import { mediumOf, WORKS } from "@/data/works";
 import { characterWorks } from "@/lib/characters";
@@ -45,12 +46,19 @@ import { useNodeArt } from "@/lib/node-art";
 import { parseUrlState, withMedium } from "@/lib/url-state";
 
 import { CharacterMap } from "./character-map";
+
+// The globe and its map of the world load only when the places are first
+// shown.
+const PlacesView = lazy(() =>
+  import("./places-view").then((module) => ({ default: module.PlacesView })),
+);
 import { CommandBar } from "./command-bar";
 import { attachDesktopInput, keepInView } from "./desktop-input";
 import { DetailPanel } from "./detail-panel";
 import { GraphEdges } from "./graph-edges";
 import { GraphNode, PosterTooltip, type NodeState } from "./graph-node";
 import { GroupHoverChip } from "./group-hover-chip";
+import { HomeView } from "./home-view";
 import { ListView } from "./list-view";
 import { MapBackdrop } from "./map-backdrop";
 import { TimelineLabels } from "./timeline-labels";
@@ -59,6 +67,7 @@ import { DEVICE_DISPLAY, useDisplay } from "./use-display";
 import { useHoverFocus } from "./use-hover-focus";
 import { useSelectionFit } from "./use-selection-fit";
 import { useUrlSync } from "./use-url-sync";
+import { isWorksDisplay, type DisplayTarget, type WorksDisplay } from "./views";
 import { ZoomFab } from "./zoom-fab";
 
 const MIN_ZOOM = 0.2;
@@ -87,7 +96,7 @@ export function Graph() {
   // so a slow device never holds a tap back.
   const grouping = useDeferredValue(liveGrouping);
   const media = useDeferredValue(liveMedia);
-  const [display, setDisplay] = useDisplay(initial.display);
+  const [display, setDisplay] = useDisplay(initial.display, window.location.search === "");
   const card = useCard(initial);
   const { selectedId } = card;
   // What to watch first goes by the media filter alone; the map and the
@@ -182,7 +191,8 @@ export function Graph() {
     groupBy: grouping.by,
     visibleGroups: grouping.visible,
     media,
-    display: display === DEVICE_DISPLAY ? null : display,
+    display,
+    deviceDisplay: DEVICE_DISPLAY,
     listFocus: card.listFocus,
   });
 
@@ -291,6 +301,22 @@ export function Graph() {
   const handleSearchSelect = (id: string) => {
     if (reveal(id)) card.select(id);
   };
+  // The works open as last laid out (map or list), at first as this
+  // device shows them best.
+  const [worksDisplay, setWorksDisplay] = useState<WorksDisplay>(
+    isWorksDisplay(display) ? display : DEVICE_DISPLAY,
+  );
+  // The list opened from home's "mark in the list" starts picking.
+  const [listSelecting, setListSelecting] = useState(false);
+  // The card opens where it's asked for, home included, and stays as the
+  // screen behind it changes: moving to another screen is the bar's and
+  // the views' own links' alone.
+  const showDisplay = (target: DisplayTarget) => {
+    const next = target === "works" ? worksDisplay : target;
+    if (isWorksDisplay(next)) setWorksDisplay(next);
+    setListSelecting(false);
+    setDisplay(next);
+  };
 
   const visibleWorks = viewGraph.works.filter((w) => isWorkVisible(w, grouping));
   const visibleIds = new Set(visibleWorks.map((w) => w.id));
@@ -347,7 +373,7 @@ export function Graph() {
         <div>
           <TransformComponent
             // `!`: the library's fit-content wrapper sizing breaks its viewport math.
-            wrapperClass="!block !h-screen !w-full bg-canvas"
+            wrapperClass="!block !h-screen !w-full hud-ground"
             contentClass="!items-start"
           >
             <div
@@ -446,8 +472,32 @@ export function Graph() {
 
   return (
     <>
-      {display === "map" ? (
+      {display === "home" ? (
+        <HomeView
+          selectedId={selectedId}
+          onOpenWork={(id) => handleSearchSelect(id)}
+          onOpenProgress={() => card.openProgress()}
+          onOpenRoute={(id) => card.openRoute(id)}
+          onOpenCharacter={(id) => card.openCharacter(id, "search")}
+          onExplore={(target, order) => {
+            if (order) setMode(order);
+            showDisplay(target);
+          }}
+          onMarkInList={() => {
+            showDisplay("list");
+            setListSelecting(true);
+          }}
+        />
+      ) : display === "map" ? (
         map
+      ) : display === "places" ? (
+        <Suspense fallback={<Skeleton className="m-auto mt-[20dvh] size-[50dvh] rounded-full" />}>
+          <PlacesView
+            selectedId={selectedId}
+            onSelect={(id) => card.select(id)}
+            cardShown={card.current !== null}
+          />
+        </Suspense>
       ) : display === "characters" ? (
         <CharacterMap
           currentId={current?.kind === "character" ? current.id : null}
@@ -463,6 +513,7 @@ export function Graph() {
           activeSet={selectedId || listed ? activeSet : null}
           onSelect={handleSelect}
           cardShown={card.current !== null}
+          startSelecting={listSelecting}
         />
       )}
       <DetailPanel
@@ -481,11 +532,11 @@ export function Graph() {
       <CommandBar
         selectedId={selectedId}
         display={display}
-        onDisplayChange={setDisplay}
-        onProgressOpen={card.openProgress}
-        onRouteOpen={card.openRoute}
+        onDisplayChange={showDisplay}
+        onProgressOpen={() => card.openProgress()}
+        onRouteOpen={(id) => card.openRoute(id)}
         onCharacterOpen={(id) => card.openCharacter(id, "search")}
-        onSearchSelect={handleSearchSelect}
+        onSearchSelect={(id) => handleSearchSelect(id)}
         mode={mode}
         onModeChange={setMode}
         media={liveMedia}

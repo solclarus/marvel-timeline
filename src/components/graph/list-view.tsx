@@ -23,6 +23,8 @@ interface Props {
   onSelect: (id: string) => void;
   // The card is showing over the list's top (a work or a route).
   cardShown: boolean;
+  // Open already picking works to mark watched (from home).
+  startSelecting?: boolean;
 }
 
 // The map as a scrolling list: every work in the view mode's order, split
@@ -36,6 +38,7 @@ export function ListView({
   activeSet,
   onSelect,
   cardShown,
+  startSelecting = false,
 }: Props) {
   const { t, franchiseLabel } = useI18n();
   // The sections and their runs depend only on the order, filters and
@@ -52,7 +55,7 @@ export function ListView({
 
   // Picking several works to mark at once. While on, a tap checks a row
   // instead of opening it, and shift-click checks the run since the last.
-  const [selecting, setSelecting] = useState(false);
+  const [selecting, setSelecting] = useState(startSelecting);
   const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
   const [anchor, setAnchor] = useState<string | null>(null);
   const stopSelecting = () => {
@@ -107,7 +110,7 @@ export function ListView({
       className={cn(
         // The same on both sides: clear of the controls' column on the right
         // where there is one (lg), and of nothing once they line the top (xl).
-        "h-dvh overflow-y-auto overscroll-contain bg-canvas px-3 transition-[padding] duration-200 sm:px-6 lg:px-28 xl:pr-6",
+        "h-dvh overflow-y-auto overscroll-contain hud-ground px-3 transition-[padding] duration-200 sm:px-6 lg:px-28 xl:pr-6",
         // Room below the last row for the command bar (and the selection bar).
         selecting ? "pb-44 lg:pb-24" : "pb-28 lg:pb-8",
         // Under the card, or beside it where it's a sidebar; on wide

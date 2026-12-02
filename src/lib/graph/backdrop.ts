@@ -8,22 +8,23 @@ import { releaseMonth, timelineYear } from "./timeline-layout";
 // The cards and bands drawn behind the map: franchise/Earth cards, MCU saga
 // frames and phase bands, and the timelines' decade bands and months.
 
-// Decade bands step through the rainbow, red (oldest) to violet (newest),
-// so the backdrop itself reads as time moving down. Each band is
-// one flat, soft color; `step` runs 0..1 across the decades on screen.
+// Decade bands step through the hologram's cool lights, teal (oldest)
+// through cyan and blue to magenta (newest), so the backdrop itself reads
+// as time moving down. Each band is one flat, soft color; `step` runs 0..1
+// across the decades on screen.
 function decadeTint(step: number) {
-  const hue = Math.round(step * 270);
+  const hue = Math.round(165 + step * 165);
   return {
     // Enough color to tell decades apart without lifting the backdrop over
-    // the posters. The border's lightness follows the theme (globals.css).
-    color: `hsla(${hue}, 80%, 55%, 0.14)`,
+    // the posters. The border's lightness is in globals.css.
+    color: `hsla(${hue}, 80%, 55%, 0.12)`,
     borderColor: `hsl(${hue} 75% var(--decade-border-l) / 0.45)`,
   };
 }
 
 // Phases stack without overlapping, so one tint serves them all; their
-// borders and labels tell them apart. A soft blue, clear of the MCU card's
-// rose outline and the slate/orange edges. Per theme, in globals.css.
+// borders and labels tell them apart. The hologram's cyan, faint, in
+// globals.css.
 const PHASE_COLOR = { color: "var(--phase-fill)", borderColor: "var(--phase-border)" };
 
 // One outlined card per franchise or Earth, hugging its works like the

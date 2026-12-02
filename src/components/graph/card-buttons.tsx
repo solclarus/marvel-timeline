@@ -110,7 +110,7 @@ export function ShareProgress({ progress }: { progress: Progress }) {
   );
 }
 
-// Marks the card's work as watched, or not: an eye alone, orange when on.
+// Marks the card's work as watched, or not: an eye alone, lit when on.
 export function WatchedToggle({ work }: { work: WorkNode }) {
   const { t, titleOf } = useI18n();
   const watched = useWatched().has(work.id);

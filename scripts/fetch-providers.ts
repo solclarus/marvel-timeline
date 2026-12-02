@@ -6,12 +6,7 @@
 import { writeFileSync } from "node:fs";
 
 import { WORKS, type WorkNode } from "../src/data/works.ts";
-
-const token = process.env.TMDB_TOKEN;
-if (!token) {
-  console.error("Set TMDB_TOKEN to a TMDB API read access token (themoviedb.org/settings/api).");
-  process.exit(2);
-}
+import { exitOnFailures, forEachWork, tmdb } from "./tmdb.ts";
 
 const REGIONS = ["JP"] as const;
 type Region = (typeof REGIONS)[number];
@@ -32,46 +27,28 @@ const duplicate = (name: string) => /with ads|\bchannel\b| on /i.test(name);
 async function providersOf(work: WorkNode): Promise<Partial<Record<Region, RegionResult>>> {
   const { type, id } = work.tmdb;
   const path = `/${type === "movie" ? "movie" : "tv"}/${id}/watch/providers`;
-  const response = await fetch(`https://api.themoviedb.org/3${path}`, {
-    headers: { Authorization: `Bearer ${token}`, Accept: "application/json" },
-  });
-  if (response.status === 404) return {};
-  if (!response.ok) throw new Error(`${path}: HTTP ${response.status}`);
-  const { results = {} } = (await response.json()) as { results?: Record<string, RegionResult> };
+  const { results = {} } = (await tmdb<{ results?: Record<string, RegionResult> }>(path)) ?? {};
   return results;
 }
 
 const names = new Map<number, { name: string; logo: string }>();
 const byWork = new Map<string, Partial<Record<Region, { link: string; ids: number[] }>>>();
-const failures: string[] = [];
-const BATCH = 8;
-for (let i = 0; i < WORKS.length; i += BATCH) {
-  await Promise.all(
-    WORKS.slice(i, i + BATCH).map(async (work) => {
-      try {
-        const results = await providersOf(work);
-        const entry: Partial<Record<Region, { link: string; ids: number[] }>> = {};
-        for (const region of REGIONS) {
-          const result = results[region];
-          const flatrate = (result?.flatrate ?? [])
-            .filter((p) => !duplicate(p.provider_name))
-            .sort((a, b) => a.display_priority - b.display_priority);
-          if (!result?.link || flatrate.length === 0) continue;
-          for (const p of flatrate)
-            names.set(p.provider_id, { name: p.provider_name, logo: p.logo_path });
-          entry[region] = { link: result.link, ids: flatrate.map((p) => p.provider_id) };
-        }
-        if (Object.keys(entry).length > 0) byWork.set(work.id, entry);
-      } catch (error) {
-        failures.push(`${work.id}: ${(error as Error).message}`);
-      }
-    }),
-  );
-}
-if (failures.length > 0) {
-  for (const failure of failures) console.error(`failed  ${failure}`);
-  process.exit(1);
-}
+const failures = await forEachWork(async (work) => {
+  const results = await providersOf(work);
+  const entry: Partial<Record<Region, { link: string; ids: number[] }>> = {};
+  for (const region of REGIONS) {
+    const result = results[region];
+    const flatrate = (result?.flatrate ?? [])
+      .filter((p) => !duplicate(p.provider_name))
+      .sort((a, b) => a.display_priority - b.display_priority);
+    if (!result?.link || flatrate.length === 0) continue;
+    for (const p of flatrate)
+      names.set(p.provider_id, { name: p.provider_name, logo: p.logo_path });
+    entry[region] = { link: result.link, ids: flatrate.map((p) => p.provider_id) };
+  }
+  if (Object.keys(entry).length > 0) byWork.set(work.id, entry);
+});
+exitOnFailures(failures);
 
 const providerLines = [...names]
   .sort((a, b) => a[0] - b[0])

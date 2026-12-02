@@ -45,20 +45,13 @@ export function AboutDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent closeLabel={t.close}>
-        {/* The app's icon, as the tab and home screen show it, in the
-            theme's variant; beside the name, so it needs no text of its own. */}
+        {/* The app's icon, in its dark variant, on the hologram's
+            ground; beside the name, so it needs no text of its own. */}
         <div className="flex items-center gap-4 pr-8">
-          <img
-            src={`${import.meta.env.BASE_URL}favicon.svg`}
-            alt=""
-            // A hairline on the icon's own corners: its paper ground is the
-            // dialog's, so without one the tile has no edge.
-            className="size-14 shrink-0 rounded-[22%] ring-1 ring-tint/10 dark:hidden"
-          />
           <img
             src={`${import.meta.env.BASE_URL}favicon-dark.svg`}
             alt=""
-            className="hidden size-14 shrink-0 dark:block"
+            className="size-14 shrink-0"
           />
           <div className="min-w-0">
             <DialogTitle className="text-2xl/tight tracking-tight">{t.aboutTitle}</DialogTitle>

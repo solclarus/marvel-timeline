@@ -11,19 +11,20 @@ import { cn } from "@/lib/utils";
 import { FilterDot, FilterSection, PILL_CLASS, SectionLabel, Segmented } from "./filter-controls";
 import {
   ARTS,
-  hasOrder,
   isFiltered,
+  isWorksDisplay,
+  LAYOUTS,
   ORDERS,
   showsWorks,
-  showView,
   viewOf,
   VIEWS,
   type View,
   type ViewControlsProps,
 } from "./views";
 
-// Everything about what's shown, in one panel (see views.ts): what to look
-// at, then only what bears on it. The bar keeps a single button, marked
+// Everything about what's shown, in one panel (see views.ts): where to
+// look, then, for the works, how: map or list, the order, how works are
+// drawn and the filters. The bar keeps a single button, marked
 // when a filter is on; on the widest screens ViewToolbar lays the same out
 // along the top instead.
 export function ViewMenu({
@@ -42,8 +43,11 @@ export function ViewMenu({
   side: "top" | "left";
 }) {
   const { t } = useI18n();
-  const view = viewOf(display, mode);
-  const shown = VIEWS.find((v) => v.value === view)!;
+  const view = viewOf(display);
+  // The button shows the screen itself: the map or the list for the works.
+  const shown = isWorksDisplay(display)
+    ? LAYOUTS.find((l) => l.value === display)!
+    : VIEWS.find((v) => v.value === view)!;
   const [art, setArt] = useNodeArt();
   const [open, setOpen] = useOverlay("view");
   const filtered = isFiltered(media, grouping);
@@ -62,7 +66,7 @@ export function ViewMenu({
         side={side}
         align={side === "top" ? "center" : "start"}
         sideOffset={14}
-        className="flex max-h-[min(80dvh,42rem)] w-[min(24rem,calc(100vw-2rem))] flex-col gap-3 overflow-y-auto overscroll-contain bg-card/95 backdrop-blur-md"
+        className="flex max-h-[min(80dvh,42rem)] w-[min(24rem,calc(100vw-2rem))] flex-col gap-3 overflow-y-auto overscroll-contain"
       >
         <div className="flex flex-col gap-1.5">
           <SectionLabel>{t.displayLabel}</SectionLabel>
@@ -70,10 +74,8 @@ export function ViewMenu({
             aria-label={t.displayLabel}
             value={[view]}
             // Pressing the current choice again would leave none; ignore it.
-            onValueChange={(next: View[]) =>
-              next[0] && showView(next[0], onDisplayChange, onModeChange)
-            }
-            className="grid grid-cols-3 gap-1"
+            onValueChange={(next: View[]) => next[0] && onDisplayChange(next[0])}
+            className="grid grid-cols-4 gap-1"
           >
             {VIEWS.map(({ value, label, icon: Icon }) => (
               <Toggle
@@ -90,16 +92,20 @@ export function ViewMenu({
             ))}
           </ToggleGroup>
         </div>
-        {hasOrder(view) && (
-          <Segmented
-            label={t.orderLabel}
-            value={mode}
-            onChange={onModeChange}
-            options={ORDERS.map((o) => ({ ...o, label: t[o.label] }))}
-          />
-        )}
-        {showsWorks(view) && (
+        {showsWorks(view) && isWorksDisplay(display) && (
           <>
+            <Segmented
+              label={t.layoutLabel}
+              value={display}
+              onChange={onDisplayChange}
+              options={LAYOUTS.map((l) => ({ ...l, label: t[l.label] }))}
+            />
+            <Segmented
+              label={t.orderLabel}
+              value={mode}
+              onChange={onModeChange}
+              options={ORDERS.map((o) => ({ ...o, label: t[o.label] }))}
+            />
             <Segmented
               label={t.nodeArt}
               value={art}

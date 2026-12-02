@@ -24,7 +24,7 @@ export function SelectionBar({
       aria-label={t.selectedCount(count)}
       initial={{ y: 16, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
-      className="fixed inset-x-4 bottom-24 z-40 mx-auto flex max-w-md items-center gap-1 rounded-full border border-tint/10 bg-card/95 py-1.5 pr-1.5 pl-4 shadow-2xl shadow-black/15 backdrop-blur-md sm:bottom-28 lg:bottom-6 dark:shadow-black/50"
+      className="fixed inset-x-4 bottom-24 z-40 mx-auto flex max-w-md items-center gap-1 rounded-full hud-glass py-1.5 pr-1.5 pl-4 sm:bottom-28 lg:bottom-6"
     >
       <output className="flex-1 truncate text-xs text-muted-foreground tabular-nums">
         {t.selectedCount(count)}
@@ -41,7 +41,7 @@ export function SelectionBar({
         type="button"
         onClick={onMark}
         disabled={count === 0}
-        className={`${action} bg-marquee text-background hover:bg-marquee/90`}
+        className={`${action} bg-marquee text-background shadow-[0_0_14px_-2px_var(--marquee)] hover:bg-marquee/90`}
       >
         {t.markSelected}
       </button>

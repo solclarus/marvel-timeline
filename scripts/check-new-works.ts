@@ -5,20 +5,7 @@
 import { REVIEWED } from "../src/data/reviewed-on-tmdb.ts";
 import { WORKS } from "../src/data/works.ts";
 import { newWorks, type Listed } from "../src/lib/new-works.ts";
-
-const token = process.env.TMDB_TOKEN;
-if (!token) {
-  console.error("Set TMDB_TOKEN to a TMDB API read access token (themoviedb.org/settings/api).");
-  process.exit(2);
-}
-
-async function get<T>(path: string): Promise<T> {
-  const response = await fetch(`https://api.themoviedb.org/3${path}`, {
-    headers: { Authorization: `Bearer ${token}`, Accept: "application/json" },
-  });
-  if (!response.ok) throw new Error(`${path}: HTTP ${response.status}`);
-  return (await response.json()) as T;
-}
+import { tmdbRequired as get } from "./tmdb.ts";
 
 const MARVEL_STUDIOS = 420;
 

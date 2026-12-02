@@ -1,0 +1,130 @@
+import { expect, test } from "@playwright/test";
+
+test("the bare address opens home, and a work opens its card right there", async ({ page }) => {
+  await page.goto("./");
+  const home = page.getByRole("main", { name: "Home" });
+  await expect(home).toContainText("Up next");
+  await home.getByRole("button", { name: "Open", exact: true }).first().click();
+  await expect(page).toHaveURL(/work=iron-man(&|$)/);
+  await expect(page.locator("[data-slot=detail-title]").first()).toHaveText("Iron Man");
+  // Still home: going elsewhere is the bar's.
+  await expect(home).toBeVisible();
+  await expect(page).toHaveURL(/view=home/);
+});
+
+test("a poster on home's map opens its card, and the map moves about", async ({ page }) => {
+  await page.goto("./");
+  const home = page.getByRole("main", { name: "Home" });
+  const poster = home.locator('button[title="Iron Man 2"]');
+  await poster.click();
+  await expect(page.locator("[data-slot=detail-title]").first()).toHaveText("Iron Man 2");
+  await expect(home).toBeVisible();
+  await page.keyboard.press("Escape");
+
+  // Dragging pans it (it may coast on a little after).
+  const before = await poster.boundingBox();
+  await page.mouse.move(before!.x + 200, before!.y + 60);
+  await page.mouse.down();
+  await page.mouse.move(before!.x + 120, before!.y + 20, { steps: 6 });
+  await page.mouse.up();
+  await expect.poll(async () => (await poster.boundingBox())!.x).toBeLessThan(before!.x - 40);
+});
+
+test("on a computer, home fits the screen without scrolling", async ({ page }) => {
+  for (const size of [
+    { width: 1366, height: 768 },
+    { width: 1920, height: 1080 },
+    { width: 1100, height: 760 },
+  ]) {
+    await page.setViewportSize(size);
+    await page.goto("./");
+    const home = page.getByRole("main", { name: "Home" });
+    await expect(home).toContainText("Up next");
+    const overflow = await home.evaluate((el) => el.scrollHeight - el.clientHeight);
+    expect(overflow).toBeLessThanOrEqual(0);
+  }
+});
+
+test("marking the next work watched moves on to the one after", async ({ page }) => {
+  await page.goto("./");
+  const home = page.getByRole("main", { name: "Home" });
+  await home.getByRole("button", { name: "Mark Iron Man as watched" }).click();
+  await expect(home.getByRole("heading", { name: "The Incredible Hulk" })).toBeVisible();
+  await expect(home).toContainText("1 of");
+});
+
+test("search opens from its button or /, and a pick from home opens its card there", async ({
+  page,
+}) => {
+  await page.goto("./");
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+  await expect(page.getByPlaceholder("Type a command or a title")).toBeFocused();
+  await page.keyboard.press("Escape");
+  // Closed for good, not still fading out, before it opens again.
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.keyboard.press("/");
+  // Typed once the input has focus, so no key is lost while it opens.
+  await expect(page.getByPlaceholder("Type a command or a title")).toBeFocused();
+  await page.keyboard.type("logan");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/work=logan/);
+  await expect(page.locator("[data-slot=detail-title]").first()).toHaveText("Logan");
+  await expect(page.getByRole("main", { name: "Home" })).toBeVisible();
+});
+
+test("a slip marking the next work watched can be undone", async ({ page }) => {
+  await page.goto("./");
+  const home = page.getByRole("main", { name: "Home" });
+  await home.getByRole("button", { name: "Mark Iron Man as watched" }).click();
+  await expect(home).toContainText("Marked Iron Man as watched");
+  await home.getByRole("button", { name: "Undo" }).click();
+  await expect(home.getByRole("heading", { name: "Iron Man", exact: true })).toBeVisible();
+  await expect(home).toContainText("0 of");
+});
+
+test("home leads into the views: the story calendar, and the list to mark several", async ({
+  page,
+}) => {
+  await page.goto("./");
+  const home = page.getByRole("main", { name: "Home" });
+  await home
+    .getByRole("region", { name: "By release year" })
+    .getByRole("button", { name: "Timeline" })
+    .click();
+  // The map, this device's way to show the works, on its story calendar.
+  await expect(page).toHaveURL(/mode=chronology/);
+  await expect(page.locator('button[aria-label="Iron Man"][data-work-id]')).toBeVisible();
+
+  await page.getByRole("group", { name: "Show" }).getByRole("button", { name: "Home" }).click();
+  await home.getByRole("button", { name: "Mark several" }).click();
+  await expect(page).toHaveURL(/view=list/);
+  // Already picking: the selection bar is up.
+  await expect(page.getByRole("toolbar", { name: /selected/ })).toBeVisible();
+});
+
+test("a route shows how far through it the viewer is", async ({ page }) => {
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      "marvel-timeline:watched",
+      JSON.stringify(["captain-america-civil-war", "spider-man-homecoming"]),
+    ),
+  );
+  await page.goto("./");
+  const home = page.getByRole("main", { name: "Home" });
+  await expect(home.getByRole("button", { name: /^The MCU's Spider-Man/ })).toContainText(
+    "2 of 7 watched",
+  );
+});
+
+test("home and the works keep links of their own", async ({ page }) => {
+  await page.goto("./?view=map&mode=release");
+  await page.getByRole("group", { name: "Show" }).getByRole("button", { name: "Home" }).click();
+  // Home with an order set elsewhere still names itself, so a reload stays.
+  await expect(page).toHaveURL(/view=home/);
+  await page.reload();
+  await expect(page.getByRole("main", { name: "Home" })).toBeVisible();
+  await page.getByRole("group", { name: "Show" }).getByRole("button", { name: "Works" }).click();
+  await expect(page).not.toHaveURL(/view=home/);
+  await page.reload();
+  await expect(page.getByRole("main", { name: "Home" })).toHaveCount(0);
+});

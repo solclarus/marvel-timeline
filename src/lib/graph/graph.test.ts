@@ -670,12 +670,12 @@ describe("release calendar", () => {
     expect(outOfOrder).toEqual([]);
   });
 
-  it("colors decade bands through the rainbow, oldest to newest", () => {
+  it("colors decade bands through the cool lights, oldest to newest", () => {
     const hues = computeTimelineBackdrop(layout)!.decades.map((band) =>
       Number(band.color.match(/^hsla\((\d+),/)![1]),
     );
-    expect(hues[0]).toBe(0);
-    expect(hues.at(-1)).toBe(270);
+    expect(hues[0]).toBe(165);
+    expect(hues.at(-1)).toBe(330);
     expect(hues).toEqual([...hues].sort((a, b) => a - b));
   });
 

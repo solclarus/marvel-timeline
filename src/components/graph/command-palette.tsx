@@ -1,14 +1,4 @@
-import {
-  UserRound,
-  ChartColumnBig,
-  Eye,
-  Info,
-  Languages,
-  Map,
-  Moon,
-  Signpost,
-  Sun,
-} from "lucide-react";
+import { UserRound, ChartColumnBig, Eye, Info, Languages, Map, Signpost } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
@@ -19,20 +9,19 @@ import type { ViewMode } from "@/lib/graph/layout";
 import { WORK_BY_ID } from "@/lib/graph/relations";
 import { LOCALE_NAMES, useI18n, type Locale } from "@/lib/i18n";
 import { useNodeArt } from "@/lib/node-art";
-import { toggleOverlay, useOverlay } from "@/lib/overlay";
-import { useTheme } from "@/lib/theme";
+import { openOverlay, toggleOverlay, useOverlay } from "@/lib/overlay";
+import { searchWorks } from "@/lib/search";
 import type { Display } from "@/lib/url-state";
 import { cn } from "@/lib/utils";
 import { toggleWatched, useWatched } from "@/lib/watched";
 
 import { Poster } from "./poster";
-import { searchWorks } from "./search-box";
-import { ARTS, hasOrder, ORDERS, showView, viewOf, VIEWS } from "./views";
+import { ARTS, isWorksDisplay, LAYOUTS, ORDERS, viewOf, VIEWS, type DisplayTarget } from "./views";
 
 interface Props {
   selectedId: string | null;
   display: Display;
-  onDisplayChange: (display: Display) => void;
+  onDisplayChange: (display: DisplayTarget) => void;
   mode: ViewMode;
   onModeChange: (mode: ViewMode) => void;
   onProgressOpen: () => void;
@@ -47,7 +36,7 @@ interface Item {
   label: string;
   icon?: typeof Map;
   work?: WorkNode;
-  // On now (a current setting): marked in orange.
+  // On now (a current setting): marked in the light.
   current?: boolean;
   // Extra words it answers to, in both languages.
   keywords?: string;
@@ -56,13 +45,12 @@ interface Item {
 
 const normalize = (text: string) => text.normalize("NFKC").toLowerCase();
 
-// Cmd/Ctrl+K: a palette of commands and works, run from the keyboard alone.
-// Typing narrows both; ↑ ↓ pick, Enter runs, Escape closes. "/" still jumps
-// to the search field.
+// The one search, and every command: Cmd/Ctrl+K, "/" or the search button
+// opens it. Typing narrows works, characters and commands; ↑ ↓ pick, Enter
+// runs, Escape closes.
 export function CommandPalette(props: Props) {
   const { t, titleOf, locale, setLocale } = useI18n();
   const [art, setArt] = useNodeArt();
-  const [theme, setTheme] = useTheme();
   const watched = useWatched();
   const [open, setOpen] = useOverlay("palette");
   const [query, setQuery] = useState("");
@@ -72,16 +60,30 @@ export function CommandPalette(props: Props) {
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
+      const typing =
+        event.target instanceof HTMLElement &&
+        (event.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName));
       if (event.key === "k" && (event.metaKey || event.ctrlKey)) {
         event.preventDefault();
         toggleOverlay("palette");
-        setQuery("");
-        setActive(0);
+      } else if (event.key === "/" && !typing) {
+        event.preventDefault();
+        openOverlay("palette");
       }
     };
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, []);
+
+  // Each opening starts afresh.
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) {
+      setQuery("");
+      setActive(0);
+    }
+  }
 
   const selected = props.selectedId ? WORK_BY_ID.get(props.selectedId) : undefined;
   const commands: Item[] = [
@@ -104,26 +106,36 @@ export function CommandPalette(props: Props) {
       keywords: "progress watching stats 視聴 記録 統計",
       run: props.onProgressOpen,
     },
-    // What to look at, as in the View menu; the list's order only for it.
+    // Where to look, as in the View menu; then the works' layout and order,
+    // which open the works from anywhere else.
     ...VIEWS.map(({ value, label, icon }) => ({
       key: `view-${value}`,
       label: `${t.displayLabel}: ${t[label]}`,
       icon,
-      current: viewOf(props.display, props.mode) === value,
-      keywords:
-        "view show map list release timeline chronology characters 見せ方 表示 マップ リスト 公開 時系列 キャラクター",
-      run: () => showView(value, props.onDisplayChange, props.onModeChange),
+      current: viewOf(props.display) === value,
+      keywords: "view show home works characters places 見せ方 表示 ホーム 作品 キャラクター 舞台",
+      run: () => props.onDisplayChange(value),
     })),
-    ...(hasOrder(viewOf(props.display, props.mode))
-      ? ORDERS.map(({ value, label, icon }) => ({
-          key: `mode-${value}`,
-          label: `${t.orderLabel}: ${t[label]}`,
-          icon,
-          current: props.mode === value,
-          keywords: "order recommended release timeline chronology 並び順 おすすめ 公開 時系列",
-          run: () => props.onModeChange(value),
-        }))
-      : []),
+    ...LAYOUTS.map(({ value, label, icon }) => ({
+      key: `layout-${value}`,
+      label: `${t.layoutLabel}: ${t[label]}`,
+      icon,
+      current: props.display === value,
+      keywords: "layout map list connections 表示形式 マップ リスト つながり",
+      run: () => props.onDisplayChange(value),
+    })),
+    ...ORDERS.map(({ value, label, icon }) => ({
+      key: `mode-${value}`,
+      label: `${t.orderLabel}: ${t[label]}`,
+      icon,
+      current: isWorksDisplay(props.display) && props.mode === value,
+      keywords:
+        "order recommended release timeline chronology calendar 並び順 おすすめ 公開 公開日 時系列",
+      run: () => {
+        props.onModeChange(value);
+        if (!isWorksDisplay(props.display)) props.onDisplayChange("works");
+      },
+    })),
     ...ARTS.map(({ value, label, icon }) => ({
       key: `art-${value}`,
       label: `${t.nodeArt}: ${t[label]}`,
@@ -131,19 +143,6 @@ export function CommandPalette(props: Props) {
       current: art === value,
       keywords: "posters titles logos ポスター タイトル",
       run: () => setArt(value),
-    })),
-    ...(
-      [
-        ["light", t.themeLight, Sun],
-        ["dark", t.themeDark, Moon],
-      ] as const
-    ).map(([value, name, icon]) => ({
-      key: `theme-${value}`,
-      label: `${t.theme}: ${name}`,
-      icon,
-      current: theme === value,
-      keywords: "theme light dark テーマ ライト ダーク",
-      run: () => setTheme(value),
     })),
     ...(["en", "ja"] as Locale[]).map((value) => ({
       key: `locale-${value}`,

@@ -13,12 +13,7 @@ import { chromium } from "@playwright/test";
 
 import { LOGOS } from "../src/data/logos.ts";
 import { WORKS, type WorkNode } from "../src/data/works.ts";
-
-const token = process.env.TMDB_TOKEN;
-if (!token) {
-  console.error("Set TMDB_TOKEN to a TMDB API read access token (themoviedb.org/settings/api).");
-  process.exit(2);
-}
+import { exitOnFailures, forEachWork, tmdb } from "./tmdb.ts";
 
 interface Logo {
   file_path: string;
@@ -30,12 +25,7 @@ const CANDIDATES = 10;
 async function englishLogos(work: WorkNode): Promise<string[]> {
   const { type, id } = work.tmdb;
   const path = `/${type === "movie" ? "movie" : "tv"}/${id}/images?include_image_language=en`;
-  const response = await fetch(`https://api.themoviedb.org/3${path}`, {
-    headers: { Authorization: `Bearer ${token}`, Accept: "application/json" },
-  });
-  if (response.status === 404) return [];
-  if (!response.ok) throw new Error(`${path}: HTTP ${response.status}`);
-  const { logos = [] } = (await response.json()) as { logos?: Logo[] };
+  const { logos = [] } = (await tmdb<{ logos?: Logo[] }>(path)) ?? {};
   return logos
     .filter((logo) => logo.iso_639_1 === "en")
     .map((logo) => logo.file_path)
@@ -46,21 +36,10 @@ async function englishLogos(work: WorkNode): Promise<string[]> {
 const COLORFUL = 0.15;
 
 const candidates = new Map<string, string[]>();
-const failures: string[] = [];
-// A few at a time, well under TMDB's rate limit.
-const BATCH = 8;
-for (let i = 0; i < WORKS.length; i += BATCH) {
-  await Promise.all(
-    WORKS.slice(i, i + BATCH).map(async (work) => {
-      try {
-        const found = await englishLogos(work);
-        if (found.length > 0) candidates.set(work.id, found);
-      } catch (error) {
-        failures.push(`${work.id}: ${(error as Error).message}`);
-      }
-    }),
-  );
-}
+const failures = await forEachWork(async (work) => {
+  const found = await englishLogos(work);
+  if (found.length > 0) candidates.set(work.id, found);
+});
 
 // How much of each candidate's ink has color, 0 to 1.
 const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL });
@@ -122,10 +101,7 @@ for (const work of WORKS) {
     current && found.includes(current) && (colorful.length === 0 || colorful.includes(current));
   logos.set(work.id, keep ? current : (colorful[0] ?? found[0]));
 }
-if (failures.length > 0) {
-  for (const failure of failures) console.error(`failed  ${failure}`);
-  process.exit(1);
-}
+exitOnFailures(failures);
 
 // In the works' own order, so diffs stay readable.
 const entries = WORKS.filter((w) => logos.has(w.id)).map(

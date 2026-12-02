@@ -1,4 +1,16 @@
-import { CalendarDays, History, Image, List, Map, Route, Type, Users } from "lucide-react";
+import {
+  CalendarDays,
+  Earth,
+  Gauge,
+  History,
+  Image,
+  LayoutGrid,
+  List,
+  Map,
+  Route,
+  Type,
+  Users,
+} from "lucide-react";
 
 import { MEDIA } from "@/data/works";
 import { GROUPS, type GroupBy, type Grouping } from "@/lib/graph/groups";
@@ -11,11 +23,12 @@ import type { Display } from "@/lib/url-state";
 // The view controls' model, rendered by the View panel, the top bar and the
 // palette alike.
 
-// What to look at, in one choice: the works as a map of how they connect,
-// on a calendar of release dates or in story order, as a list, or the
-// characters on their Earths. Each sets the display and, for the maps, the
-// order; the list keeps its own order.
-export type View = "connections" | "release" | "chronology" | "list" | "characters";
+// What to look at, in two steps: first where (home, the works, the
+// characters on their Earths, or the places on the globe), then, for the
+// works, how: as a map of how they connect or a list, in one of three
+// orders, which the map and the list share.
+export type View = "home" | "works" | "characters" | "places";
+export type WorksDisplay = Extract<Display, "map" | "list">;
 
 interface Choice<T> {
   value: T;
@@ -24,14 +37,20 @@ interface Choice<T> {
 }
 
 export const VIEWS: Choice<View>[] = [
-  { value: "connections", label: "displayMap", icon: Map },
-  { value: "release", label: "viewRelease", icon: CalendarDays },
-  { value: "chronology", label: "viewChronology", icon: History },
-  { value: "list", label: "displayList", icon: List },
+  { value: "home", label: "displayHome", icon: Gauge },
+  { value: "works", label: "displayWorks", icon: LayoutGrid },
   { value: "characters", label: "displayCharacters", icon: Users },
+  { value: "places", label: "displayPlaces", icon: Earth },
 ];
 
-// The list's order.
+// How the works are laid out.
+export const LAYOUTS: Choice<WorksDisplay>[] = [
+  { value: "map", label: "displayMap", icon: Map },
+  { value: "list", label: "displayList", icon: List },
+];
+
+// The works' order: on the map, recommended draws how they connect and the
+// other two lay them on a calendar; the list reads the same orders down.
 export const ORDERS: Choice<ViewMode>[] = [
   { value: "recommended", label: "modeRecommended", icon: Route },
   { value: "release", label: "modeRelease", icon: CalendarDays },
@@ -44,32 +63,17 @@ export const ARTS: Choice<NodeArt>[] = [
   { value: "logo", label: "artLogo", icon: Type },
 ];
 
-export const viewOf = (display: Display, mode: ViewMode): View =>
-  display === "characters"
-    ? "characters"
-    : display === "list"
-      ? "list"
-      : mode === "recommended"
-        ? "connections"
-        : mode;
+export const isWorksDisplay = (display: Display): display is WorksDisplay =>
+  display === "map" || display === "list";
 
-export function showView(
-  view: View,
-  onDisplayChange: (display: Display) => void,
-  onModeChange: (mode: ViewMode) => void,
-) {
-  if (view === "characters" || view === "list") {
-    onDisplayChange(view);
-    return;
-  }
-  onDisplayChange("map");
-  onModeChange(view === "connections" ? "recommended" : view);
-}
+export const viewOf = (display: Display): View => (isWorksDisplay(display) ? "works" : display);
 
-// Which controls bear on a view: the order on the list alone, how works are
-// drawn and the filters on all but the characters.
-export const hasOrder = (view: View) => view === "list";
-export const showsWorks = (view: View) => view !== "characters";
+// Where a switch of view goes: "works" is resolved by the screen to the
+// layout last used for them.
+export type DisplayTarget = Display | "works";
+
+// The order, how works are drawn and the filters bear only on the works.
+export const showsWorks = (view: View) => view === "works";
 
 // Whether a filter hides anything: a kind of work, or a group.
 export const isFiltered = (media: MediaFilter, grouping: Grouping) =>
@@ -80,7 +84,7 @@ export interface ViewControlsProps {
   mode: ViewMode;
   onModeChange: (mode: ViewMode) => void;
   display: Display;
-  onDisplayChange: (display: Display) => void;
+  onDisplayChange: (display: DisplayTarget) => void;
   media: MediaFilter;
   onMediaChange: (media: MediaFilter) => void;
   grouping: Grouping;

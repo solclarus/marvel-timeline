@@ -49,7 +49,9 @@ export function WorkRow({
         disabled={check?.disabled}
         className={cn(
           "flex w-full items-center gap-3 rounded-item border p-2 text-left transition-[opacity,background-color,border-color] duration-200 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none",
-          selected ? "border-tint/40 bg-tint/10" : "border-transparent bg-tint/5 hover:bg-tint/9",
+          selected
+            ? "border-marquee/45 bg-marquee/8 shadow-[inset_2px_0_0_var(--marquee)]"
+            : "border-transparent bg-tint/5 hover:bg-tint/9",
           (dimmed || check?.disabled) && "opacity-35",
           check?.checked && "border-marquee/50 bg-marquee/10",
         )}
@@ -60,7 +62,7 @@ export function WorkRow({
             className={cn(
               "flex size-5 shrink-0 items-center justify-center rounded-full border transition-colors",
               check.checked
-                ? "border-marquee bg-marquee text-background"
+                ? "border-marquee bg-marquee text-background shadow-[0_0_8px_var(--marquee)]"
                 : "border-tint/30 bg-transparent text-transparent",
             )}
           >

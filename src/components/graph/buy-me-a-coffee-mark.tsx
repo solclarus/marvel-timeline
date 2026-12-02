@@ -1,12 +1,12 @@
 // Buy Me a Coffee's own cup (cdn.buymeacoffee.com/buttons/bmc-new-btn-logo.svg),
 // its paths merged by color: the coffee in the brand's yellow, the cup in
-// its ink, which turns white on dark so it still shows.
+// its ink, white on the dark page so it still shows.
 export function BuyMeACoffeeMark({
   className,
-  inkClassName = "fill-[#0D0C22] dark:fill-white",
+  inkClassName = "fill-white",
 }: {
   className?: string;
-  /** On the brand's own yellow, the ink stays dark in either theme. */
+  /** On the brand's own yellow, pass a dark ink. */
   inkClassName?: string;
 }) {
   return (

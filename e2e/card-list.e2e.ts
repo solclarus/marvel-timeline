@@ -32,8 +32,8 @@ test("on a short phone the card stays clear of the command bar", async ({ page }
   await page.setViewportSize({ width: 390, height: 600 });
   const card = await lastRowFits(page);
   const bar = await page
-    .getByPlaceholder("Search")
-    .locator("xpath=ancestor::*[contains(@class,'rounded-full') and contains(@class,'border')][1]")
+    .getByRole("button", { name: "Search", exact: true })
+    .locator("xpath=ancestor::*[contains(@class,'hud-glass')][1]")
     .boundingBox();
   expect(card.y + card.height).toBeLessThan(bar!.y);
   // The work's details stay put; nothing spills past the card's edge.

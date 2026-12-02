@@ -22,8 +22,9 @@ test.describe("with a Japanese browser", () => {
 
   test("starts in Japanese and finds works by Japanese title", async ({ page }) => {
     await page.goto("./");
-    await expect(page.getByPlaceholder("検索", { exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "検索", exact: true })).toBeVisible();
     await page.keyboard.press("/");
+    await expect(page.getByPlaceholder("コマンドか作品名を入力")).toBeFocused();
     await page.keyboard.type("ローガン");
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/work=logan/);

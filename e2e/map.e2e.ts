@@ -14,7 +14,7 @@ test("loads every work without errors", async ({ page }) => {
 });
 
 test("one tooltip names the poster under the pointer", async ({ page }) => {
-  await page.goto("./");
+  await page.goto("./?view=map");
   const ironMan = page.locator('button[aria-label="Iron Man"]');
   await expect(ironMan).toBeVisible();
   await ironMan.hover();
@@ -31,7 +31,7 @@ test("restores a shared link", async ({ page }) => {
 });
 
 test("search selects a work and puts it in the URL", async ({ page }) => {
-  await page.goto("./");
+  await page.goto("./?view=map");
   await page.keyboard.press("/");
   await page.keyboard.type("ragnarok");
   await page.getByRole("option", { name: /Thor: Ragnarok/ }).click();
@@ -51,7 +51,7 @@ test("manual zoom sticks after the selection fit", async ({ page }) => {
 test("media filter hides series and brings back a searched one", async ({ page }) => {
   // Narrower than the top bar's 1280px: the View panel.
   await page.setViewportSize({ width: 1200, height: 800 });
-  await page.goto("./");
+  await page.goto("./?view=map");
   await expect(page.locator('[id="wandavision"]')).toHaveCount(1);
   await page.getByRole("button", { name: /^View:/ }).click();
   const panel = page.locator("[data-slot=popover-content]");
@@ -100,7 +100,7 @@ test("hovering a poster focuses its relatives, not its phase", async ({ page }) 
 });
 
 test("About shows the TMDB notice", async ({ page }) => {
-  await page.goto("./");
+  await page.goto("./?view=map");
   await page.getByRole("button", { name: /^Menu( \(filtered\))?$/ }).click();
   await page.getByRole("button", { name: "About" }).click();
   const dialog = page.getByRole("dialog");
@@ -111,7 +111,7 @@ test("About shows the TMDB notice", async ({ page }) => {
 });
 
 test("About lists the works left off the map", async ({ page }) => {
-  await page.goto("./");
+  await page.goto("./?view=map");
   await page.getByRole("button", { name: /^Menu( \(filtered\))?$/ }).click();
   await page.getByRole("button", { name: "About" }).click();
   const dialog = page.locator("[data-slot=dialog-content]");
@@ -188,7 +188,7 @@ test("timelines light only the selection, with no lines", async ({ page }) => {
 test("settings switch with buttons and filter groups with chips", async ({ page }) => {
   // Narrower than the top bar's 1280px: the View panel.
   await page.setViewportSize({ width: 1200, height: 800 });
-  await page.goto("./");
+  await page.goto("./?view=map");
   await page.getByRole("button", { name: /^View:/ }).click();
   const panel = page.locator("[data-slot=popover-content]");
   await panel.getByRole("button", { name: "Earth", exact: true }).click();
@@ -246,7 +246,7 @@ test("the map can show title logos on wide tiles, remembered on reload", async (
 });
 
 test("the app can be installed: its manifest loads without errors", async ({ page }) => {
-  await page.goto("./");
+  await page.goto("./?view=map");
   const cdp = await page.context().newCDPSession(page);
   const { errors, url } = await cdp.send("Page.getAppManifest");
   expect(url).toMatch(/manifest\.webmanifest$/);
@@ -258,14 +258,16 @@ test("the app can be installed: its manifest loads without errors", async ({ pag
 test("the View panel holds the filters, and the menu how to use", async ({ page }) => {
   // Narrower than the top bar's 1280px: the View panel.
   await page.setViewportSize({ width: 1200, height: 800 });
-  await page.goto("./");
+  await page.goto("./?view=map");
   const panel = page.locator("[data-slot=popover-content]");
   await page.getByRole("button", { name: /^View:/ }).click();
   await expect(panel.getByRole("button", { name: "Show all" })).toBeVisible();
   // The characters view drops what bears only on works.
   await panel.getByRole("button", { name: "Characters", exact: true }).click();
   await expect(panel.getByRole("button", { name: "Show all" })).toHaveCount(0);
-  await panel.getByRole("button", { name: "Map", exact: true }).click();
+  // Back to the works, as they were laid out: the map.
+  await panel.getByRole("button", { name: "Works", exact: true }).click();
+  await expect(panel.getByRole("group", { name: "Layout" })).toBeVisible();
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: /^Menu$/ }).click();
   // How to use: the views, the lines, routes to try and tips, together.
@@ -278,14 +280,12 @@ test("the View panel holds the filters, and the menu how to use", async ({ page 
   const cursor = (locator: import("@playwright/test").Locator) =>
     locator.evaluate((el) => getComputedStyle(el).cursor);
   await page.getByRole("button", { name: /^View:/ }).click();
-  expect(await cursor(page.getByRole("button", { name: "Release dates", exact: true }))).toBe(
-    "pointer",
-  );
+  expect(await cursor(page.getByRole("button", { name: "Release", exact: true }))).toBe("pointer");
   expect(await cursor(page.locator('button[aria-label="Iron Man"]'))).toBe("pointer");
 });
 
 test("the command palette runs commands and opens works from the keyboard", async ({ page }) => {
-  await page.goto("./");
+  await page.goto("./?view=map");
   await expect(page.locator('button[aria-label="Iron Man"]')).toBeVisible();
   await page.keyboard.press("ControlOrMeta+k");
   const input = page.getByPlaceholder("Type a command or a title");
@@ -293,7 +293,7 @@ test("the command palette runs commands and opens works from the keyboard", asyn
 
   // A command, by a word in either language.
   await page.keyboard.type("release");
-  await expect(page.getByRole("option").first()).toContainText("Show: Release dates");
+  await expect(page.getByRole("option").first()).toContainText("Order: Release");
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/mode=release/);
 
@@ -317,7 +317,7 @@ test("the command palette runs commands and opens works from the keyboard", asyn
 test("only one menu or dialog is open at a time, over a quiet map", async ({ page }) => {
   // Narrower than the top bar's 1280px: the View panel.
   await page.setViewportSize({ width: 1200, height: 800 });
-  await page.goto("./");
+  await page.goto("./?view=map");
   await page.getByRole("button", { name: /^View:/ }).click();
   const panel = page.locator("[data-slot=popover-content]");
   await expect(panel).toBeVisible();
@@ -332,13 +332,19 @@ test("only one menu or dialog is open at a time, over a quiet map", async ({ pag
 
 test("on the widest screens the View controls line the top", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("./");
-  const views = page.getByRole("group", { name: "Show" });
-  await views.getByRole("button", { name: "List", exact: true }).click();
+  await page.goto("./?view=map");
+  // Where to look, then, for the works, how: the layout and the order.
+  await page.getByRole("group", { name: "Layout" }).getByRole("button", { name: "List" }).click();
   await expect(page).toHaveURL(/view=list/);
-  // The list's order appears for it alone.
   await page.getByRole("group", { name: "Order" }).getByRole("button", { name: "Release" }).click();
   await expect(page).toHaveURL(/mode=release/);
+  // The characters drop what bears only on works; the works come back as
+  // they were left, the list in release order.
+  const views = page.getByRole("group", { name: "Show" });
+  await views.getByRole("button", { name: "Characters", exact: true }).click();
+  await expect(page.getByRole("group", { name: "Order" })).toHaveCount(0);
+  await views.getByRole("button", { name: "Works", exact: true }).click();
+  await expect(page).toHaveURL(/view=list.*mode=release|mode=release.*view=list/);
   // The filters open from a button of their own (marked: the map opens on
   // the MCU alone).
   await page.getByRole("button", { name: "Filter (filtered)" }).click();
