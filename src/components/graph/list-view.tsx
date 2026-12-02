@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { FRANCHISE_META, isUpcoming, type Franchise, type WorkNode } from "@/data/works";
 import type { Grouping } from "@/lib/graph/groups";
 import { timelineYear, type ViewMode } from "@/lib/graph/layout";
-import { listSections } from "@/lib/graph/list";
+import { listSections, runKey } from "@/lib/graph/list";
 import type { WorkGraph } from "@/lib/graph/relations";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -248,11 +248,11 @@ function runsOf(works: WorkNode[], mode: ViewMode): Run[] {
       const year = timelineYear(work, mode);
       run = { key: `year:${year}`, kind: "year", year, works: [work] };
     } else if (work.phase !== undefined) {
-      run = { key: `phase:${work.phase}`, kind: "phase", phase: work.phase, works: [work] };
+      run = { key: runKey(work), kind: "phase", phase: work.phase, works: [work] };
     } else {
       const { franchise } = work;
       run = {
-        key: `franchise:${franchise}`,
+        key: runKey(work),
         kind: "franchise",
         franchise,
         dot: FRANCHISE_META[franchise].colorClass,
