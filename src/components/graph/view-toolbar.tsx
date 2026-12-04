@@ -2,13 +2,11 @@ import { ListFilter } from "lucide-react";
 
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useI18n } from "@/lib/i18n";
-import { useNodeArt } from "@/lib/node-art";
 import { useOverlay } from "@/lib/overlay";
 import { cn } from "@/lib/utils";
 
 import { FilterDot, FilterSection, PILL_CLASS, Segmented } from "./filter-controls";
 import {
-  ARTS,
   isFiltered,
   isWorksDisplay,
   LAYOUTS,
@@ -36,7 +34,6 @@ export function ViewToolbar({
 }: ViewControlsProps) {
   const { t } = useI18n();
   const view = viewOf(display);
-  const [art, setArt] = useNodeArt();
   const [open, setOpen] = useOverlay("view");
   const filtered = isFiltered(media, grouping);
 
@@ -66,14 +63,6 @@ export function ViewToolbar({
             value={mode}
             onChange={onModeChange}
             options={ordersFor(display).map((o) => ({ ...o, label: t[o.label] }))}
-          />
-          <Segmented
-            inline
-            compact
-            label={t.nodeArt}
-            value={art}
-            onChange={setArt}
-            options={ARTS.map((a) => ({ ...a, label: t[a.label] }))}
           />
           <Popover open={open} onOpenChange={setOpen}>
             <PopoverTrigger
