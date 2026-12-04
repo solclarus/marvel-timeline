@@ -23,7 +23,6 @@ export interface Character extends CreditKey {
 }
 
 export type Team = "avengers" | "guardians" | "spider-man" | "street" | "shield";
-export const TEAMS: Team[] = ["avengers", "guardians", "spider-man", "street", "shield"];
 
 export const CHARACTERS: Character[] = [
   // The Avengers and those around them.

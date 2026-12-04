@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 
 import { PLACES, placeLabel, SPOTS } from "@/data/locations";
 import { useI18n } from "@/lib/i18n";
@@ -21,12 +21,23 @@ export default function HomeGlobe({
   selectedId,
   picked,
   onPick,
+  onReady,
 }: {
   size: number;
   selectedId: string | null;
   picked: string | null;
   onPick: (key: string) => void;
+  // Once its first frame is painted.
+  onReady?: () => void;
 }) {
+  useEffect(() => {
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => onReady?.());
+    });
+    return () => cancelAnimationFrame(frame);
+    // Once, on mount.
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const { locale } = useI18n();
   const own = selectedId ? PLACES[selectedId] : undefined;
   const ownKeys = useMemo(

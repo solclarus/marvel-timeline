@@ -1,14 +1,13 @@
 // The figures on home: how far through what's out, phase by phase, year by
-// year and franchise by franchise.
+// year, and every work as a cell.
 
 import { useMemo } from "react";
 
 import { FRANCHISE_META, isUpcoming, WORKS, type WorkNode } from "@/data/works";
 import { useI18n } from "@/lib/i18n";
-import { type Progress, type Tally } from "@/lib/progress";
+import type { Progress, Tally } from "@/lib/progress";
 import { cn } from "@/lib/utils";
 
-import { ROWS } from "./shared";
 import { share } from "./shared";
 
 // How far through what's out: a ring of light round the share, its degree
@@ -82,7 +81,8 @@ function Readout({ label, value }: { label: string; value: string }) {
   );
 }
 
-// The MCU phase by phase, as short columns of light.
+// The MCU phase by phase, as short columns of light, each its number
+// beneath (the figures on hover).
 export function PhaseBars({ phases }: { phases: Progress["phases"] }) {
   const { t } = useI18n();
   return (
@@ -96,6 +96,7 @@ export function PhaseBars({ phases }: { phases: Progress["phases"] }) {
           key={p.phase}
           className="flex flex-col items-center gap-1"
           aria-label={`${t.phase(p.phase)}: ${t.worksOf(p.watched, p.total)}`}
+          title={`${t.phase(p.phase)}: ${t.worksOf(p.watched, p.total)}`}
         >
           <span
             aria-hidden
@@ -110,7 +111,7 @@ export function PhaseBars({ phases }: { phases: Progress["phases"] }) {
             aria-hidden
             className="font-mono text-[0.625rem] text-muted-foreground tabular-nums"
           >
-            {p.phase} · {p.watched}/{p.total}
+            {p.phase}
           </span>
         </li>
       ))}
@@ -179,34 +180,68 @@ export function YearBars({ watched }: { watched: ReadonlySet<string> }) {
   );
 }
 
-// Every franchise: a name, a thin bar and the figure, one line each.
-export function FranchiseList({ franchises }: { franchises: Progress["franchises"] }) {
-  const { t, franchiseLabel } = useI18n();
+// Every work as a cell, franchise by franchise in their colors and each
+// in release order: lit once watched, faint until then, hollow while it's
+// still to come. A franchise's name shows on its cells' hover and in the
+// key below.
+const BY_FRANCHISE = (Object.keys(FRANCHISE_META) as Array<keyof typeof FRANCHISE_META>)
+  .map((franchise) => ({
+    franchise,
+    works: WORKS.filter((w) => w.franchise === franchise).sort((a, b) =>
+      a.releaseDate.localeCompare(b.releaseDate),
+    ),
+  }))
+  .filter((group) => group.works.length > 0);
+
+export function WorkCells({
+  watched,
+  onOpen,
+}: {
+  watched: ReadonlySet<string>;
+  onOpen: (id: string) => void;
+}) {
+  const { titleOf, franchiseLabel } = useI18n();
   return (
-    <ul className={cn(ROWS, "gap-y-1.5")}>
-      {franchises.map((f) => (
-        <li
-          key={f.franchise}
-          className="grid w-full shrink-0 grid-cols-[minmax(0,8rem)_1fr_auto] items-center gap-x-3 text-[0.6875rem]"
-        >
-          <span className="flex min-w-0 items-center gap-1.5">
+    <div className="flex flex-col gap-2">
+      <ol className="grid grid-cols-[repeat(auto-fill,minmax(0.625rem,1fr))] gap-0.5">
+        {BY_FRANCHISE.flatMap(({ franchise, works }) =>
+          works.map((work) => {
+            const seen = watched.has(work.id);
+            const coming = isUpcoming(work);
+            return (
+              <li key={work.id} className="aspect-square">
+                <button
+                  type="button"
+                  tabIndex={-1}
+                  aria-hidden
+                  title={`${franchiseLabel(franchise)} · ${titleOf(work)}`}
+                  onClick={() => onOpen(work.id)}
+                  className={cn(
+                    "block size-full rounded-xs transition-[opacity,transform] hover:scale-125 hover:opacity-100",
+                    coming
+                      ? "border border-dashed border-tint/30"
+                      : cn(
+                          FRANCHISE_META[franchise].colorClass,
+                          seen ? "ring-1 ring-foreground/80" : "opacity-25",
+                        ),
+                  )}
+                />
+              </li>
+            );
+          }),
+        )}
+      </ol>
+      <ul className="flex flex-wrap gap-x-2.5 gap-y-0.5 text-[0.625rem] text-muted-foreground">
+        {BY_FRANCHISE.map(({ franchise }) => (
+          <li key={franchise} className="flex items-center gap-1">
             <span
-              className={`size-1.5 shrink-0 rounded-full ${FRANCHISE_META[f.franchise].colorClass}`}
               aria-hidden
+              className={`size-1.5 rounded-full ${FRANCHISE_META[franchise].colorClass}`}
             />
-            <span className="truncate">{franchiseLabel(f.franchise)}</span>
-          </span>
-          <span aria-hidden className="h-1 overflow-hidden rounded-full bg-marquee/15">
-            <span
-              className="block h-full rounded-full bg-marquee shadow-[0_0_6px_var(--marquee)]"
-              style={{ width: `${share(f) * 100}%` }}
-            />
-          </span>
-          <span className="text-right font-mono text-muted-foreground tabular-nums">
-            {t.worksOf(f.watched, f.total)}
-          </span>
-        </li>
-      ))}
-    </ul>
+            {franchiseLabel(franchise)}
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
