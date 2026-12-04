@@ -1,12 +1,10 @@
 // Home's pictures in a row: posters for what's coming, what's next and
-// what was watched last, faces for the characters most seen, and routes
-// as rings of how far through each the viewer is.
+// what was watched last, and routes as rings of how far through each the
+// viewer is.
 
 import { Check } from "lucide-react";
 import { useMemo } from "react";
 
-import { APPEARANCES } from "@/data/appearances";
-import { CHARACTERS } from "@/data/characters";
 import { ROUTES } from "@/data/routes";
 import { isUpcoming, type WorkNode } from "@/data/works";
 import { WORK_BY_ID, WORK_GRAPHS } from "@/lib/graph/relations";
@@ -17,7 +15,6 @@ import { daysUntil } from "@/lib/release-date";
 import { cn } from "@/lib/utils";
 import { useWatched } from "@/lib/watched";
 
-import { Portrait } from "../portrait";
 import { Poster } from "../poster";
 import { FOCUS } from "./shared";
 
@@ -117,47 +114,6 @@ export function Recent({
         </li>
       ))}
     </ol>
-  );
-}
-
-// The characters in the most works, with how many.
-const REGULARS = CHARACTERS.map((character) => {
-  const { main = [], cameo = [] } = APPEARANCES[character.id] ?? {};
-  return { character, works: main.length + cameo.length };
-})
-  .sort((a, b) => b.works - a.works)
-  .slice(0, 8);
-
-export function Regulars({ onOpen }: { onOpen: (id: string) => void }) {
-  const { t, locale } = useI18n();
-  return (
-    <ul className="grid grid-cols-4 gap-2">
-      {REGULARS.map(({ character, works }) => {
-        const name = locale === "ja" ? character.nameJa : character.name;
-        return (
-          <li key={character.id} className="min-w-0">
-            <button
-              type="button"
-              onClick={() => onOpen(character.id)}
-              aria-label={`${name}: ${t.routeCount(works)}`}
-              title={name}
-              className={cn("group relative flex w-full justify-center rounded-full", FOCUS)}
-            >
-              <Portrait
-                character={character}
-                className="size-11 transition-shadow group-hover:shadow-[0_0_12px_-2px_var(--marquee)]"
-              />
-              <span
-                aria-hidden
-                className="absolute -right-0.5 -bottom-0.5 rounded-full bg-background px-1 font-mono text-[0.625rem] text-marquee tabular-nums ring-1 ring-marquee/40"
-              >
-                {works}
-              </span>
-            </button>
-          </li>
-        );
-      })}
-    </ul>
   );
 }
 
