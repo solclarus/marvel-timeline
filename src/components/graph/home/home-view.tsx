@@ -125,7 +125,7 @@ export function HomeView({
           <section aria-label={t.homeJourney} className="relative z-10 flex flex-col gap-1.5">
             <div className="flex items-baseline gap-2 font-mono text-xs">
               <Milestone className="size-3.5 self-center text-marquee" aria-hidden />
-              <h2 className="text-marquee">{t.homeJourney}</h2>
+              <h2 className="shrink-0 whitespace-nowrap text-marquee">{t.homeJourney}</h2>
               <span className="min-w-0 truncate text-muted-foreground tabular-nums">
                 {t.homeRailCount(Math.min(index + 1, RECOMMENDED.length), RECOMMENDED.length)}
                 {next && ` · ${titleOf(next)}`}

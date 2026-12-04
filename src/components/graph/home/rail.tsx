@@ -52,7 +52,7 @@ export function Rail({ index, watched }: { index: number; watched: ReadonlySet<s
           </div>
           {/* The order goes back and forth between phases: each is named
               where it first comes. */}
-          <span className="truncate font-mono text-[0.625rem] text-muted-foreground">
+          <span className="truncate font-mono text-[0.6875rem] text-muted-foreground">
             {phase > 0 && first.get(phase) === works[0].at && (
               <>
                 <span className="2xl:hidden">{phase}</span>

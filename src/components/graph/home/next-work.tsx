@@ -89,7 +89,7 @@ export function NextWork({
             className="flex shrink-0 items-center gap-1 text-muted-foreground"
           >
             <GitMerge className="size-3.5" aria-label={t.homeBuildsOn} />
-            {buildsOn.length === 0 && <span className="text-[0.6875rem]">–</span>}
+            {buildsOn.length === 0 && <span className="text-[0.6875rem]">{t.homeNoPrereq}</span>}
           </span>
           {buildsOn.length > 0 && (
             <ul className="flex min-w-0 gap-1 overflow-hidden">
@@ -108,10 +108,10 @@ export function NextWork({
           {leadsTo > 0 && (
             <span
               title={t.homeLeadsTo(leadsTo)}
-              className="flex shrink-0 items-center gap-1 font-mono text-[0.6875rem] text-muted-foreground tabular-nums"
+              className="flex shrink-0 items-center gap-1 text-[0.6875rem] text-muted-foreground tabular-nums"
             >
-              <GitFork className="size-3.5 rotate-180" aria-label={t.homeLeadsTo(leadsTo)} />
-              {leadsTo}
+              <GitFork className="size-3.5 rotate-180" aria-hidden />
+              {t.homeLeadsShort(leadsTo)}
             </span>
           )}
           {cast.length > 0 && (
@@ -226,7 +226,7 @@ export function UpNext({
             onOpen={onOpen}
             className={cn("w-full", isUpcoming(work) && "opacity-50")}
           />
-          <span className="font-mono text-[0.625rem] text-muted-foreground tabular-nums">
+          <span className="font-mono text-[0.6875rem] text-muted-foreground tabular-nums">
             {/* Its place in the order, counted as the scale above counts:
                 the data's own numbers leave room between, as 32.5. */}
             {String(index + 2 + i).padStart(2, "0")}
