@@ -29,11 +29,6 @@ function GitHubMark({ className }: { className?: string }) {
   );
 }
 
-// What the site is, where its data comes from, what it leaves off, and who
-// owns what: the name and icon, the required TMDB notice, a way to support
-// it, and as fine print the unofficial-fan-project disclaimer and the
-// license. Opened from the
-// settings menu; there are no other pages.
 export function AboutDialog({
   open,
   onOpenChange,
@@ -82,7 +77,6 @@ export function AboutDialog({
                 <img
                   src={`${import.meta.env.BASE_URL}tmdb-logo.svg`}
                   alt="TMDB"
-                  // Its size before it loads, so it holds its place.
                   width={273}
                   height={36}
                   className="h-3 w-auto"
@@ -124,8 +118,6 @@ export function AboutDialog({
             </a>
           </Section>
 
-          {/* The fine print: who owns what, and what the license covers, with
-              the source a link away. */}
           <footer className="space-y-2 pt-5 text-xs/relaxed text-muted-foreground">
             <h3 className="sr-only">{t.aboutRights}</h3>
             <p>{t.aboutRightsBody}</p>
@@ -150,8 +142,6 @@ export function AboutDialog({
 
 const REASONS: OffMapReason[] = ["unlinked", "undated", "unconfirmed", "extra"];
 
-// The works left off the map, folded away until asked for, grouped by what
-// keeps them off; each says what would bring it in.
 function OffMapList() {
   const { t, locale } = useI18n();
   const [open, setOpen] = useState(false);

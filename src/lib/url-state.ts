@@ -100,7 +100,6 @@ export function parseUrlState(search: string): UrlState {
   };
 }
 
-// The filter with `medium` switched on, so a work of that kind shows.
 export function withMedium(media: MediaFilter, medium: Medium | undefined): MediaFilter {
   if (!medium || media.includes(medium)) return media;
   return MEDIA.filter((m) => m === medium || media.includes(m));

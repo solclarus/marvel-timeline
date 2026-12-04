@@ -72,7 +72,6 @@ export function useSelectionFit({
         if (!wrapper) return;
         const viewport = { width: wrapper.clientWidth, height: wrapper.clientHeight };
         const phone = viewport.width < 640;
-        // Wide screens show the card as a sidebar on the left.
         const sidebar = viewport.width >= BREAKPOINTS.lg;
         const { min, max } = scale[phone ? "phone" : "desktop"];
         // Floating across the top, the card covers what its own height does

@@ -17,7 +17,6 @@ export function characterImageUrl(stored: string) {
   return `${WIKI_IMAGES}${path}/revision/latest/scale-to-width-down/160?cb=${cacheKey}`;
 }
 
-// Initials from their name, before any slash ("Tony Stark" → TS).
 function initials(character: Character) {
   return character.name
     .split("/")[0]
@@ -28,13 +27,7 @@ function initials(character: Character) {
     .join("");
 }
 
-// A character's face: their picture from the Marvel Database, else the
-// photo of the actor who plays them most, in a circle ringed in their
-// Earth's color; a pulse while it loads; their initials when there's
-// neither or both fail. Decorative: their name is always beside it. The parent sets the size.
 export function Portrait({ character, className }: { character: Character; className?: string }) {
-  // The character's own picture from the Marvel Database, else their
-  // actor's photo from TMDB; the next when one fails.
   const sources = [
     CHARACTER_IMAGES[character.id] && characterImageUrl(CHARACTER_IMAGES[character.id]),
     PORTRAITS[character.id] && `https://image.tmdb.org/t/p/w185${PORTRAITS[character.id]}`,
@@ -51,7 +44,6 @@ export function Portrait({ character, className }: { character: Character; class
         className,
       )}
     >
-      {/* Initials only when there's no picture; a pulse while one loads. */}
       {source
         ? !loaded && <Skeleton className="absolute inset-0 rounded-none" />
         : initials(character)}

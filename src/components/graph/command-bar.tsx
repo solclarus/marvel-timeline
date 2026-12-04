@@ -34,13 +34,6 @@ interface Props {
   onGroupByChange: (by: GroupBy) => void;
 }
 
-// Every map-wide control, three in all: search (the command palette), the
-// view (which screen, the order, posters or titles), and the menu (the
-// viewer's own card; filters and lines; settings and About), each a button
-// of its own. On a phone they sit in a row at the bottom, within thumb
-// reach; on wide screens in a column at the top right, clear of the sidebar
-// card; widest, the view controls along the top and the other two at its
-// right end.
 export function CommandBar({
   selectedId,
   display,
@@ -59,7 +52,6 @@ export function CommandBar({
 }: Props) {
   const { t } = useI18n();
   const [aboutOpen, setAboutOpen] = useOverlay("about");
-  // Search is the command palette's: works, characters and commands alike.
   const search = (
     <Button
       variant="ghost"
@@ -113,11 +105,8 @@ export function CommandBar({
     </>
   );
 
-  // Widest: the view controls laid out along the top, beside search.
   if (wider) {
     return (
-      // A bar along the top: the view controls on the left, search and the
-      // menu on the right; the card sits below it.
       <div className="pointer-events-none fixed inset-x-4 top-4 z-40 flex items-start justify-between gap-3">
         <FabBar from="top" className="pointer-events-auto">
           <ViewToolbar

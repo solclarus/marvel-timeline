@@ -1,7 +1,3 @@
-// Home's pictures in a row: posters for what's coming, what's next and
-// what was watched last, and routes as rings of how far through each the
-// viewer is.
-
 import { Check } from "lucide-react";
 import { useMemo } from "react";
 
@@ -18,8 +14,6 @@ import { useWatched } from "@/lib/watched";
 import { Poster } from "../poster";
 import { FOCUS } from "./shared";
 
-// A poster to pick, its title on hover: marked once watched, faint while
-// it's still to come, with a figure over its foot where one says more.
 export function PosterTile({
   work,
   seen = false,
@@ -62,7 +56,6 @@ export function PosterTile({
   );
 }
 
-// What's coming, soonest first, as posters with how long to wait.
 export function Coming({ onOpen }: { onOpen: (id: string) => void }) {
   const { t } = useI18n();
   const works = useMemo(() => comingSoon(4), []);
@@ -93,7 +86,6 @@ export function Coming({ onOpen }: { onOpen: (id: string) => void }) {
   );
 }
 
-// The works marked watched last, newest first, as a row of posters.
 export function Recent({
   watched,
   onOpen,
@@ -119,7 +111,6 @@ export function Recent({
   );
 }
 
-// A ring of how far through something the viewer is.
 export function Ring({ share, size = 28 }: { share: number; size?: number }) {
   const r = size / 2 - 3;
   const length = 2 * Math.PI * r;
@@ -149,8 +140,6 @@ export function Ring({ share, size = 28 }: { share: number; size?: number }) {
   );
 }
 
-// Short themed paths, each a ring of how far through it the viewer is and
-// its name; picking one opens it as the card.
 export function RouteRows({ onPick }: { onPick: (id: string) => void }) {
   const { t, locale } = useI18n();
   const watched = useWatched();

@@ -5,9 +5,6 @@ import { canvasSize, type GraphLayout, type Point, type ViewMode } from "./metri
 import { sagaOf, WORK_BY_ID, type Saga } from "./relations";
 import { releaseMonth, timelineYear } from "./timeline-layout";
 
-// The cards and bands drawn behind the map: franchise/Earth cards, MCU saga
-// frames and phase bands, and the timelines' decade bands and months.
-
 // Decade bands step through the hologram's cool lights, teal (oldest)
 // through cyan and blue to magenta (newest), so the backdrop itself reads
 // as time moving down. Each band is one flat, soft color; `step` runs 0..1
@@ -78,7 +75,6 @@ export function computeGroupCards(
   });
 }
 
-// The card under a point given in canvas percentages, if any.
 export function groupCardAt<T extends { left: number; top: number; width: number; height: number }>(
   cards: T[],
   point: Point,

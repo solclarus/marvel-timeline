@@ -58,20 +58,15 @@ interface Props {
   onClose: () => void;
   onBack: () => void;
   onTogglePanel: (panel: WorkPanel) => void;
-  // A work picked from the card's list.
   onPick: (id: string) => void;
-  // How much shows (a bar, down to the poster's height, or everything),
-  // and a step smaller or larger.
   size: CardSize;
   onResize: (step: -1 | 1) => void;
-  // A character picked from a work's card.
   onCharacter: (id: string) => void;
 }
 
 // Soft and a little springy, so the card floats in rather than snapping.
 const FLOAT = { type: "spring", stiffness: 200, damping: 24, mass: 1 } as const;
 
-// A card's contents settle in one after another.
 const CONTENTS: Variants = {
   hidden: {},
   shown: { transition: { staggerChildren: 0.06, delayChildren: 0.05 } },
@@ -81,9 +76,6 @@ const ITEM: Variants = {
   shown: { opacity: 1, y: 0, transition: FLOAT },
 };
 
-// The card at the top: the selected work, or a route. A work's card folds
-// out what to watch first; a route's lists its works. Picking from either
-// list moves the card to that work, and ‹ steps back.
 export function DetailPanel({
   view,
   previous,
@@ -98,7 +90,6 @@ export function DetailPanel({
 }: Props) {
   const { t, titleOf, locale } = useI18n();
   const wide = useWide();
-  // Small: a bar. Medium: what it is and what to do, as tall as its poster.
   const compact = size === "small";
   const brief = size === "medium";
   const work = view?.kind === "work" ? WORK_BY_ID.get(view.id) : undefined;
@@ -131,7 +122,6 @@ export function DetailPanel({
       : view?.kind === "work" && view.panel === "before"
         ? steps
         : null;
-  // Or a work's characters, as rows of their own.
   const cast =
     work && view?.kind === "work" && view.panel === "cast" ? charactersIn(work.id) : null;
   const cardKey = view ? (view.kind === "progress" ? view.kind : `${view.kind}:${view.id}`) : "";
@@ -152,7 +142,6 @@ export function DetailPanel({
         </span>
       )}
       {progress && !compact && <ShareProgress progress={progress} />}
-      {/* A step smaller, a step larger: bar, poster's height, everything. */}
       <button
         type="button"
         onClick={() => onResize(-1)}
@@ -190,8 +179,6 @@ export function DetailPanel({
         {view && (work || route || character || progress) && (
           <m.div
             key="detail-panel"
-            // It comes in from where it lives: the left edge as a sidebar,
-            // the top as a floating card.
             initial={wide ? { x: -24, opacity: 0 } : { y: -16, scale: 0.96 }}
             animate={wide ? { x: 0, opacity: 1 } : { y: 0, scale: 1 }}
             exit={{
@@ -203,7 +190,6 @@ export function DetailPanel({
             data-compact={compact || undefined}
             className="pointer-events-auto relative flex max-h-[calc(100dvh-8.5rem)] flex-col px-4 py-3 data-compact:py-2 sm:max-h-[calc(100dvh-10rem)] lg:max-h-[calc(100dvh-2rem)] lg:px-5 lg:py-4 xl:max-h-[calc(100dvh-6rem)]"
           >
-            {/* The surface fades in on its own. */}
             <m.div
               aria-hidden
               initial={{ opacity: 0 }}
@@ -334,7 +320,6 @@ export function DetailPanel({
   );
 }
 
-// The poster blurred to a wash of its colors, crossfading as the work changes.
 function PosterWash({ work }: { work: WorkNode }) {
   return (
     <AnimatePresence initial={false}>
@@ -347,7 +332,6 @@ function PosterWash({ work }: { work: WorkNode }) {
         transition={{ duration: 0.5, ease: "easeOut" }}
       >
         {work.poster ? (
-          // The poster blown up and blurred into a field of its colors…
           <img
             src={posterUrl(work, "w154")}
             alt=""
@@ -361,8 +345,6 @@ function PosterWash({ work }: { work: WorkNode }) {
             )}
           />
         )}
-        {/* …brightest at the top, by the poster and title, settling into the
-            card toward its foot so the facts and lists read cleanly. */}
         <div className="absolute inset-0 bg-linear-to-b from-card/10 via-card/60 to-card/95" />
       </m.div>
     </AnimatePresence>
@@ -403,7 +385,6 @@ function WorkHeader({
           >
             {titleOf(work)}
           </span>
-          {/* The original title under the Japanese one. */}
           {locale === "ja" && work.titleJa !== work.title && (
             <span className="mt-0.5 block truncate text-xs text-muted-foreground">
               {work.title}
@@ -411,8 +392,6 @@ function WorkHeader({
           )}
         </m.span>
       </span>
-      {/* What it is, in small labels over their values. On phones it spans
-          the card under the poster; wider, it sits beside it. */}
       <m.dl
         variants={ITEM}
         className={cn(
@@ -450,7 +429,6 @@ function WorkHeader({
         <Fact icon={CalendarDays} label={upcoming ? t.factComing : t.factReleased}>
           <span className={cn("flex flex-col tabular-nums", upcoming && "text-marquee")}>
             {formatRelease(work, locale)}
-            {/* How long to wait, for a date known to the day: its own line. */}
             {days !== null && days >= 0 && (
               <span className="text-xs whitespace-nowrap">
                 {days === 0 ? t.outToday : t.inDays(days)}
@@ -468,9 +446,6 @@ function WorkHeader({
         )}
         <Streaming work={work} />
       </m.dl>
-      {/* What the viewer can do with it, along the card's foot: what to watch
-          first and who's in it on the left, folding out like tabs; watched
-          on the right. */}
       <m.div
         variants={ITEM}
         className="col-span-2 flex items-center justify-between gap-3 border-t border-tint/10 pt-3"
@@ -482,7 +457,6 @@ function WorkHeader({
   );
 }
 
-// What to watch first and who's in it, folding out like tabs.
 function WorkTabs({
   work,
   before,
@@ -549,8 +523,6 @@ function WorkTabs({
   );
 }
 
-// The card at its poster's height: the poster, what it is in a line, and
-// what to do with it. Its facts and lists are the whole card's.
 function WorkBrief({
   work,
   before,
@@ -604,9 +576,6 @@ function WorkBrief({
   );
 }
 
-// Where it streams by subscription in Japan (in either language), linking to
-// TMDB's page of every way to watch it there. The data comes from JustWatch,
-// credited in About.
 function Streaming({ work }: { work: WorkNode }) {
   const { t } = useI18n();
   const here = PROVIDERS[work.id]?.JP;
@@ -635,7 +604,6 @@ function Streaming({ work }: { work: WorkNode }) {
   );
 }
 
-// A small label over its value.
 function Fact({
   icon: Icon,
   label,
@@ -698,19 +666,14 @@ function RouteHeader({ route }: { route: (typeof ROUTES)[number] }) {
   );
 }
 
-// A work in a card's list, with a word on how it belongs there.
 interface CardItem {
   work: WorkNode;
   note?: string;
 }
 
-// The fold-out buttons along a work card's foot.
 const TAB =
   "group inline-flex h-8 items-center gap-1.5 rounded-full border border-tint/10 bg-tint/5 pr-2.5 pl-3 text-sm whitespace-nowrap text-foreground/85 transition-colors hover:border-tint/20 hover:bg-tint/10 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none aria-expanded:border-marquee/40 aria-expanded:bg-marquee/10";
 
-// A work's characters as rows, credited first and cameos after, like the
-// works in a list: each with their Earth and how many works they're in;
-// picking one opens their card.
 function CastList({
   cast,
   label,
@@ -803,7 +766,6 @@ function CharacterHeader({ character, count }: { character: Character; count: nu
             {t.stanLee}
           </m.span>
         )}
-        {/* Where they crossed to, on screen. */}
         {crossings.map((crossing) => (
           <m.span
             key={crossing.to}
@@ -822,7 +784,6 @@ function CharacterHeader({ character, count }: { character: Character; count: nu
   );
 }
 
-// A card's list in watch order; picking a work moves the card to it.
 function CardList({
   items,
   label,
@@ -835,7 +796,6 @@ function CardList({
   label: string;
   heading?: string;
   showTotal: boolean;
-  // Offer to mark (or unmark) the whole list.
   bulk?: boolean;
   onPick: (id: string) => void;
 }) {

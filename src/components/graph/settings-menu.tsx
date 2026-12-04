@@ -31,7 +31,6 @@ interface Props {
   side: "top" | "left";
 }
 
-// What each of the map's line styles means.
 const EDGE_LEGEND: Array<{ style: EdgeKind; label: MessageKey; detail?: MessageKey }> = [
   { style: "prerequisite", label: "linePrerequisite", detail: "linePrerequisiteDetail" },
   { style: "reference", label: "lineReference", detail: "lineReferenceDetail" },
@@ -57,11 +56,6 @@ function LineSample({ style }: { style: EdgeKind }) {
 
 type Page = "menu" | "help" | "settings";
 
-// The bar's last button: a short menu. Watching opens the viewer's own
-// card; how to use the app (the views, what the lines mean, routes to try,
-// tips) and its settings (language) open as pages in the same panel,
-// so the map stays in view (‹ goes back); About opens a dialog. What's shown
-// and the filters live in the View panel.
 export function SettingsMenu({ onAbout, onProgressOpen, onRouteOpen, side }: Props) {
   const { t, locale, setLocale } = useI18n();
   const [art, setArt] = useNodeArt();
@@ -198,7 +192,6 @@ export function SettingsMenu({ onAbout, onProgressOpen, onRouteOpen, side }: Pro
   );
 }
 
-// A titled run of menu rows.
 function MenuGroup({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col">
@@ -208,8 +201,6 @@ function MenuGroup({ label, children }: { label: string; children: React.ReactNo
   );
 }
 
-// One row of the menu: where it leads, a dot when it's on (a filter), and ›
-// when it opens a page of its own.
 function MenuLink({
   icon: Icon,
   label,
@@ -242,7 +233,6 @@ function MenuLink({
   );
 }
 
-// A page's title, with ‹ back to the menu.
 function PageHeader({ title, onBack }: { title: string; onBack: () => void }) {
   const { t } = useI18n();
   return (

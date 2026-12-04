@@ -1,6 +1,3 @@
-// The figures on home: how far through what's out, phase by phase, year by
-// year, and every work as a cell.
-
 import { useMemo } from "react";
 
 import { FRANCHISE_META, isUpcoming, WORKS, type WorkNode } from "@/data/works";
@@ -10,8 +7,6 @@ import { cn } from "@/lib/utils";
 
 import { share } from "./shared";
 
-// How far through what's out: a ring of light round the share, its degree
-// ticks turning slowly, with the figures beside it.
 export function Gauge({ works, minutes }: { works: Tally; minutes: Tally }) {
   const { t } = useI18n();
   const size = 92;
@@ -74,7 +69,6 @@ export function Gauge({ works, minutes }: { works: Tally; minutes: Tally }) {
 
 function Readout({ label, value }: { label: string; value: string }) {
   return (
-    // Side by side where the column's wide enough, else the label above.
     <div className="flex flex-col xl:flex-row xl:items-baseline xl:gap-2">
       <dt className="shrink-0 text-[0.6875rem] text-muted-foreground xl:w-24">{label}</dt>
       <dd className="font-mono text-sm font-medium whitespace-nowrap tabular-nums">{value}</dd>
@@ -82,8 +76,6 @@ function Readout({ label, value }: { label: string; value: string }) {
   );
 }
 
-// The MCU phase by phase, as short columns of light, three to a row: each
-// with its name and how many of how many inside.
 export function PhaseBars({ phases }: { phases: Progress["phases"] }) {
   const { t } = useI18n();
   return (
@@ -114,8 +106,6 @@ export function PhaseBars({ phases }: { phases: Progress["phases"] }) {
   );
 }
 
-// Works out each year, a column per year: lit as far as watched, what's
-// still to come left hollow.
 export function YearBars({ watched }: { watched: ReadonlySet<string> }) {
   const { t } = useI18n();
   const years = useMemo(() => {
@@ -175,10 +165,6 @@ export function YearBars({ watched }: { watched: ReadonlySet<string> }) {
   );
 }
 
-// Every work as a cell, franchise by franchise in their colors and each
-// in release order: lit once watched, faint until then, hollow while it's
-// still to come. A franchise's name shows on its cells' hover and in the
-// key below.
 const BY_FRANCHISE = (Object.keys(FRANCHISE_META) as Array<keyof typeof FRANCHISE_META>)
   .map((franchise) => ({
     franchise,

@@ -13,7 +13,6 @@ import { GROUPS, isWorkVisible, type Grouping } from "./groups";
 
 export type FocusMode = "chain" | "immediate";
 
-// The MCU's sagas, each a run of phases.
 export type Saga = "infinity" | "multiverse" | "mutant";
 export const SAGAS: readonly Saga[] = ["infinity", "multiverse", "mutant"];
 export function sagaOf(phase: number): Saga {
@@ -159,7 +158,6 @@ const graphCache = new Map<string, WorkGraph>([
   ["movie", WORK_GRAPHS.movies],
 ]);
 
-// The graph for a media filter, built once per mix.
 export function graphForMedia(media: MediaFilter): WorkGraph {
   const key = media.join(",");
   let graph = graphCache.get(key);
@@ -189,7 +187,6 @@ export function graphForView(media: MediaFilter, grouping: Grouping): WorkGraph 
   return graph;
 }
 
-// The full graph, for code that doesn't depend on the media filter.
 export const INCOMING = WORK_GRAPHS.all.incoming;
 export const GLOBAL_STEP = WORK_GRAPHS.all.step;
 
@@ -251,7 +248,6 @@ export function computeEdgeVisibility(
   return { hasIncoming, hasOutgoing };
 }
 
-// The first row of each saga.
 export function sagaStartSteps(graph: WorkGraph): Map<Saga, number> {
   const starts = new Map<Saga, number>();
   for (const work of graph.works) {

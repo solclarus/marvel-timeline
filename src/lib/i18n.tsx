@@ -183,7 +183,6 @@ const en = {
   charactersIn: (title: string) => `The characters in ${title}`,
   character: "Character",
   cameo: "Cameo",
-  // Stan Lee, in our world.
   excelsior: "Excelsior!",
   stanLee:
     "Co-creator of many of Marvel's heroes, here in the real world. He turns up in a cameo in almost every work.",

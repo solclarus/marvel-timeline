@@ -6,14 +6,12 @@
 export interface Credit {
   actor: string;
   character: string;
-  // The actor's photo on TMDB, if it has one.
   profile?: string;
   // Where the credit comes in the cast list, 0 first.
   order?: number;
 }
 
 export interface CreditNames {
-  // Each name in the credit, without its notes.
   names: string[];
   // Credited only as "(uncredited)": a cameo.
   uncredited: boolean;
@@ -46,7 +44,6 @@ export interface CreditKey {
 
 export type Appearance = "main" | "cameo";
 
-// The credits in a cast that are this character (archive footage aside).
 export function creditsOf(cast: Credit[], key: CreditKey): Credit[] {
   return cast.filter((credit) => {
     if (!key.actors.includes(credit.actor)) return false;

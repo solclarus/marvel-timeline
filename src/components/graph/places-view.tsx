@@ -16,10 +16,8 @@ import { SpaceMap } from "./space-map";
 import { WorkRow } from "./work-row";
 
 interface Props {
-  // The work whose card is open, if any.
   selectedId: string | null;
   onSelect: (id: string) => void;
-  // The card is showing over the top (or beside, as a sidebar).
   cardShown: boolean;
 }
 
@@ -28,8 +26,6 @@ interface Props {
 const MIDDLE = middleOf(SPOTS);
 const HOME: GlobeView = { lat: MIDDLE.lat - 20, lon: MIDDLE.lon };
 
-// Beside the globe on a computer: every place, the busiest first; every
-// world in space, likewise; and every work with a place, in release order.
 const BY_WORKS = <T extends { works: string[] }>(list: T[]) =>
   [...list].sort((a, b) => b.works.length - a.works.length);
 const EARTH_INDEX = BY_WORKS(SPOTS);
@@ -41,12 +37,6 @@ const PLACED_WORKS = [...new Set([...Object.keys(PLACES), ...SPACE.flatMap((s) =
 // Each side list's width: narrower between the sidebar and the top bar.
 const SIDE = { lg: 240, xl: 288 };
 
-// Where the works' stories take place, on one globe: a pin for every
-// place, the same place in several works one pin; or, a scale up, the
-// worlds in space, Earth among them. With a work's card open,
-// its places stand out, named, and the globe turns to them. Picking a pin
-// lists the works set there; picking one opens its card. Each turns the
-// globe to bring it to the middle; dragging turns it too.
 export function PlacesView({ selectedId, onSelect, cardShown }: Props) {
   const { t, titleOf, locale } = useI18n();
   const wide = useWide();
@@ -62,12 +52,10 @@ export function PlacesView({ selectedId, onSelect, cardShown }: Props) {
     setLastSelected(selectedId);
     if (selectedId) setScale(mostlyOff ? "space" : "earth");
   }
-  // A picked place on Earth, or a world off it.
   const spot = SPOTS.find((s) => s.key === picked) ?? null;
   const world = SPACE.find((s) => s.key === picked && s.key !== EARTH) ?? null;
   const shown = spot ?? world;
 
-  // The selected work's places, if it has any.
   const own = selectedId ? PLACES[selectedId] : undefined;
   const ownKeys = useMemo(
     () =>
@@ -79,7 +67,6 @@ export function PlacesView({ selectedId, onSelect, cardShown }: Props) {
     [own, selectedId],
   );
 
-  // Where to face: a picked pin, else the selected work's places, else all.
   const target = useMemo<GlobeView>(() => {
     if (spot) return { lat: spot.lat, lon: spot.lon };
     if (own) return middleOf(own);
@@ -144,7 +131,6 @@ export function PlacesView({ selectedId, onSelect, cardShown }: Props) {
             marked={ownKeys}
             picked={picked}
             onPick={(key) => {
-              // Earth: down to its places on the globe.
               if (key === EARTH) {
                 setPicked(null);
                 setScale("earth");
@@ -156,7 +142,6 @@ export function PlacesView({ selectedId, onSelect, cardShown }: Props) {
         )}
       </div>
 
-      {/* Earth, or the worlds in space. */}
       <div className="absolute top-4 left-1/2 z-20 -translate-x-1/2 lg:top-auto lg:bottom-6">
         <Segmented
           inline
@@ -173,14 +158,10 @@ export function PlacesView({ selectedId, onSelect, cardShown }: Props) {
         />
       </div>
 
-      {/* A line on what to do, until something's picked. */}
       {!shown && !selectedId && scale === "earth" && (
         <Hint className="lg:bottom-20">{t.placesHint}</Hint>
       )}
 
-      {/* On a computer, beside the globe: every work with a place on the
-          left (the card's side, so it gives way to the card), every place
-          on the right, where a picked one lists its works. */}
       {wide && !cardShown && (
         <SideList
           side="left"
@@ -270,8 +251,6 @@ export function PlacesView({ selectedId, onSelect, cardShown }: Props) {
         </SideList>
       )}
 
-      {/* A picked place: its works, to open (on a computer, in the list
-          on the right). */}
       {shown && !wide && (
         <section
           aria-label={
@@ -334,8 +313,6 @@ export function PlacesView({ selectedId, onSelect, cardShown }: Props) {
 const SIDE_ROW =
   "flex w-full items-center gap-2 rounded-item px-1.5 py-1 text-left text-xs transition-colors hover:bg-tint/8 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none";
 
-// A list along one side of the globe, the full height between the bars,
-// scrolling on its own.
 function SideList({
   side,
   width,

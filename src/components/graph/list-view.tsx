@@ -21,15 +21,10 @@ interface Props {
   // Highlighted works (a selection and its relatives), or null.
   activeSet: Set<string> | null;
   onSelect: (id: string) => void;
-  // The card is showing over the list's top (a work or a route).
   cardShown: boolean;
-  // Open already picking works to mark watched (from home).
   startSelecting?: boolean;
 }
 
-// The map as a scrolling list: every work in the view mode's order, split
-// by saga or decade, in as many columns as the screen has room for. Picking one highlights its
-// relatives in place, the way the map does.
 export function ListView({
   mode,
   grouping,
@@ -93,7 +88,6 @@ export function ListView({
     window.addEventListener("keydown", handleKeyDown, { capture: true });
     return () => window.removeEventListener("keydown", handleKeyDown, { capture: true });
   });
-  // A selection made elsewhere (search, the card's list) scrolls into view.
   useEffect(() => {
     if (!selectedId) return;
     const row = document.getElementById(`list-${selectedId}`);
@@ -111,15 +105,12 @@ export function ListView({
         // The same on both sides: clear of the controls' column on the right
         // where there is one (lg), and of nothing once they line the top (xl).
         "h-dvh overflow-y-auto overscroll-contain hud-ground px-3 transition-[padding] duration-200 sm:px-6 lg:px-28 xl:pr-6",
-        // Room below the last row for the command bar (and the selection bar).
         selecting ? "pb-44 lg:pb-24" : "pb-28 lg:pb-8",
         // Under the card, or beside it where it's a sidebar; on wide
         // screens, below the search at the top right too.
         cardShown ? "pt-36 sm:pt-44 lg:pt-20 lg:pl-136" : "pt-4 lg:pt-20 xl:pl-6",
       )}
     >
-      {/* As many columns as the room allows: one on a phone or beside the
-          card, two or three on a wide screen. Rows read across, in order. */}
       <div className="@container mx-auto flex w-full max-w-7xl flex-col gap-6">
         <div className="-mb-3 flex justify-end px-1">
           <button
@@ -196,7 +187,6 @@ export function ListView({
   );
 }
 
-// While picking: every work in a section that's out, or none of them.
 function SelectAll({
   works,
   picked,
