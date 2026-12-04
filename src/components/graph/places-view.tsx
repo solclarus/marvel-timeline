@@ -9,6 +9,7 @@ import { useWide, useWider } from "@/lib/use-wide";
 import { ICON_BUTTON } from "./card-buttons";
 import { Segmented } from "./filter-controls";
 import { Globe, middleOf, type GlobeView } from "./globe";
+import { Hint } from "./hint";
 import { SpaceMap } from "./space-map";
 import { WorkRow } from "./work-row";
 
@@ -20,8 +21,13 @@ interface Props {
   cardShown: boolean;
 }
 
-// Facing the places' middle.
-const HOME: GlobeView = middleOf(SPOTS);
+// Facing the places' middle, from a little below it: their middle lies far
+// north, and straight at it the globe reads as seen from above.
+const MIDDLE = middleOf(SPOTS);
+const HOME: GlobeView = { lat: MIDDLE.lat - 20, lon: MIDDLE.lon };
+
+// The places with the most works set there, for a way in before any pin.
+const BUSIEST = [...SPOTS].sort((a, b) => b.works.length - a.works.length).slice(0, 12);
 
 // Where the works' stories take place, on one globe: a pin for every
 // place, the same place in several works one pin; or, a scale up, the
@@ -151,6 +157,42 @@ export function PlacesView({ selectedId, onSelect, cardShown }: Props) {
           ]}
         />
       </div>
+
+      {/* Nothing picked yet: the busiest places, to start from (on a
+          computer, where there's room beside the globe), and a line on
+          what to do. */}
+      {!shown && !selectedId && scale === "earth" && (
+        <>
+          <section
+            aria-label={t.placesIndex}
+            className="absolute right-28 bottom-6 z-20 hidden max-h-[45dvh] w-72 flex-col gap-2 rounded-surface hud-glass p-3 lg:flex"
+          >
+            <h2 className="flex items-center gap-2 text-xs text-muted-foreground">
+              <MapPin className="size-3.5 text-marquee" aria-hidden />
+              {t.placesIndex}
+            </h2>
+            <ol className="flex min-h-0 flex-col overflow-y-auto overscroll-contain">
+              {BUSIEST.map((s) => (
+                <li key={s.key}>
+                  <button
+                    type="button"
+                    onClick={() => setPicked(s.key)}
+                    className="flex w-full items-center gap-2 rounded-item px-1.5 py-1 text-left text-xs transition-colors hover:bg-tint/8 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none"
+                  >
+                    <span className="min-w-0 flex-1 truncate">
+                      {placeLabel(s, locale === "ja")}
+                    </span>
+                    <span className="shrink-0 font-mono text-muted-foreground tabular-nums">
+                      {t.routeCount(s.works.length)}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ol>
+          </section>
+          <Hint className="lg:bottom-20">{t.placesHint}</Hint>
+        </>
+      )}
 
       {/* A picked place: its works, to open. */}
       {shown && (

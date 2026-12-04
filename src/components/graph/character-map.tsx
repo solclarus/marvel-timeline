@@ -18,6 +18,7 @@ import { motionMs } from "@/lib/motion";
 import { useWide, useWider } from "@/lib/use-wide";
 import { cn } from "@/lib/utils";
 
+import { Hint } from "./hint";
 import { Portrait } from "./portrait";
 import { ZoomFab } from "./zoom-fab";
 
@@ -80,18 +81,24 @@ export function CharacterMap({ currentId, onPick, cardShown }: Props) {
   const x = room.left + (width - CANVAS.width * scale) / 2;
   const y = room.top + (height - CANVAS.height * scale) / 2;
   const minZoom = scale * 0.8;
+  // It opens on the MCU's Earth, filling the height, close enough to read
+  // its names; fitting shows the whole diagram.
+  const home = CIRCLE_BY_EARTH.get("616")!;
+  const openScale = Math.min(0.85, Math.max(scale, height / (home.r * 2.1)));
+  const openX = room.left + width / 2 - home.x * openScale;
+  const openY = room.top + height / 2 - home.y * openScale;
   // The scale shown, in whole percent: set only when that changes, so a
   // zoom doesn't redraw every icon on every frame.
-  const [zoom, setZoom] = useState(scale);
+  const [zoom, setZoom] = useState(openScale);
 
   return (
     <main aria-label={t.displayCharacters} className="h-dvh overflow-hidden hud-ground">
       <TransformWrapper
         // Refit when the card comes or goes.
         key={`${cardShown}-${wide}-${wider}`}
-        initialScale={scale}
-        initialPositionX={x}
-        initialPositionY={y}
+        initialScale={openScale}
+        initialPositionX={openX}
+        initialPositionY={openY}
         minScale={minZoom}
         maxScale={MAX_ZOOM}
         onTransform={(_ref, state) => setZoom(Math.round(state.scale * 100) / 100)}
@@ -223,6 +230,8 @@ export function CharacterMap({ currentId, onPick, cardShown }: Props) {
               onZoomOut={() => utils.zoomOut(0.25, motionMs(200))}
               onFit={() => utils.setTransform(x, y, scale, motionMs(200))}
             />
+            {/* The first move, until a card's open. */}
+            {!cardShown && <Hint>{t.charactersHint}</Hint>}
           </>
         )}
       </TransformWrapper>
