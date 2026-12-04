@@ -82,45 +82,35 @@ function Readout({ label, value }: { label: string; value: string }) {
   );
 }
 
-// The MCU phase by phase, as short columns of light: each its number
-// inside, how many of how many beneath.
+// The MCU phase by phase, as short columns of light, three to a row: each
+// with its name and how many of how many inside.
 export function PhaseBars({ phases }: { phases: Progress["phases"] }) {
   const { t } = useI18n();
   return (
-    <ol
-      aria-label={t.byPhase}
-      className="grid grid-flow-col gap-1.5"
-      style={{ gridAutoColumns: "minmax(0, 1fr)" }}
-    >
-      {phases.map((p) => (
-        <li
-          key={p.phase}
-          className="flex flex-col items-center gap-1"
-          aria-label={`${t.phase(p.phase)}: ${t.worksOf(p.watched, p.total)}`}
-          title={`${t.phase(p.phase)}: ${t.worksOf(p.watched, p.total)}`}
-        >
-          {/* The phase's number inside its column, the figures beneath. */}
-          <span
-            aria-hidden
-            className="relative flex h-7 w-full items-end overflow-hidden rounded-xs bg-marquee/10"
-          >
+    <div className="flex flex-col gap-1.5">
+      <p className="text-[0.6875rem] text-muted-foreground">{t.byPhase}</p>
+      <ol className="grid grid-cols-3 gap-x-1.5 gap-y-2">
+        {phases.map((p) => (
+          <li key={p.phase} aria-label={`${t.phase(p.phase)}: ${t.worksOf(p.watched, p.total)}`}>
             <span
-              className="w-full bg-marquee shadow-[0_0_8px_var(--marquee)] transition-[height] duration-700"
-              style={{ height: `${share(p) * 100}%` }}
-            />
-            <span className="absolute inset-0 flex items-center justify-center font-mono text-xs font-medium text-foreground [text-shadow:0_0_4px_rgb(0_0_0/0.9)]">
-              {p.phase}
+              aria-hidden
+              className="relative flex h-9 w-full items-end overflow-hidden rounded-xs bg-marquee/10"
+            >
+              <span
+                className="w-full bg-marquee shadow-[0_0_8px_var(--marquee)] transition-[height] duration-700"
+                style={{ height: `${share(p) * 100}%` }}
+              />
+              <span className="absolute inset-0 flex flex-col items-center justify-center text-[0.6875rem]/tight whitespace-nowrap text-foreground [text-shadow:0_0_4px_rgb(0_0_0/0.9)]">
+                <span className="font-medium">{t.phase(p.phase)}</span>
+                <span className="font-mono tabular-nums">
+                  {p.watched}/{p.total}
+                </span>
+              </span>
             </span>
-          </span>
-          <span
-            aria-hidden
-            className="font-mono text-[0.6875rem] whitespace-nowrap text-muted-foreground tabular-nums"
-          >
-            {p.watched}/{p.total}
-          </span>
-        </li>
-      ))}
-    </ol>
+          </li>
+        ))}
+      </ol>
+    </div>
   );
 }
 

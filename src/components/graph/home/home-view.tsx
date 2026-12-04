@@ -91,7 +91,13 @@ export function HomeView({
             icon={Play}
             title={t.homeNext}
             actions={[{ label: t.homeMarkMany, onClick: onMarkInList }]}
+            className="order-1 lg:order-0"
           >
+            {/* Where it falls in the order: on a computer the scale above
+                the map says so. */}
+            <p className="-mt-1 font-mono text-xs text-muted-foreground tabular-nums lg:hidden">
+              {t.homeRailCount(Math.min(index + 1, RECOMMENDED.length), RECOMMENDED.length)}
+            </p>
             {next ? (
               <NextWork work={next} onOpen={onOpenWork} onOpenCharacter={onOpenCharacter} />
             ) : (
@@ -103,25 +109,33 @@ export function HomeView({
             icon={ChartColumnBig}
             title={t.progress}
             actions={[{ label: t.homeDetails, onClick: onOpenProgress }]}
+            className="order-3 lg:order-0"
           >
             <Gauge works={progress.works} minutes={progress.minutes} />
             <PhaseBars phases={progress.phases} />
           </Widget>
-          <Widget icon={Check} title={t.homeRecent}>
+          <Widget
+            icon={Check}
+            title={t.homeRecent}
+            // A phone leaves it out: what was just watched is remembered.
+            className="hidden lg:flex"
+          >
             <Recent watched={watched} onOpen={onOpenWork} />
           </Widget>
           <Widget
             icon={RouteIcon}
             title={t.routes}
             // On a short screen they give way: search and the menu list them too.
-            className="lg:[@media(max-height:860px)]:hidden"
+            className="order-4 lg:order-0 lg:[@media(max-height:860px)]:hidden"
           >
             <RouteRows onPick={onOpenRoute} />
           </Widget>
         </Column>
 
-        {/* The middle: the map and the globe beneath the order's scale. */}
-        <m.div variants={ITEM} className="relative flex min-h-0 flex-col gap-6 lg:-mb-5">
+        {/* The middle: the map and the globe beneath the order's scale (a
+            computer's alone: the scale's too fine on a phone, and the next
+            work says where it falls). */}
+        <m.div variants={ITEM} className="relative hidden min-h-0 flex-col gap-6 lg:-mb-5 lg:flex">
           <section aria-label={t.homeJourney} className="relative z-10 flex flex-col gap-1.5">
             <div className="flex items-baseline gap-2 font-mono text-xs">
               <Milestone className="size-3.5 self-center text-marquee" aria-hidden />
@@ -155,13 +169,13 @@ export function HomeView({
 
         {/* Right, the universe's: what's coming, every work, and the years. */}
         <Column>
-          <Widget icon={CalendarClock} title={t.upcoming}>
+          <Widget icon={CalendarClock} title={t.upcoming} className="order-2 lg:order-0">
             <Coming onOpen={onOpenWork} />
           </Widget>
           <Widget
             icon={LayoutGrid}
             title={t.homeAllWorks(progress.works.total, WORKS.length - progress.works.total)}
-            // On a phone, home keeps to what's next and how far through.
+            // A computer's alone: on a phone, home keeps to what matters there.
             className="hidden lg:flex"
           >
             <WorkCells watched={watched} onOpen={onOpenWork} />
@@ -184,7 +198,12 @@ export function HomeView({
   );
 }
 
-// One side of home: its readouts, one under another.
+// One side of home: its readouts, one under another. Below a computer's
+// columns it steps aside, so its readouts take their own phone order.
 function Column({ children }: { children: React.ReactNode }) {
-  return <div className="flex min-h-0 flex-col gap-7 lg:gap-5 lg:overflow-hidden">{children}</div>;
+  return (
+    <div className="contents lg:flex lg:min-h-0 lg:flex-col lg:gap-5 lg:overflow-hidden">
+      {children}
+    </div>
+  );
 }
