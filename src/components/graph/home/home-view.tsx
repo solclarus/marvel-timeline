@@ -9,7 +9,6 @@ import {
   Milestone,
   Play,
   Route as RouteIcon,
-  Users,
 } from "lucide-react";
 import * as m from "motion/react-m";
 import { useMemo } from "react";
@@ -24,7 +23,7 @@ import { useWatched } from "@/lib/watched";
 
 import type { DisplayTarget } from "../views";
 import { Horizon } from "./horizon";
-import { Coming, Recent, Regulars, RouteRows } from "./lists";
+import { Coming, Recent, RouteRows } from "./lists";
 import { MiniMap } from "./mini-map";
 import { CaughtUp, NextWork, UpNext } from "./next-work";
 import { Rail } from "./rail";
@@ -51,8 +50,7 @@ interface Props {
 // horizon, the whole order as a scale across the top. The readouts stand
 // either side, clear of them, mostly as pictures: on the left the viewer's
 // own (what to watch, how far through, what they watched last, routes); on
-// the right the universe's (what's coming, every work, the years, the faces
-// seen most). Each leads into its view. On a phone they stack, the map and
+// the right the universe's (what's coming, every work, the years). Each leads into its view. On a phone they stack, the map and
 // the globe as blocks of their own.
 export function HomeView({
   selectedId,
@@ -155,8 +153,7 @@ export function HomeView({
           </button>
         </m.div>
 
-        {/* Right, the universe's: what's coming, every work, the years,
-            and the faces seen most. */}
+        {/* Right, the universe's: what's coming, every work, and the years. */}
         <Column label={t.homeUniverse}>
           <Widget icon={CalendarClock} title={t.upcoming}>
             <Coming onOpen={onOpenWork} />
@@ -167,6 +164,8 @@ export function HomeView({
           <Widget
             icon={History}
             title={t.homeYears}
+            // The column's last: it takes the height left.
+            className="lg:min-h-28 lg:flex-1 lg:shrink"
             actions={[
               { label: t.modeRelease, onClick: () => onExplore("works", "release") },
               { label: t.modeChronology, onClick: () => onExplore("works", "chronology") },
@@ -174,24 +173,16 @@ export function HomeView({
           >
             <YearBars watched={watched} />
           </Widget>
-          <Widget
-            icon={Users}
-            title={t.homeRegulars}
-            actions={[{ label: t.displayCharacters, onClick: () => onExplore("characters") }]}
-          >
-            <Regulars onOpen={onOpenCharacter} />
-          </Widget>
         </Column>
       </m.div>
     </main>
   );
 }
 
-// One side of home, its readouts under a quiet label: whose they are.
+// One side of home, named for screen readers only: whose readouts they are.
 function Column({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <section aria-label={label} className="flex min-h-0 flex-col gap-7 lg:gap-5 lg:overflow-hidden">
-      <p className="font-mono text-[0.625rem] tracking-widest text-muted-foreground/70">{label}</p>
       {children}
     </section>
   );
