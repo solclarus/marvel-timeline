@@ -10,7 +10,7 @@ _For all titles. Always._
 
 An unofficial, fan-made interactive map of Marvel viewing order across the MCU, Netflix's Defenders Saga, Fox X-Men, the pre-MCU films Deadpool & Wolverine brings back, legacy Spider-Man, the SSU, and the Spider-Verse films. Pick a work to see what it builds on. A work outside the MCU is on the map only when it ties into it; About lists the works left off.
 
-Static SPA built with Vite + React. Live at https://solclarus.github.io/marvel-timeline/.
+Static SPA built with Vite + React. Live at https://tva.solclarus.me/.
 
 ## Using the map
 
@@ -45,6 +45,8 @@ The view is kept in the URL (`work`, `view`, `list` (including `list=progress`),
 pnpm install
 pnpm dev
 ```
+
+Hosted as an assets-only Cloudflare Worker (`cloudflare.config.ts`), deployed with Cloudflare's `cf` CLI. CI deploys main once its checks pass (`CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets); `pnpm run deploy` does the same by hand after `cf auth login`. The old GitHub Pages address forwards there, query and all, so links shared before the move still open.
 
 ## Data
 
