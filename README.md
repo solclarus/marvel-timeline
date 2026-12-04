@@ -46,7 +46,7 @@ pnpm install
 pnpm dev
 ```
 
-Hosted as an assets-only Cloudflare Worker (`cloudflare.config.ts`), deployed with Cloudflare's `cf` CLI. CI deploys main once its checks pass (`CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets); `pnpm run deploy` does the same by hand after `cf auth login`. The old GitHub Pages address forwards there, query and all, so links shared before the move still open.
+Hosted as an assets-only Cloudflare Worker (`cloudflare.config.ts`), deployed with Cloudflare's `cf` CLI. CI deploys main once its checks pass (`CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets); `pnpm run deploy` does the same by hand after `cf auth login`. The old GitHub Pages address, solclarus.github.io/marvel-timeline, forwards there, query and all, from the `marvel-timeline` repository that holds only that page, so links shared before the move still open.
 
 ## Data
 
@@ -102,7 +102,7 @@ What a work builds on is only certain once it's out, so a release is worth a pas
 
 Tailwind classes are kept canonical (`better-tailwindcss/enforce-canonical-classes` in `.oxlintrc.json`, e.g. `bg-white/[0.05]` → `bg-white/5`). A pre-commit hook (simple-git-hooks + lint-staged) fixes and formats staged files; `pnpm install` sets it up.
 
-CI (`.github/workflows/ci.yml`) runs format, lint, typecheck, unit tests, build, and the Playwright tests (including an axe check of each main screen, in both themes, against WCAG 2.1 A and AA) on every push and PR, and deploys `main` to GitHub Pages once both pass — also every Monday (and on demand), so streaming stays current. Locally, `PLAYWRIGHT_CHANNEL=chrome pnpm test:e2e` uses an installed Chrome instead of downloading one.
+CI (`.github/workflows/ci.yml`) runs format, lint, typecheck, unit tests, build, and the Playwright tests (including an axe check of each main screen, in both themes, against WCAG 2.1 A and AA) on every push and PR, and deploys `main` to Cloudflare once both pass — also every Monday (and on demand), so streaming stays current. Locally, `PLAYWRIGHT_CHANNEL=chrome pnpm test:e2e` uses an installed Chrome instead of downloading one.
 
 ## License & credits
 
