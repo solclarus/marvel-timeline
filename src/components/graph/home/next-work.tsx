@@ -203,7 +203,7 @@ export function CaughtUp() {
 }
 
 // The few after the next one, as posters numbered by their place in the
-// order.
+// order (1, 2, 3…, as the scale across the top counts).
 export function UpNext({
   index,
   watched,
@@ -218,7 +218,7 @@ export function UpNext({
   if (works.length === 0) return null;
   return (
     <ol aria-label={t.homeThen} className="grid grid-cols-6 gap-1.5">
-      {works.map((work) => (
+      {works.map((work, i) => (
         <li key={work.id} className="flex flex-col items-center gap-1">
           <PosterTile
             work={work}
@@ -227,7 +227,9 @@ export function UpNext({
             className={cn("w-full", isUpcoming(work) && "opacity-50")}
           />
           <span className="font-mono text-[0.625rem] text-muted-foreground tabular-nums">
-            {String(work.recommendedOrder).padStart(2, "0")}
+            {/* Its place in the order, counted as the scale above counts:
+                the data's own numbers leave room between, as 32.5. */}
+            {String(index + 2 + i).padStart(2, "0")}
           </span>
         </li>
       ))}
