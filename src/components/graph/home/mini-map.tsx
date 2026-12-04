@@ -14,7 +14,6 @@ import { graphForView } from "@/lib/graph/relations";
 import { useI18n } from "@/lib/i18n";
 import { motionMs } from "@/lib/motion";
 import { useSize } from "@/lib/use-size";
-import { useWide } from "@/lib/use-wide";
 import { cn } from "@/lib/utils";
 
 import { Poster } from "../poster";
@@ -50,7 +49,7 @@ const MAP_MASK = {
 } as const;
 
 // The connections map, as the map draws it, to move about in: drag to pan,
-// the wheel or a pinch to zoom (on a phone, two fingers). Posters and lines, watched ones lit, the
+// the wheel or a pinch to zoom. Posters and lines, watched ones lit, the
 // open card's work marked; a poster opens its card. It opens where the map
 // itself does, at the Avengers.
 export function MiniMap({
@@ -67,7 +66,6 @@ export function MiniMap({
   const ref = useRef<HTMLDivElement>(null);
   const size = useSize(ref);
   const transform = useRef<ReactZoomPanPinchRef | null>(null);
-  const wide = useWide();
   // The open card's work and those just before and after it.
   const related = new Set(
     selectedId
@@ -112,7 +110,8 @@ export function MiniMap({
       onPointerDownCapture={(event) => {
         pressed.current = { x: event.clientX, y: event.clientY };
       }}
-      className="relative h-80 w-full shrink-0 touch-pan-y lg:absolute lg:-inset-x-6 lg:top-10 lg:bottom-[36%] lg:size-auto lg:cursor-grab lg:touch-none lg:active:cursor-grabbing xl:-inset-x-8"
+      // A computer's alone: on a phone the bar's Works shows the map.
+      className="absolute -inset-x-6 top-10 bottom-[36%] hidden cursor-grab touch-none active:cursor-grabbing lg:block xl:-inset-x-8"
     >
       {size.width > 0 && (
         <TransformWrapper
@@ -128,9 +127,6 @@ export function MiniMap({
           centerOnInit={false}
           doubleClick={{ disabled: true }}
           wheel={{ step: 0.04 }}
-          // On a phone one finger scrolls the page past it; two pinch and
-          // move it.
-          panning={{ disabled: !wide }}
         >
           <TransformComponent wrapperClass="!size-full" contentClass="!items-start">
             <div className="relative" style={{ width: canvas.width, height: canvas.height }}>

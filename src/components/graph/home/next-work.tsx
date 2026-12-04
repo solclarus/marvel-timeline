@@ -217,7 +217,7 @@ export function UpNext({
   const works = RECOMMENDED.slice(index + 1, index + 7);
   if (works.length === 0) return null;
   return (
-    <ol aria-label={t.homeThen} className="grid grid-cols-6 gap-1.5">
+    <ol aria-label={t.homeThen} className="grid max-w-md grid-cols-6 gap-1.5 lg:max-w-none">
       {works.map((work, i) => (
         <li key={work.id} className="flex flex-col items-center gap-1">
           <PosterTile

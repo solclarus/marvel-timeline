@@ -161,6 +161,8 @@ export function HomeView({
           <Widget
             icon={LayoutGrid}
             title={t.homeAllWorks(progress.works.total, WORKS.length - progress.works.total)}
+            // On a phone, home keeps to what's next and how far through.
+            className="hidden lg:flex"
           >
             <WorkCells watched={watched} onOpen={onOpenWork} />
           </Widget>
@@ -168,7 +170,7 @@ export function HomeView({
             icon={History}
             title={t.homeYears}
             // The column's last: it takes the height left.
-            className="lg:min-h-28 lg:flex-1 lg:shrink"
+            className="hidden lg:flex lg:min-h-28 lg:flex-1 lg:shrink"
             actions={[
               { label: t.modeRelease, onClick: () => onExplore("works", "release") },
               { label: t.modeChronology, onClick: () => onExplore("works", "chronology") },

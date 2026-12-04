@@ -67,7 +67,9 @@ export function Coming({ onOpen }: { onOpen: (id: string) => void }) {
   const { t } = useI18n();
   const works = useMemo(() => comingSoon(4), []);
   return (
-    <ol className="grid grid-cols-4 gap-2">
+    // Below a computer's columns, as wide as a phone's at most, so a tablet's
+    // width doesn't blow the posters up.
+    <ol className="grid max-w-md grid-cols-4 gap-2 lg:max-w-none">
       {works.map((work) => {
         const days = daysUntil(work);
         return (
@@ -107,7 +109,7 @@ export function Recent({
   if (recent.length === 0)
     return <p className="text-xs text-muted-foreground">{t.homeRecentNone}</p>;
   return (
-    <ol className="grid grid-cols-8 gap-1">
+    <ol className="grid max-w-md grid-cols-8 gap-1 lg:max-w-none">
       {recent.map((work) => (
         <li key={work.id}>
           <PosterTile work={work} onOpen={onOpen} className="w-full" />
