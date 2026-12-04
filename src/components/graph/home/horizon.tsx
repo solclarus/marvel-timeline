@@ -3,7 +3,6 @@
 import { ChevronRight, Earth, X } from "lucide-react";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 
-import { Skeleton } from "@/components/ui/skeleton";
 import { placeLabel, SPOTS } from "@/data/locations";
 import { holdBoot } from "@/lib/boot";
 import { WORK_BY_ID } from "@/lib/graph/relations";
@@ -60,7 +59,7 @@ export function Horizon({
           className="pointer-events-auto absolute bottom-0 translate-y-[22%]"
           style={{ width: size, height: size }}
         >
-          <Suspense fallback={<Skeleton className="size-full rounded-full" />}>
+          <Suspense fallback={null}>
             <HomeGlobe
               size={size}
               selectedId={selectedId}
