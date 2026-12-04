@@ -46,16 +46,12 @@ interface Item {
   work?: WorkNode;
   // On now (a current setting): marked in the light.
   current?: boolean;
-  // Extra words it answers to, in both languages.
   keywords?: string;
   run: () => void;
 }
 
 const normalize = (text: string) => text.normalize("NFKC").toLowerCase();
 
-// The one search, and every command: Cmd/Ctrl+K, "/" or the search button
-// opens it. Typing narrows works, characters and commands; ↑ ↓ pick, Enter
-// runs, Escape closes.
 export function CommandPalette(props: Props) {
   const { t, titleOf, locale, setLocale } = useI18n();
   const [art, setArt] = useNodeArt();

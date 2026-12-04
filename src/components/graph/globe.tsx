@@ -199,12 +199,10 @@ export function Globe({
   target: GlobeView;
   onPin: (key: string) => void;
   size: number;
-  // Holds the globe still, as while something's selected.
   still?: boolean;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const pinsRef = useRef<HTMLDivElement>(null);
-  // Where it faces now, changed by dragging and turning.
   const facing = useRef<GlobeView>({ ...target });
   const [drawn, setDrawn] = useState(false);
   // While the app boots it holds the boot screen until it's drawn, so it
@@ -222,12 +220,10 @@ export function Globe({
     renderer: WebGLRenderer;
     camera: PerspectiveCamera;
     globe: Group;
-    // The far side and the near side.
     meshes: { far: Mesh; near: Mesh };
     render: () => void;
   } | null>(null);
 
-  // The scene, once per size.
   useEffect(() => {
     const canvas = canvasRef.current!;
     const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
@@ -263,7 +259,6 @@ export function Globe({
       for (const element of elements.reverse()) {
         const point = toVector(Number(element.dataset.lat), Number(element.dataset.lon));
         point.applyMatrix4(globe.matrixWorld);
-        // Facing the camera: on the near side.
         const near = point.dot(camera.position.clone().sub(point)) > 0.05;
         const screen = point.clone().project(camera);
         const x = ((screen.x + 1) / 2) * size;
@@ -295,7 +290,6 @@ export function Globe({
     };
   }, [size]);
 
-  // The hologram's light on each side.
   useEffect(() => {
     const current = scene.current;
     if (!current) return;
@@ -306,13 +300,11 @@ export function Globe({
     current.render();
   }, [size]);
 
-  // Pins moved, added or restyled: place them.
   useEffect(() => scene.current?.render(), [pins]);
 
   // While it's alive: the light sweeps and flickers, and the globe turns
   // slowly eastward, but while it's held still, dragged, or turning to a
   // place.
-  // Still when motion is reduced.
   const busyUntil = useRef(0);
   const stillRef = useRef(still);
   useEffect(() => {
@@ -484,7 +476,6 @@ function Hud({ size, radius }: { size: number; radius: number }) {
   };
   return (
     <>
-      {/* The projector's light, pooled under the globe. */}
       <div
         aria-hidden
         className="pointer-events-none absolute -translate-x-1/2 rounded-[50%] bg-[radial-gradient(closest-side,currentColor,transparent)] opacity-25 blur-[2px]"

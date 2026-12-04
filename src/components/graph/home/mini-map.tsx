@@ -1,5 +1,3 @@
-// The connections map drawn small in the middle of home.
-
 import { useEffect, useMemo, useRef } from "react";
 import {
   TransformComponent,
@@ -34,13 +32,10 @@ const mapLayout = () => {
 // own.
 const MAP_SCALE = 0.45;
 
-// Where the opening work sits, top to bottom: the middle.
 const MAP_FOCUS_Y = 0.5;
 
 const AVENGERS = WORKS.find((w) => w.thread === "avengers");
 
-// The map fades out toward its edges, under the readouts either side, the
-// scale above and the globe below.
 const MAP_MASK = {
   maskImage:
     "linear-gradient(to right, transparent, black 8%, black 92%, transparent), linear-gradient(to bottom, transparent, black 8%, black 80%, transparent)",
@@ -48,10 +43,6 @@ const MAP_MASK = {
   WebkitMaskComposite: "source-in",
 } as const;
 
-// The connections map, as the map draws it, to move about in: drag to pan,
-// the wheel or a pinch to zoom. Posters and lines, watched ones lit, the
-// open card's work marked; a poster opens its card. It opens where the map
-// itself does, at the Avengers.
 export function MiniMap({
   watched,
   selectedId,
@@ -66,7 +57,6 @@ export function MiniMap({
   const ref = useRef<HTMLDivElement>(null);
   const size = useSize(ref);
   const transform = useRef<ReactZoomPanPinchRef | null>(null);
-  // The open card's work and those just before and after it.
   const related = new Set(
     selectedId
       ? [
@@ -84,7 +74,6 @@ export function MiniMap({
     return point && pointToPx(point, canvas);
   };
   const opening = (AVENGERS && at(AVENGERS.id)) || { x: canvas.width / 2, y: canvas.height / 2 };
-  // A card opened anywhere on home brings its work to the middle.
   useEffect(() => {
     const ref = transform.current;
     const point = selectedId ? layout.positions.get(selectedId) : undefined;

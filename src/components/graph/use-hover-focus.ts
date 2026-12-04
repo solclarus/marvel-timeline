@@ -26,7 +26,6 @@ export function useHoverFocus({
   selectedId: string | null;
   workHover: boolean;
   layoutKey: string;
-  // Called when a label is pinned, e.g. to clear the selection.
   onPin: () => void;
 }) {
   // `pending` keeps where the pointer entered, for the hover chip.

@@ -1,0 +1,51 @@
+# CLAUDE.md
+
+TVA — a static Vite + React 19 SPA mapping Marvel viewing order. README.md is the spec: what every screen does, and how the data is kept. Read the part for what you're changing.
+
+## Commands
+
+- `pnpm dev` — dev server.
+- `pnpm exec tsc` — typecheck (`pnpm build` runs it before `vite build`).
+- `pnpm test` — vitest (unit tests sit next to the code, `*.test.ts`; data rules are checked in `src/data/*.test.ts`).
+- `pnpm lint` / `pnpm format` — oxlint / oxfmt. The pre-commit hook runs both on staged files; `pnpm fix` fixes what it can.
+- `pnpm test:e2e e2e/<spec>.e2e.ts` — Playwright against a fresh production build.
+- `pnpm run deploy` — build and deploy with `cf` (Cloudflare's CLI, not wrangler) to tva.solclarus.me; CI does this from main.
+- TMDB scripts (`check:*`, `fetch:*`) read `TMDB_TOKEN` from `.env.local`; generated files in `src/data/` are never edited by hand (see README → Data).
+
+## Checking a change
+
+Per change: `pnpm exec tsc` and `pnpm test`. E2E only for the screen touched, one spec at a time:
+
+| Touched                                                       | Spec                                                                      |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| home (`components/graph/home/`)                               | `e2e/home.e2e.ts`                                                         |
+| map, filters, zoom, view controls                             | `e2e/map.e2e.ts`                                                          |
+| the card (`detail-panel.tsx`, `use-card.ts`), watched, routes | `e2e/watch-first.e2e.ts`, `e2e/card-list.e2e.ts`, `e2e/card.phone.e2e.ts` |
+| list view                                                     | `e2e/list.phone.e2e.ts`, `e2e/watch-first.e2e.ts -g several`              |
+| characters, places, globe, space                              | `e2e/characters.e2e.ts`                                                   |
+| language switch                                               | `e2e/i18n.e2e.ts`                                                         |
+| Your watching, share image                                    | `e2e/share.e2e.ts`                                                        |
+| keyboard focus, phone fit, menus over the card                | `e2e/a11y.e2e.ts`, `e2e/focus.phone.e2e.ts`                               |
+| colors, contrast, roles, labels                               | `e2e/axe.e2e.ts`                                                          |
+
+Nothing matching: skip e2e. Never run the whole suite locally: it rebuilds the app and draws WebGL in software, and pins the machine. CI's `e2e` job runs all of it on every pull request. A hook (`.claude/hooks/guard-e2e.sh`) blocks a run that names no spec; `E2E_ALL=1` gets past it only when the user asks for a full run.
+
+E2E runs with reduced motion (the globes' animation loops off) and two workers locally. A test about motion opts back in with `test.use({ reducedMotion: "no-preference" })`. A second checkout running e2e at the same time sets `E2E_PORT`.
+
+## Code
+
+- `src/data/` — works, characters, places and TMDB-generated tables. `src/lib/` — pure logic (layouts in `lib/graph/`), unit-tested. `src/components/graph/` — the app's screens; `home/` is the home dashboard. `src/components/ui/` — base-ui wrappers.
+- `@/` is `src/`. React Compiler is on: no manual `useMemo`/`useCallback` for speed.
+- Strings shown to people go through `src/lib/i18n.tsx`, in English and Japanese both.
+- Animation durations go through `motionMs` (`src/lib/motion.ts`) so reduced motion gets 0.
+- three.js (globe, space) loads only when its view is first shown; keep it out of the main chunk.
+- Behavior changes update README.md's matching paragraph in the same commit.
+
+## Comments
+
+Few, and only for what the code can't say: why it's done this way, a constraint, a unit, an approach that took finding. Not what the next line does, not what a name already says, and not the feature description (that's README's). Write them, and commit messages, in plain English prose.
+
+## Git
+
+- Conventional prefixes, then a plain sentence about what the person sees: `fix: the globe arrives drawn, with no square where it will be`.
+- Stack commits on one branch; push and open a pull request only at a milestone.

@@ -39,20 +39,10 @@ interface Props {
   onOpenProgress: () => void;
   onOpenRoute: (id: string) => void;
   onOpenCharacter: (id: string) => void;
-  // Into one of the views, in the order given.
   onExplore: (target: DisplayTarget, order?: ViewMode) => void;
-  // To the list, picking works to mark watched.
   onMarkInList: () => void;
 }
 
-// The home dashboard, as a hologram table: the connections map round the
-// next work fills the middle, the places' globe rising beneath it like a
-// horizon, the whole order as a scale across the top. The readouts stand
-// either side, clear of them, mostly as pictures: on the left the viewer's
-// own (what to watch, how far through, what they watched last, routes); on
-// the right the universe's (what's coming, every work, the years). Most lead
-// into a view of their own. On a phone they stack, the map and the globe
-// as blocks of their own.
 export function HomeView({
   selectedId,
   onOpenWork,
@@ -84,8 +74,6 @@ export function HomeView({
         animate="shown"
         className="mx-auto flex max-w-[120rem] flex-col gap-8 lg:grid lg:h-full lg:grid-cols-[17rem_minmax(0,1fr)_16rem] lg:gap-6 xl:grid-cols-[20rem_minmax(0,1fr)_19rem] xl:gap-10"
       >
-        {/* Left, the viewer's own: what to watch, how far through they are,
-            what they watched last, and their routes. */}
         <Column>
           <Widget
             icon={Play}
@@ -167,7 +155,6 @@ export function HomeView({
           </button>
         </m.div>
 
-        {/* Right, the universe's: what's coming, every work, and the years. */}
         <Column>
           <Widget icon={CalendarClock} title={t.upcoming} className="order-2 lg:order-0">
             <Coming onOpen={onOpenWork} />
@@ -175,7 +162,6 @@ export function HomeView({
           <Widget
             icon={LayoutGrid}
             title={t.homeAllWorks(progress.works.total, WORKS.length - progress.works.total)}
-            // A computer's alone: on a phone, home keeps to what matters there.
             className="hidden lg:flex"
           >
             <WorkCells watched={watched} onOpen={onOpenWork} />
@@ -183,7 +169,6 @@ export function HomeView({
           <Widget
             icon={History}
             title={t.homeYears}
-            // The column's last: it takes the height left.
             className="hidden lg:flex lg:min-h-28 lg:flex-1 lg:shrink"
             actions={[
               { label: t.modeRelease, onClick: () => onExplore("works", "release") },

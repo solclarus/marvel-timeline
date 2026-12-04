@@ -43,7 +43,6 @@ export function computeTimelineLayout(
   const years = [...new Set(works.map((w) => timelineYear(w, mode)))].sort((a, b) => a - b);
   const columnOf = mode === "release" ? releaseMonth : () => 0;
 
-  // Works per year and column, in timeline order.
   const cells = new Map<string, WorkNode[]>();
   for (const work of works) {
     const key = `${timelineYear(work, mode)}|${columnOf(work)}`;

@@ -1,6 +1,3 @@
-// What to watch next on home: the next work in the recommended order, open,
-// and the few after it as posters.
-
 import { CheckCheck, ChevronRight, Eye, GitFork, GitMerge } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
@@ -18,9 +15,6 @@ import { Poster } from "../poster";
 import { PosterTile } from "./lists";
 import { FOCUS } from "./shared";
 
-// The next work, open: what it is, what it builds on (ticked once
-// watched), how much it leads into, who's in it, and the two things to do.
-// The one framed thing on the page.
 export function NextWork({
   work,
   onOpen,
@@ -81,8 +75,6 @@ export function NextWork({
             )}
           </p>
         </div>
-        {/* Its ties, as pictures: what it builds on (ticked once watched),
-            how many it leads into, and who's in it. */}
         <div className="flex min-w-0 items-center gap-2">
           <span
             title={t.homeBuildsOn}
@@ -191,7 +183,6 @@ export function NextWork({
   );
 }
 
-// Everything out is watched.
 export function CaughtUp() {
   const { t } = useI18n();
   return (
@@ -202,8 +193,6 @@ export function CaughtUp() {
   );
 }
 
-// The few after the next one, as posters numbered by their place in the
-// order (1, 2, 3…, as the scale across the top counts).
 export function UpNext({
   index,
   watched,

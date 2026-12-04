@@ -11,14 +11,10 @@ import { cn } from "@/lib/utils";
 
 import { MEDIUM_META } from "./medium-badge";
 
-// The controls the View panel and the menu's pages share: labelled
-// sections, two-way switches, and the filters (media and groups).
-
 export function SectionLabel({ children }: { children: React.ReactNode }) {
   return <p className="text-xs text-muted-foreground">{children}</p>;
 }
 
-// A page's controls, in one block under its header.
 export function Section({ children }: { children: React.ReactNode }) {
   return (
     <section className="flex flex-col gap-3 rounded-item bg-tint/3 p-3 ring-1 ring-tint/5">
@@ -91,7 +87,6 @@ export function Segmented<T extends string>({
 export const PILL_CLASS =
   "flex min-h-8 items-center justify-center gap-1.5 rounded-full px-3 text-xs whitespace-nowrap text-foreground/70 transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-marquee data-pressed:bg-tint/15 data-pressed:text-foreground";
 
-// Films, series and animation, each on or off; one always stays on.
 export function MediaToggles({
   media,
   onChange,
@@ -133,8 +128,6 @@ export function MediaToggles({
 
 const LONG_PRESS_MS = 450;
 
-// The groups as chips: tap to show or hide one, long-press (or right-click)
-// to show it alone.
 export function GroupChips({
   grouping,
   onVisibleChange,
@@ -229,8 +222,6 @@ export function GroupChips({
   );
 }
 
-// The filters, in one block: kinds of work, how works are grouped, and the
-// groups shown.
 export function FilterSection({
   media,
   onMediaChange,
@@ -262,7 +253,6 @@ export function FilterSection({
   );
 }
 
-// The mark on a button whose filters hide something.
 export function FilterDot() {
   return (
     <span className="absolute top-0.5 right-0.5 size-2 rounded-full bg-marquee ring-2 ring-card" />

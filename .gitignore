@@ -18,3 +18,7 @@
 # playwright
 /test-results
 /playwright-report
+.claude/worktrees
+
+# cloudflare
+/.cloudflare

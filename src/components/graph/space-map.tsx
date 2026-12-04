@@ -45,7 +45,6 @@ function heightOf(world: WorldSpot) {
 const placeOf = (world: WorldSpot) =>
   new Vector3(world.x * SPREAD, heightOf(world), world.y * SPREAD);
 
-// A world as a hologram sphere: a rim of light, the rest nearly clear.
 function sphereMaterial() {
   return new ShaderMaterial({
     vertexShader: `
@@ -78,7 +77,6 @@ function sphereMaterial() {
   });
 }
 
-// The galactic plane's faint polar grid: rings, and spokes from the middle.
 function grid() {
   const [r, g, b] = ACCENT;
   const material = new LineBasicMaterial({
@@ -102,7 +100,6 @@ function grid() {
   return group;
 }
 
-// Stars far round the scene, the same every time.
 function stars() {
   const positions: number[] = [];
   for (let i = 0; i < 500; i++) {
@@ -129,17 +126,11 @@ function stars() {
   );
 }
 
-// How bright a world's sphere glows, and how large it's drawn.
 function light(mesh: Mesh, strength: number, scale: number) {
   (mesh.material as ShaderMaterial).uniforms.strength.value = strength;
   mesh.scale.setScalar(scale);
 }
 
-// The worlds the works visit, Earth among them, in a 3D space: each a small
-// hologram sphere where the stories place it (see SPACE) on a galactic
-// plane seen from above at a slant, with a faint grid and stars, the whole
-// turning slowly but while something's selected. Dragging turns it. The selected work's worlds stand out,
-// named, the rest dim. Picking one calls `onPick`.
 export function SpaceMap({
   size,
   marked,
@@ -167,7 +158,6 @@ export function SpaceMap({
     spheres: Map<string, Mesh>;
   } | null>(null);
 
-  // The scene, once per size.
   useEffect(() => {
     const canvas = canvasRef.current!;
     const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
@@ -192,8 +182,6 @@ export function SpaceMap({
     }
     world.add(stars(), galaxy);
 
-    // Turns the galaxy, draws it, and moves each label over its world:
-    // fainter the further back.
     const render = () => {
       galaxy.rotation.y = turn.current;
       galaxy.updateMatrixWorld();
@@ -226,7 +214,6 @@ export function SpaceMap({
       render();
       frame = requestAnimationFrame(tick);
     };
-    // Turning always, but when motion is reduced.
     if (motionMs(1) > 0) frame = requestAnimationFrame(tick);
     return () => {
       cancelAnimationFrame(frame);
@@ -240,7 +227,6 @@ export function SpaceMap({
     };
   }, [size]);
 
-  // The selected work's worlds bright, the rest dim.
   useEffect(() => {
     const current = scene.current;
     if (!current) return;

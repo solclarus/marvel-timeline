@@ -24,10 +24,6 @@ import type { Display } from "@/lib/url-state";
 // The view controls' model, rendered by the View panel, the top bar and the
 // palette alike.
 
-// What to look at, in two steps: first where (home, the works, the
-// characters on their Earths, or the places on the globe), then, for the
-// works, how: as a map of how they connect or a list, in one of three
-// orders, which the map and the list share.
 export type View = "home" | "works" | "characters" | "places";
 export type WorksDisplay = Extract<Display, "map" | "list">;
 
@@ -44,7 +40,6 @@ export const VIEWS: Choice<View>[] = [
   { value: "places", label: "displayPlaces", icon: Earth },
 ];
 
-// How the works are laid out.
 export const LAYOUTS: Choice<WorksDisplay>[] = [
   { value: "map", label: "displayMap", icon: Map },
   { value: "list", label: "displayList", icon: List },
@@ -67,7 +62,6 @@ export const ordersFor = (display: Display): Choice<ViewMode>[] =>
       )
     : ORDERS;
 
-// How works are drawn.
 export const ARTS: Choice<NodeArt>[] = [
   { value: "poster", label: "artPoster", icon: Image },
   { value: "logo", label: "artLogo", icon: Type },
@@ -97,7 +91,6 @@ export const isFiltered = (media: MediaFilter, grouping: Grouping) => {
   );
 };
 
-// What the View panel and the top bar both take.
 export interface ViewControlsProps {
   mode: ViewMode;
   onModeChange: (mode: ViewMode) => void;

@@ -29,9 +29,6 @@ export function useCard(initial: { selectedId: string | null; listFocus: ListFoc
     return initial.selectedId ? { kind: "work", id: initial.selectedId, panel: null } : null;
   });
   const [history, setHistory] = useState<CardView[]>([]);
-  // How much of the card shows: everything; down to its poster's height
-  // (what it is and what to do); or a bar with its name, so the view shows.
-  // The selection stays, and the size stays for the next card too.
   const [size, setSize] = useState<CardSize>("large");
 
   const selectedId = current?.kind === "work" ? current.id : null;
@@ -43,7 +40,6 @@ export function useCard(initial: { selectedId: string | null; listFocus: ListFoc
   return {
     current,
     selectedId,
-    // The card it was opened from, for ‹.
     previous: history.at(-1) ?? null,
     // From the map, the list or search: a fresh card, or none.
     select: (id: string | null) => startOver(id ? { kind: "work", id, panel: null } : null),
@@ -55,7 +51,6 @@ export function useCard(initial: { selectedId: string | null; listFocus: ListFoc
       else setHistory([]);
       setCurrent({ kind: "character", id });
     },
-    // From the card's own list.
     pick: (id: string) => {
       if (current) setHistory((stack) => [...stack, current]);
       setCurrent({ kind: "work", id, panel: null });
@@ -65,7 +60,6 @@ export function useCard(initial: { selectedId: string | null; listFocus: ListFoc
       setHistory((stack) => stack.slice(0, -1));
     },
     size,
-    // A step smaller or larger.
     resize: (step: -1 | 1) =>
       setSize((now) => CARD_SIZES[Math.min(2, Math.max(0, CARD_SIZES.indexOf(now) + step))]),
     // Folding out a list wants the whole card.
@@ -76,7 +70,6 @@ export function useCard(initial: { selectedId: string | null; listFocus: ListFoc
         view?.kind === "work" ? { ...view, panel: view.panel === panel ? null : panel } : view,
       ),
     close: () => startOver(null),
-    // Escape folds an open list first, then closes the card.
     escape: () => {
       if (current?.kind === "work" && current.panel) setCurrent({ ...current, panel: null });
       else startOver(null);

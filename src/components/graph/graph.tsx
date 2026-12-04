@@ -49,7 +49,6 @@ import { parseUrlState, withMedium } from "@/lib/url-state";
 const PlacesView = lazy(() =>
   import("./places-view").then((module) => ({ default: module.PlacesView })),
 );
-// The characters' Earths, and the layout that places them, likewise.
 const CharacterMap = lazy(() =>
   import("./character-map").then((module) => ({ default: module.CharacterMap })),
 );
@@ -301,12 +300,9 @@ export function Graph() {
   const handleSearchSelect = (id: string) => {
     if (reveal(id)) card.select(id);
   };
-  // The works open as last laid out (map or list), at first as this
-  // device shows them best.
   const [worksDisplay, setWorksDisplay] = useState<WorksDisplay>(
     isWorksDisplay(display) ? display : DEVICE_DISPLAY,
   );
-  // The list opened from home's "mark in the list" starts picking.
   const [listSelecting, setListSelecting] = useState(false);
   // The card opens where it's asked for, home included, and stays as the
   // screen behind it changes: moving to another screen is the bar's and
@@ -345,7 +341,6 @@ export function Graph() {
       pinch={{ step: 5 }}
       onTransform={(_ref, state) => {
         setZoomPercent(state.scale);
-        // What's under the pointer moved.
         focus.clearHover();
       }}
       // Dragging may overshoot; it eases back once released.
@@ -526,7 +521,6 @@ export function Graph() {
         onBack={card.back}
         onTogglePanel={(panel) => {
           card.togglePanel(panel);
-          // A list folds out in the whole card.
           card.setSize("large");
         }}
         onPick={(id) => reveal(id) && card.pick(id)}

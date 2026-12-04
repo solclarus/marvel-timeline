@@ -23,22 +23,13 @@ import { Portrait } from "./portrait";
 import { ZoomFab } from "./zoom-fab";
 
 interface Props {
-  // The character whose card is open, if any.
   currentId: string | null;
   onPick: (id: string) => void;
-  // The card is showing over the top (or beside, as a sidebar).
   cardShown: boolean;
 }
 
 const CIRCLE_BY_EARTH = new Map(CIRCLES.map((c) => [c.earth, c]));
 
-// Who lives on which Earth: each Earth a circle in its color from the map,
-// apart from the others, and each character an icon inside theirs. Those
-// who crossed onto another Earth on screen sit on the side facing it; with
-// their card open, an arrow leads there, saying in which work (see
-// src/lib/character-venn.ts). It pans and zooms like the map. Another Earth's
-// version of someone is a character of their own. Picking one opens their
-// card, and rings them.
 const MAX_ZOOM = 2.5;
 
 export function CharacterMap({ currentId, onPick, cardShown }: Props) {
@@ -52,8 +43,6 @@ export function CharacterMap({ currentId, onPick, cardShown }: Props) {
     for (const p of placed) by.set(p.character.earth, (by.get(p.character.earth) ?? 0) + 1);
     return by;
   }, [placed]);
-  // The open card's crossings, each with its arrow, for the arrows and
-  // their labels alike.
   const crossings = useMemo(
     () =>
       placed
@@ -114,7 +103,6 @@ export function CharacterMap({ currentId, onPick, cardShown }: Props) {
               contentStyle={{ width: CANVAS.width, height: CANVAS.height }}
             >
               <div className="relative" style={{ width: CANVAS.width, height: CANVAS.height }}>
-                {/* The circles: a wash of each Earth's color under an outline. */}
                 {CIRCLES.map((c) => (
                   <div key={c.earth} aria-hidden>
                     <div
@@ -135,8 +123,6 @@ export function CharacterMap({ currentId, onPick, cardShown }: Props) {
                     />
                   </div>
                 ))}
-                {/* Crossings: with a character's card open, a smooth arrow to each
-                Earth they crossed to, saying in which work. */}
                 <svg
                   aria-hidden
                   className="pointer-events-none absolute inset-0 overflow-visible text-marquee"
@@ -183,7 +169,6 @@ export function CharacterMap({ currentId, onPick, cardShown }: Props) {
                     </div>
                   );
                 })}
-                {/* Each Earth's name, on its edge. */}
                 {CIRCLES.map((c) => {
                   const at = labelAnchor(c);
                   const count = counts.get(c.earth) ?? 0;
@@ -220,8 +205,6 @@ export function CharacterMap({ currentId, onPick, cardShown }: Props) {
                 ))}
               </div>
             </TransformComponent>
-            {/* The map's zoom controls: fitting goes back to the whole
-                diagram, as it opens. */}
             <ZoomFab
               zoom={zoom}
               minZoom={minZoom}
@@ -230,7 +213,6 @@ export function CharacterMap({ currentId, onPick, cardShown }: Props) {
               onZoomOut={() => utils.zoomOut(0.25, motionMs(200))}
               onFit={() => utils.setTransform(x, y, scale, motionMs(200))}
             />
-            {/* The first move, until a card's open. */}
             {!cardShown && <Hint>{t.charactersHint}</Hint>}
           </>
         )}
@@ -255,13 +237,11 @@ function Icon({
   character: Character;
   x: number;
   y: number;
-  // Its card is open.
   current: boolean;
   onPick: (id: string) => void;
 }) {
   const { t, locale, earthLabel } = useI18n();
   const name = locale === "ja" ? character.nameJa : character.name;
-  // Our world's one resident, Stan Lee: larger, ringed, with his sign-off.
   const real = character.earth === "1218";
   return (
     <button
@@ -270,7 +250,6 @@ function Icon({
       aria-pressed={current}
       title={name}
       className="group absolute flex flex-col items-center gap-1 rounded-item focus-visible:outline-none"
-      // The icon's centre on its point; its name hangs below.
       style={{
         left: x - SPACING / 2,
         top: y - (real ? ICON * 0.75 : ICON / 2),
