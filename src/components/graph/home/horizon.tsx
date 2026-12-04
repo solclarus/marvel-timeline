@@ -19,7 +19,7 @@ import { FOCUS } from "./shared";
 const HomeGlobe = lazy(() => import("./home-globe"));
 
 // The places' globe rising at the foot of the middle like a horizon, only
-// most of it above the edge; on a phone a block of its own. It turns to the
+// most of it above the edge; a computer's alone. It turns to the
 // open card's work. A pin lists the works set there, each opening its
 // card; the label opens the places.
 export function Horizon({
@@ -34,8 +34,8 @@ export function Horizon({
   const { t, titleOf, locale } = useI18n();
   const ref = useRef<HTMLDivElement>(null);
   const { width } = useSize(ref);
-  // The globe's libraries are the heaviest on home: on a phone, where it's
-  // far down the page, they load only as it nears the screen.
+  // The globe's libraries are the heaviest on home: they load only once
+  // it's on screen (never on a phone, where it's hidden).
   const near = useNear(ref);
   const size = Math.round(Math.min(width * 0.62, 480));
   // Showing from the start (on a computer), it holds the boot screen until
@@ -52,11 +52,12 @@ export function Horizon({
   return (
     <div
       ref={ref}
-      className="relative flex h-72 justify-center overflow-hidden lg:pointer-events-none lg:absolute lg:inset-x-0 lg:bottom-0 lg:h-[42%]"
+      // A computer's alone, like the map above it.
+      className="pointer-events-none absolute inset-x-0 bottom-0 hidden h-[42%] justify-center overflow-hidden lg:flex"
     >
       {shown && (
         <div
-          className="pointer-events-auto absolute top-0 lg:top-auto lg:bottom-0 lg:translate-y-[22%]"
+          className="pointer-events-auto absolute bottom-0 translate-y-[22%]"
           style={{ width: size, height: size }}
         >
           <Suspense fallback={<Skeleton className="size-full rounded-full" />}>
