@@ -1,9 +1,8 @@
 import { Film, Palette, Tv } from "lucide-react";
 
-import { mediumOf, type Medium, type WorkNode } from "@/data/works";
-import { useI18n } from "@/lib/i18n";
-import { cn } from "@/lib/utils";
+import type { Medium } from "@/data/works";
 
+// Each kind of work: its name and its icon.
 export const MEDIUM_META: Record<
   Medium,
   { label: "mediumMovie" | "mediumSeries" | "mediumAnimation"; icon: typeof Film }
@@ -12,20 +11,3 @@ export const MEDIUM_META: Record<
   series: { label: "mediumSeries", icon: Tv },
   animation: { label: "mediumAnimation", icon: Palette },
 };
-
-// Film, series or animation, as an icon and its name.
-export function MediumBadge({ work, className }: { work: WorkNode; className?: string }) {
-  const { t } = useI18n();
-  const { label, icon: Icon } = MEDIUM_META[mediumOf(work)];
-  return (
-    <span
-      className={cn(
-        "inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-foreground/80",
-        className,
-      )}
-    >
-      <Icon className="size-3" aria-hidden />
-      {t[label]}
-    </span>
-  );
-}

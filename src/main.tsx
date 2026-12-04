@@ -4,6 +4,7 @@ import { createRoot } from "react-dom/client";
 
 import { Graph } from "@/components/graph/graph";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { appRendered } from "@/lib/boot";
 import { I18nProvider } from "@/lib/i18n";
 
 import "@/globals.css";
@@ -22,3 +23,6 @@ createRoot(document.getElementById("root")!).render(
     </LazyMotion>
   </StrictMode>,
 );
+
+// Once the first frame of the app is painted, the boot screen may go.
+requestAnimationFrame(() => requestAnimationFrame(appRendered));

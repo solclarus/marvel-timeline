@@ -1,10 +1,11 @@
 // What to watch next on home: the next work in the recommended order, open,
-// and the few after it.
+// and the few after it as posters.
 
-import { Check, CheckCheck, ChevronRight, Eye, GitFork } from "lucide-react";
-import { useEffect, useState } from "react";
+import { CheckCheck, ChevronRight, Eye, GitFork, GitMerge } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
 
 import { FRANCHISE_META, isUpcoming, type WorkNode } from "@/data/works";
+import { charactersIn } from "@/lib/characters";
 import { WORK_BY_ID, WORK_GRAPHS } from "@/lib/graph/relations";
 import { useI18n } from "@/lib/i18n";
 import { RECOMMENDED } from "@/lib/next-up";
@@ -12,15 +13,31 @@ import { runtimeOf } from "@/lib/runtime";
 import { cn } from "@/lib/utils";
 import { toggleWatched, useWatched } from "@/lib/watched";
 
+import { Portrait } from "../portrait";
 import { Poster } from "../poster";
+import { PosterTile } from "./lists";
 import { FOCUS } from "./shared";
-import { ROWS } from "./shared";
 
 // The next work, open: what it is, what it builds on (ticked once
-// watched), how much it leads into, and the two things to do. The one
-// framed thing on the page.
-export function NextWork({ work, onOpen }: { work: WorkNode; onOpen: (id: string) => void }) {
-  const { t, titleOf, franchiseLabel } = useI18n();
+// watched), how much it leads into, who's in it, and the two things to do.
+// The one framed thing on the page.
+export function NextWork({
+  work,
+  onOpen,
+  onOpenCharacter,
+}: {
+  work: WorkNode;
+  onOpen: (id: string) => void;
+  onOpenCharacter: (id: string) => void;
+}) {
+  const { t, titleOf, franchiseLabel, locale } = useI18n();
+  const cast = useMemo(
+    () =>
+      charactersIn(work.id)
+        .filter((c) => c.appearance === "main")
+        .slice(0, 7),
+    [work.id],
+  );
   const watched = useWatched();
   const runtime = runtimeOf(work);
   const graph = WORK_GRAPHS.all;
@@ -64,33 +81,61 @@ export function NextWork({ work, onOpen }: { work: WorkNode; onOpen: (id: string
             )}
           </p>
         </div>
-        <div className="flex min-w-0 items-center gap-1.5 text-[0.6875rem]">
-          <span className="shrink-0 text-muted-foreground">{t.homeBuildsOn}</span>
-          {buildsOn.length > 0 ? (
+        {/* Its ties, as pictures: what it builds on (ticked once watched),
+            how many it leads into, and who's in it. */}
+        <div className="flex min-w-0 items-center gap-2">
+          <span
+            title={t.homeBuildsOn}
+            className="flex shrink-0 items-center gap-1 text-muted-foreground"
+          >
+            <GitMerge className="size-3.5" aria-label={t.homeBuildsOn} />
+            {buildsOn.length === 0 && <span className="text-[0.6875rem]">–</span>}
+          </span>
+          {buildsOn.length > 0 && (
             <ul className="flex min-w-0 gap-1 overflow-hidden">
               {buildsOn.map((parent) => (
-                <li key={parent.id} className="min-w-0 shrink">
-                  <button
-                    type="button"
-                    onClick={() => onOpen(parent.id)}
-                    className={cn(
-                      "flex max-w-40 items-center gap-1 rounded-full bg-tint/6 py-0.5 pr-2 pl-0.5 transition-colors hover:bg-tint/12",
-                      FOCUS,
-                    )}
-                  >
-                    <span className="relative h-4.5 w-3 shrink-0 overflow-hidden rounded-xs">
-                      <Poster work={parent} compact />
-                    </span>
-                    <span className="truncate">{titleOf(parent)}</span>
-                    {watched.has(parent.id) && (
-                      <Check className="size-3 shrink-0 text-marquee" aria-label={t.watched} />
-                    )}
-                  </button>
+                <li key={parent.id} className="shrink-0">
+                  <PosterTile
+                    work={parent}
+                    seen={watched.has(parent.id)}
+                    onOpen={onOpen}
+                    className="w-6"
+                  />
                 </li>
               ))}
             </ul>
-          ) : (
-            <span className="truncate">{t.homeStandalone}</span>
+          )}
+          {leadsTo > 0 && (
+            <span
+              title={t.homeLeadsTo(leadsTo)}
+              className="flex shrink-0 items-center gap-1 font-mono text-[0.6875rem] text-muted-foreground tabular-nums"
+            >
+              <GitFork className="size-3.5 rotate-180" aria-label={t.homeLeadsTo(leadsTo)} />
+              {leadsTo}
+            </span>
+          )}
+          {cast.length > 0 && (
+            <ul aria-label={t.homeCast} className="ml-auto flex shrink-0 -space-x-1.5">
+              {cast.map(({ character }) => {
+                const name = locale === "ja" ? character.nameJa : character.name;
+                return (
+                  <li key={character.id}>
+                    <button
+                      type="button"
+                      onClick={() => onOpenCharacter(character.id)}
+                      aria-label={name}
+                      title={name}
+                      className={cn(
+                        "rounded-full transition-transform hover:z-10 hover:scale-110",
+                        FOCUS,
+                      )}
+                    >
+                      <Portrait character={character} className="size-6 border" />
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
           )}
         </div>
         <div className="mt-auto flex flex-wrap items-center gap-1.5">
@@ -120,12 +165,6 @@ export function NextWork({ work, onOpen }: { work: WorkNode; onOpen: (id: string
             <Eye className="size-3.5 text-marquee" aria-hidden />
             {t.watched}
           </button>
-          {leadsTo > 0 && !marked && (
-            <span className="flex items-center gap-1 text-[0.6875rem] text-muted-foreground">
-              <GitFork className="size-3 rotate-180" aria-hidden />
-              {t.homeLeadsTo(leadsTo)}
-            </span>
-          )}
           <output className="flex min-w-0 items-center gap-1 text-[0.6875rem] text-muted-foreground">
             {marked && (
               <>
@@ -163,7 +202,8 @@ export function CaughtUp() {
   );
 }
 
-// The few after the next one, numbered by their place in the order.
+// The few after the next one, as posters numbered by their place in the
+// order.
 export function UpNext({
   index,
   watched,
@@ -173,37 +213,24 @@ export function UpNext({
   watched: ReadonlySet<string>;
   onOpen: (id: string) => void;
 }) {
-  const { t, titleOf } = useI18n();
-  const works = RECOMMENDED.slice(index + 1, index + 9);
+  const { t } = useI18n();
+  const works = RECOMMENDED.slice(index + 1, index + 7);
   if (works.length === 0) return null;
   return (
-    <ol aria-label={t.homeThen} className={cn(ROWS, "gap-y-0.5")}>
-      {works.map((work, i) => {
-        const seen = watched.has(work.id);
-        return (
-          // A phone lists four; a computer as many as fit.
-          <li key={work.id} className={cn("w-full shrink-0", i >= 4 && "hidden lg:block")}>
-            <button
-              type="button"
-              onClick={() => onOpen(work.id)}
-              className={cn(
-                "flex w-full items-center gap-2.5 rounded-item py-1 text-left transition-colors hover:bg-tint/5",
-                (seen || isUpcoming(work)) && "opacity-55",
-                FOCUS,
-              )}
-            >
-              <span className="w-5 shrink-0 font-mono text-[0.625rem] text-marquee tabular-nums">
-                {String(work.recommendedOrder).padStart(2, "0")}
-              </span>
-              <span className="relative h-8 w-5.5 shrink-0 overflow-hidden rounded-item ring-1 ring-tint/15">
-                <Poster work={work} compact />
-              </span>
-              <span className="min-w-0 flex-1 truncate text-xs">{titleOf(work)}</span>
-              {seen && <Check className="size-3 shrink-0 text-marquee" aria-label={t.watched} />}
-            </button>
-          </li>
-        );
-      })}
+    <ol aria-label={t.homeThen} className="grid grid-cols-6 gap-1.5">
+      {works.map((work) => (
+        <li key={work.id} className="flex flex-col items-center gap-1">
+          <PosterTile
+            work={work}
+            seen={watched.has(work.id)}
+            onOpen={onOpen}
+            className={cn("w-full", isUpcoming(work) && "opacity-50")}
+          />
+          <span className="font-mono text-[0.625rem] text-muted-foreground tabular-nums">
+            {String(work.recommendedOrder).padStart(2, "0")}
+          </span>
+        </li>
+      ))}
     </ol>
   );
 }

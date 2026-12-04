@@ -15,7 +15,7 @@ test("the bare address opens home, and a work opens its card right there", async
 test("a poster on home's map opens its card, and the map moves about", async ({ page }) => {
   await page.goto("./");
   const home = page.getByRole("main", { name: "Home" });
-  const poster = home.locator('button[title="Iron Man 2"]');
+  const poster = home.locator('button[tabindex="-1"][title="Iron Man 2"]');
   await poster.click();
   await expect(page.locator("[data-slot=detail-title]").first()).toHaveText("Iron Man 2");
   await expect(home).toBeVisible();
@@ -109,11 +109,13 @@ test("a route shows how far through it the viewer is", async ({ page }) => {
       JSON.stringify(["captain-america-civil-war", "spider-man-homecoming"]),
     ),
   );
+  // Routes give way on a short screen.
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("./");
   const home = page.getByRole("main", { name: "Home" });
-  await expect(home.getByRole("button", { name: /^The MCU's Spider-Man/ })).toContainText(
-    "2 of 7 watched",
-  );
+  await expect(
+    home.getByRole("button", { name: "The MCU's Spider-Man: 2 of 7 watched" }),
+  ).toBeVisible();
 });
 
 test("home and the works keep links of their own", async ({ page }) => {
@@ -127,4 +129,16 @@ test("home and the works keep links of their own", async ({ page }) => {
   await expect(page).not.toHaveURL(/view=home/);
   await page.reload();
   await expect(page.getByRole("main", { name: "Home" })).toHaveCount(0);
+});
+
+test("every screen but home names itself in the link", async ({ page }) => {
+  await page.goto("./");
+  await expect(page).toHaveURL(/\/$/);
+  const views = page.getByRole("group", { name: "Show" });
+  await views.getByRole("button", { name: "Works" }).click();
+  await expect(page).toHaveURL(/view=map/);
+  await views.getByRole("button", { name: "Characters" }).click();
+  await expect(page).toHaveURL(/view=characters/);
+  await views.getByRole("button", { name: "Home" }).click();
+  await expect(page).toHaveURL(/\/$/);
 });

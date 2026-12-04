@@ -20,7 +20,6 @@ const STORAGE_KEY = "marvel-timeline:locale";
 
 const en = {
   // Command bar
-  searchLabel: "Search works",
   search: "Search",
   palette: "Commands",
   palettePlaceholder: "Type a command or a title",
@@ -72,7 +71,6 @@ const en = {
   streaming: "Streaming",
   streamingOn: (services: string) => `Streaming on ${services} (opens TMDB)`,
   earth: "Earth",
-  lines: "Lines",
   linePrerequisite: "Watch first",
   linePrerequisiteDetail: "the story or a character carries on",
   lineReference: "Reference only",
@@ -99,8 +97,11 @@ const en = {
   undo: "Undo",
   routeWatched: (watched: number, total: number) => `${watched} of ${total} watched`,
   homeJourney: "Your timeline",
+  homeYou: "YOU",
+  homeUniverse: "THE UNIVERSE",
+  homeRegulars: "Seen most",
+  homeAllWorks: (n: number) => `All ${n} works`,
   homeThen: "After that",
-  homeMap: "Connections map",
   homeYears: "By release year",
   homeCast: "Who's in it next",
   homeRecent: "Recently watched",
@@ -121,8 +122,6 @@ const en = {
   scaleEarth: "Earth",
   scaleSpace: "Space",
   crossedTo: (earth: string, title: string) => `To ${earth} in ${title}`,
-  characterCount: (n: number) => `${n} character${n === 1 ? "" : "s"}`,
-  earthsIndex: "Earths",
   team: {
     avengers: "The Avengers and around them",
     guardians: "The Guardians and the cosmos",
@@ -195,7 +194,6 @@ const en = {
   showDetails: (title: string) => `Show what to watch before ${title}`,
   watchFirst: "Watch first",
   watchFirstCount: (n: number) => `${n} ${n === 1 ? "work" : "works"}, in order`,
-  nothingFirst: "Nothing to watch first — you can start here.",
   startHere: "Start here",
   duration: (minutes: number) => {
     const h = Math.floor(minutes / 60);
@@ -273,7 +271,6 @@ export type MessageKey = {
 }[keyof Messages];
 
 const ja: Messages = {
-  searchLabel: "作品を検索",
   search: "検索",
   palette: "コマンド",
   palettePlaceholder: "コマンドか作品名を入力",
@@ -323,7 +320,6 @@ const ja: Messages = {
   streaming: "配信",
   streamingOn: (services) => `${services} で見放題（TMDB を開く）`,
   earth: "アース",
-  lines: "線",
   linePrerequisite: "先に観る作品",
   linePrerequisiteDetail: "物語や人物の話がそのまま続く",
   lineReference: "参照のみ",
@@ -348,8 +344,11 @@ const ja: Messages = {
   undo: "取り消す",
   routeWatched: (watched, total) => `${watched}/${total} 観た`,
   homeJourney: "あなたのタイムライン",
+  homeYou: "あなた",
+  homeUniverse: "ユニバース",
+  homeRegulars: "よく登場するキャラクター",
+  homeAllWorks: (n) => `全${n}作品`,
   homeThen: "その次",
-  homeMap: "つながりマップ",
   homeYears: "公開年ごと",
   homeCast: "次の作品の登場人物",
   homeRecent: "最近観た作品",
@@ -370,8 +369,6 @@ const ja: Messages = {
   scaleEarth: "地球",
   scaleSpace: "宇宙",
   crossedTo: (earth, title) => `${title}で${earth}へ`,
-  characterCount: (n) => `${n}人`,
-  earthsIndex: "アース",
   team: {
     avengers: "アベンジャーズとその周辺",
     guardians: "ガーディアンズと宇宙",
@@ -441,7 +438,6 @@ const ja: Messages = {
   showDetails: (title) => `${title} の前に観る作品を表示`,
   watchFirst: "先に観る作品",
   watchFirstCount: (n) => `観る順に ${n} 作品`,
-  nothingFirst: "先に観る作品はありません。ここから観られます。",
   startHere: "ここから観られます",
   duration: (minutes) => {
     const h = Math.floor(minutes / 60);

@@ -67,3 +67,17 @@ test("your watching", async ({ page }) => {
   await page.waitForTimeout(800);
   expect(await violations(page)).toEqual([]);
 });
+
+test("home, and home with a work's card", async ({ page }) => {
+  await page.goto("./");
+  await expect(page.getByRole("main", { name: "Home" })).toContainText("Up next");
+  await page.waitForTimeout(800);
+  expect(await violations(page)).toEqual([]);
+  await page
+    .getByRole("main", { name: "Home" })
+    .locator('button[tabindex="-1"][title="Iron Man 2"]')
+    .click();
+  await expect(page.locator("[data-slot=detail-title]").first()).toHaveText("Iron Man 2");
+  await page.waitForTimeout(800);
+  expect(await violations(page)).toEqual([]);
+});

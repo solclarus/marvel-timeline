@@ -1,12 +1,14 @@
 // The places' globe at the foot of home.
 
 import { ChevronRight, Earth, X } from "lucide-react";
-import { lazy, Suspense, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 
 import { Skeleton } from "@/components/ui/skeleton";
 import { placeLabel, SPOTS } from "@/data/locations";
+import { holdBoot } from "@/lib/boot";
 import { WORK_BY_ID } from "@/lib/graph/relations";
 import { useI18n } from "@/lib/i18n";
+import { useNear } from "@/lib/use-near";
 import { useSize } from "@/lib/use-size";
 import { cn } from "@/lib/utils";
 
@@ -32,7 +34,19 @@ export function Horizon({
   const { t, titleOf, locale } = useI18n();
   const ref = useRef<HTMLDivElement>(null);
   const { width } = useSize(ref);
+  // The globe's libraries are the heaviest on home: on a phone, where it's
+  // far down the page, they load only as it nears the screen.
+  const near = useNear(ref);
   const size = Math.round(Math.min(width * 0.62, 480));
+  // Showing from the start (on a computer), it holds the boot screen until
+  // it's painted, so it doesn't arrive a beat after everything else.
+  const shown = size > 0 && near;
+  const release = useRef<(() => void) | null>(null);
+  useEffect(() => {
+    if (!shown || release.current) return;
+    release.current = holdBoot();
+  }, [shown]);
+  useEffect(() => () => release.current?.(), []);
   const [picked, setPicked] = useState<string | null>(null);
   const spot = SPOTS.find((s) => s.key === picked);
   return (
@@ -40,7 +54,7 @@ export function Horizon({
       ref={ref}
       className="relative flex h-72 justify-center overflow-hidden lg:pointer-events-none lg:absolute lg:inset-x-0 lg:bottom-0 lg:h-[42%]"
     >
-      {size > 0 && (
+      {shown && (
         <div
           className="pointer-events-auto absolute top-0 lg:top-auto lg:bottom-0 lg:translate-y-[22%]"
           style={{ width: size, height: size }}
@@ -51,6 +65,7 @@ export function Horizon({
               selectedId={selectedId}
               picked={picked}
               onPick={(key) => setPicked(key === picked ? null : key)}
+              onReady={() => release.current?.()}
             />
           </Suspense>
         </div>

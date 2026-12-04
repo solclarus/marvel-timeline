@@ -194,7 +194,6 @@ export function Graph() {
     visibleGroups: grouping.visible,
     media,
     display,
-    deviceDisplay: DEVICE_DISPLAY,
     listFocus: card.listFocus,
   });
 

@@ -11,20 +11,116 @@
     <!-- The page's --background (globals.css): the app is dark only. -->
     <meta name="theme-color" content="#060d17" />
     <style>
-      /* The placeholder below, in the canvas color. */
+      /* The boot screen below, in the hologram's colors: a timeline drawn
+         across, its works lighting up in order, branches budding off it and
+         fading as the TVA prunes them. Styled here, inline: the stylesheet
+         may not have loaded yet. */
       #boot {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
         display: flex;
         height: 100vh;
+        height: 100dvh;
+        flex-direction: column;
         align-items: center;
         justify-content: center;
-        background: #0b1624;
-        color: rgba(92, 214, 255, 0.6);
+        gap: 18px;
+        background:
+          radial-gradient(ellipse 60% 45% at 50% 45%, rgba(92, 214, 255, 0.08), transparent 70%),
+          #060d17;
+        color: #5cd6ff;
         font:
-          600 14px/1.4 system-ui,
-          sans-serif;
-        letter-spacing: 0.04em;
-        /* A slow pulse while the app loads. */
+          500 12px/1.4 ui-monospace,
+          SFMono-Regular,
+          Menlo,
+          monospace;
+      }
+      /* Ready: every work lit, then the screen fades into the app. */
+      #boot {
+        transition: opacity 0.6s ease 0.35s;
+      }
+      #boot.ready .work {
+        animation: none;
+        opacity: 1;
+        transition: opacity 0.2s;
+      }
+      #boot.ready .status {
+        animation: none;
+        color: #5cd6ff;
+      }
+      #boot.done {
+        opacity: 0;
+        pointer-events: none;
+      }
+      #boot svg {
+        width: min(360px, 80vw);
+        height: auto;
+        overflow: visible;
+        filter: drop-shadow(0 0 6px rgba(92, 214, 255, 0.55));
+      }
+      #boot .axis {
+        stroke-dasharray: 300;
+        stroke-dashoffset: 300;
+        animation: boot-draw 1.6s ease-out forwards;
+      }
+      #boot .work {
+        opacity: 0.2;
+        animation: boot-light 2.4s ease-in-out infinite;
+      }
+      #boot .branch {
+        stroke-dasharray: 80;
+        stroke-dashoffset: 80;
+        opacity: 0;
+        animation: boot-branch 3.2s ease-in-out infinite;
+      }
+      #boot .name {
+        letter-spacing: 0.6em;
+        margin-right: -0.6em;
+        font-size: 18px;
+        font-weight: 600;
+        text-shadow: 0 0 10px rgba(92, 214, 255, 0.6);
+      }
+      #boot .sub {
+        color: rgba(92, 214, 255, 0.55);
+        letter-spacing: 0.12em;
+      }
+      #boot .status {
+        color: rgba(214, 236, 245, 0.55);
         animation: boot-pulse 1.6s ease-in-out infinite;
+      }
+      @keyframes boot-draw {
+        to {
+          stroke-dashoffset: 0;
+        }
+      }
+      @keyframes boot-light {
+        0%,
+        100% {
+          opacity: 0.2;
+        }
+        30%,
+        60% {
+          opacity: 1;
+        }
+      }
+      @keyframes boot-branch {
+        0% {
+          opacity: 0;
+          stroke-dashoffset: 80;
+        }
+        15% {
+          opacity: 0.8;
+        }
+        45% {
+          opacity: 0.8;
+          stroke-dashoffset: 0;
+        }
+        75%,
+        100% {
+          opacity: 0;
+          stroke-dashoffset: 0;
+        }
       }
       @keyframes boot-pulse {
         50% {
@@ -32,8 +128,16 @@
         }
       }
       @media (prefers-reduced-motion: reduce) {
-        #boot {
-          animation: none;
+        #boot * {
+          animation: none !important;
+        }
+        #boot .axis,
+        #boot .branch {
+          stroke-dashoffset: 0;
+          opacity: 0.6;
+        }
+        #boot .work {
+          opacity: 0.8;
         }
       }
     </style>
@@ -79,11 +183,60 @@
     />
   </head>
   <body class="min-h-screen bg-background font-sans antialiased">
-    <!-- Painted before the app's scripts arrive; React replaces it. Styled
-         inline in <head>: the stylesheet may not have loaded yet either. -->
-    <div id="root">
-      <div id="boot">TVA</div>
+    <div id="root"></div>
+    <!-- Painted before the app's scripts arrive, over the app until it's
+         ready (see src/lib/boot.ts). Styled inline in <head>: the
+         stylesheet may not have loaded yet either. -->
+    <div id="boot" role="status">
+      <svg viewBox="0 0 320 120" aria-hidden="true" fill="none" stroke="currentColor">
+        <path class="axis" d="M10 60H310" stroke-width="2" stroke-linecap="round" />
+        <path
+          class="branch"
+          d="M80 60C100 60 104 28 128 28H150"
+          stroke-width="1.5"
+          style="animation-delay: 0.4s"
+        />
+        <path
+          class="branch"
+          d="M150 60C170 60 174 94 198 94H220"
+          stroke-width="1.5"
+          style="animation-delay: 1.3s"
+        />
+        <path
+          class="branch"
+          d="M220 60C240 60 244 30 268 30H290"
+          stroke-width="1.5"
+          style="animation-delay: 2.2s"
+        />
+        <g fill="#060d17" stroke-width="2">
+          <circle class="work" cx="40" cy="60" r="5" style="animation-delay: 0s" />
+          <circle class="work" cx="80" cy="60" r="5" style="animation-delay: 0.3s" />
+          <circle class="work" cx="120" cy="60" r="5" style="animation-delay: 0.6s" />
+          <circle class="work" cx="160" cy="60" r="5" style="animation-delay: 0.9s" />
+          <circle class="work" cx="200" cy="60" r="5" style="animation-delay: 1.2s" />
+          <circle class="work" cx="240" cy="60" r="5" style="animation-delay: 1.5s" />
+          <circle class="work" cx="280" cy="60" r="5" style="animation-delay: 1.8s" />
+        </g>
+      </svg>
+      <div class="name">TVA</div>
+      <div class="sub">TIMELINE VIEWING ASSISTANT</div>
+      <div class="status" id="boot-status">Loading the timeline…</div>
     </div>
+    <script>
+      // In the language the app will open in: the one picked before,
+      // else the browser's.
+      (function () {
+        var saved = null;
+        try {
+          saved = localStorage.getItem("marvel-timeline:locale");
+        } catch (e) {}
+        var ja = saved ? saved === "ja" : navigator.language.toLowerCase().indexOf("ja") === 0;
+        if (ja) {
+          document.getElementById("boot").dataset.ja = "1";
+          document.getElementById("boot-status").textContent = "時間軸を読み込み中…";
+        }
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -4,6 +4,7 @@ import {
   Check,
   ChevronRight,
   History,
+  LayoutGrid,
   Map as MapIcon,
   Milestone,
   Play,
@@ -13,8 +14,8 @@ import {
 import * as m from "motion/react-m";
 import { useMemo } from "react";
 
-import { type WorkNode } from "@/data/works";
-import { type ViewMode } from "@/lib/graph/layout";
+import { WORKS, type WorkNode } from "@/data/works";
+import type { ViewMode } from "@/lib/graph/layout";
 import { useI18n } from "@/lib/i18n";
 import { journeyIndex, RECOMMENDED } from "@/lib/next-up";
 import { progressOf } from "@/lib/progress";
@@ -23,22 +24,12 @@ import { useWatched } from "@/lib/watched";
 
 import type { DisplayTarget } from "../views";
 import { Horizon } from "./horizon";
-import { Coming } from "./lists";
-import { Cast } from "./lists";
-import { Recent } from "./lists";
-import { RouteRows } from "./lists";
+import { Coming, Recent, Regulars, RouteRows } from "./lists";
 import { MiniMap } from "./mini-map";
-import { NextWork } from "./next-work";
-import { CaughtUp } from "./next-work";
-import { UpNext } from "./next-work";
+import { CaughtUp, NextWork, UpNext } from "./next-work";
 import { Rail } from "./rail";
-import { Gauge } from "./readouts";
-import { PhaseBars } from "./readouts";
-import { YearBars } from "./readouts";
-import { FranchiseList } from "./readouts";
-import { FOCUS } from "./shared";
-import { ITEM } from "./shared";
-import { Widget } from "./shared";
+import { Gauge, PhaseBars, WorkCells, YearBars } from "./readouts";
+import { FOCUS, ITEM, Widget } from "./shared";
 
 interface Props {
   // The work whose card is open, marked on the map.
@@ -58,10 +49,11 @@ interface Props {
 // The home dashboard, as a hologram table: the connections map round the
 // next work fills the middle, the places' globe rising beneath it like a
 // horizon, the whole order as a scale across the top. The readouts stand
-// either side, clear of them: on the left what to watch and how far
-// through the viewer is; on the right what's coming, who's in it, routes,
-// what was watched last and every franchise. Each leads into its view. On
-// a phone they stack, the map and the globe as blocks of their own.
+// either side, clear of them, mostly as pictures: on the left the viewer's
+// own (what to watch, how far through, what they watched last, routes); on
+// the right the universe's (what's coming, every work, the years, the faces
+// seen most). Each leads into its view. On a phone they stack, the map and
+// the globe as blocks of their own.
 export function HomeView({
   selectedId,
   onOpenWork,
@@ -93,14 +85,19 @@ export function HomeView({
         animate="shown"
         className="mx-auto flex max-w-[120rem] flex-col gap-8 lg:grid lg:h-full lg:grid-cols-[17rem_minmax(0,1fr)_16rem] lg:gap-6 xl:grid-cols-[20rem_minmax(0,1fr)_19rem] xl:gap-10"
       >
-        <div className="flex min-h-0 flex-col gap-7 lg:gap-5">
+        {/* Left, the viewer's own: what to watch, how far through they are,
+            what they watched last, and their routes. */}
+        <Column label={t.homeYou}>
           <Widget
             icon={Play}
             title={t.homeNext}
             actions={[{ label: t.homeMarkMany, onClick: onMarkInList }]}
-            className="lg:flex-1 lg:shrink"
           >
-            {next ? <NextWork work={next} onOpen={onOpenWork} /> : <CaughtUp />}
+            {next ? (
+              <NextWork work={next} onOpen={onOpenWork} onOpenCharacter={onOpenCharacter} />
+            ) : (
+              <CaughtUp />
+            )}
             <UpNext index={index} watched={watched} onOpen={onOpenWork} />
           </Widget>
           <Widget
@@ -111,17 +108,18 @@ export function HomeView({
             <Gauge works={progress.works} minutes={progress.minutes} />
             <PhaseBars phases={progress.phases} />
           </Widget>
-          <Widget
-            icon={History}
-            title={t.homeYears}
-            actions={[
-              { label: t.modeRelease, onClick: () => onExplore("works", "release") },
-              { label: t.modeChronology, onClick: () => onExplore("works", "chronology") },
-            ]}
-          >
-            <YearBars watched={watched} />
+          <Widget icon={Check} title={t.homeRecent}>
+            <Recent watched={watched} onOpen={onOpenWork} />
           </Widget>
-        </div>
+          <Widget
+            icon={RouteIcon}
+            title={t.routes}
+            // On a short screen they give way: search and the menu list them too.
+            className="lg:[@media(max-height:860px)]:hidden"
+          >
+            <RouteRows onPick={onOpenRoute} />
+          </Widget>
+        </Column>
 
         {/* The middle: the map and the globe beneath the order's scale. */}
         <m.div variants={ITEM} className="relative flex min-h-0 flex-col gap-6 lg:-mb-5">
@@ -157,32 +155,44 @@ export function HomeView({
           </button>
         </m.div>
 
-        <div className="flex min-h-0 flex-col gap-7 lg:gap-5">
-          <Widget icon={CalendarClock} title={t.upcoming} className="lg:min-h-16 lg:shrink">
+        {/* Right, the universe's: what's coming, every work, the years,
+            and the faces seen most. */}
+        <Column label={t.homeUniverse}>
+          <Widget icon={CalendarClock} title={t.upcoming}>
             <Coming onOpen={onOpenWork} />
+          </Widget>
+          <Widget icon={LayoutGrid} title={t.homeAllWorks(WORKS.length)}>
+            <WorkCells watched={watched} onOpen={onOpenWork} />
+          </Widget>
+          <Widget
+            icon={History}
+            title={t.homeYears}
+            actions={[
+              { label: t.modeRelease, onClick: () => onExplore("works", "release") },
+              { label: t.modeChronology, onClick: () => onExplore("works", "chronology") },
+            ]}
+          >
+            <YearBars watched={watched} />
           </Widget>
           <Widget
             icon={Users}
-            title={t.homeCast}
+            title={t.homeRegulars}
             actions={[{ label: t.displayCharacters, onClick: () => onExplore("characters") }]}
           >
-            <Cast work={next} onOpen={onOpenCharacter} />
+            <Regulars onOpen={onOpenCharacter} />
           </Widget>
-          <Widget icon={RouteIcon} title={t.routes} className="lg:min-h-16 lg:shrink">
-            <RouteRows onPick={onOpenRoute} />
-          </Widget>
-          <Widget icon={Check} title={t.homeRecent} className="lg:min-h-16 lg:flex-1 lg:shrink">
-            <Recent watched={watched} onOpen={onOpenWork} />
-          </Widget>
-          <Widget
-            icon={ChartColumnBig}
-            title={t.byFranchise}
-            className="lg:min-h-16 lg:flex-1 lg:shrink lg:[@media(max-height:960px)]:hidden"
-          >
-            <FranchiseList franchises={progress.franchises} />
-          </Widget>
-        </div>
+        </Column>
       </m.div>
     </main>
+  );
+}
+
+// One side of home, its readouts under a quiet label: whose they are.
+function Column({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <section aria-label={label} className="flex min-h-0 flex-col gap-7 lg:gap-5 lg:overflow-hidden">
+      <p className="font-mono text-[0.625rem] tracking-widest text-muted-foreground/70">{label}</p>
+      {children}
+    </section>
   );
 }
