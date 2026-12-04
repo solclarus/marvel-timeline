@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 
 import { MEDIA } from "@/data/works";
-import { GROUPS, type GroupBy, type Grouping } from "@/lib/graph/groups";
+import { DEFAULT_VISIBLE_GROUPS, type GroupBy, type Grouping } from "@/lib/graph/groups";
 import type { ViewMode } from "@/lib/graph/layout";
 import type { NodeArt } from "@/lib/graph/metrics";
 import type { MediaFilter } from "@/lib/graph/relations";
@@ -86,8 +86,16 @@ export type DisplayTarget = Display | "works";
 export const showsWorks = (view: View) => view === "works";
 
 // Whether a filter hides anything: a kind of work, or a group.
-export const isFiltered = (media: MediaFilter, grouping: Grouping) =>
-  media.length < MEDIA.length || grouping.visible.size < GROUPS[grouping.by].length;
+// Measured against how the map opens (every kind of work, the MCU alone),
+// so the mark means "changed from the start", not "something's hidden".
+export const isFiltered = (media: MediaFilter, grouping: Grouping) => {
+  const start = DEFAULT_VISIBLE_GROUPS[grouping.by];
+  return (
+    media.length < MEDIA.length ||
+    grouping.visible.size !== start.length ||
+    start.some((key) => !grouping.visible.has(key))
+  );
+};
 
 // What the View panel and the top bar both take.
 export interface ViewControlsProps {

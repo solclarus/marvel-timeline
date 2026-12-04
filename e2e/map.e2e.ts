@@ -228,15 +228,15 @@ test("a route's card lists its works, and picking one shows it", async ({ page }
 });
 
 test("the map can show title logos on wide tiles, remembered on reload", async ({ page }) => {
-  // Narrower than the top bar's 1280px: the View panel.
-  await page.setViewportSize({ width: 1200, height: 800 });
   await page.goto("./?work=avengers-endgame");
   const node = page.locator('[id="avengers-endgame"]');
   const size = () =>
     node.evaluate((el) => [(el as HTMLElement).offsetWidth, (el as HTMLElement).offsetHeight]);
   expect(await size()).toEqual([80, 120]);
 
-  await page.getByRole("button", { name: /^View:/ }).click();
+  // A setting, set once: in the menu's Settings.
+  await page.getByRole("button", { name: /^Menu( \(filtered\))?$/ }).click();
+  await page.getByRole("button", { name: "Settings" }).click();
   await page.getByRole("button", { name: "Titles", exact: true }).click();
   await expect.poll(size).toEqual([128, 72]);
   await expect(node.locator("img")).toHaveAttribute("src", /image\.tmdb\.org\/t\/p\/w300\//);
@@ -345,9 +345,10 @@ test("on the widest screens the View controls line the top", async ({ page }) =>
   await expect(page.getByRole("group", { name: "Order" })).toHaveCount(0);
   await views.getByRole("button", { name: "Works", exact: true }).click();
   await expect(page).toHaveURL(/view=list.*mode=release|mode=release.*view=list/);
-  // The filters open from a button of their own (marked: the map opens on
-  // the MCU alone).
-  await page.getByRole("button", { name: "Filter (filtered)" }).click();
+  // The filters open from a button of their own, unmarked as the map
+  // opens (the MCU alone), marked once changed.
+  await page.getByRole("button", { name: "Filter", exact: true }).click();
   await page.getByRole("button", { name: "Series", exact: true }).click();
   await expect(page).toHaveURL(/media=movie%2Canimation/);
+  await expect(page.getByRole("button", { name: "Filter (filtered)" })).toBeVisible();
 });

@@ -4,13 +4,11 @@ import { ToggleGroup } from "@base-ui/react/toggle-group";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useI18n } from "@/lib/i18n";
-import { useNodeArt } from "@/lib/node-art";
 import { useOverlay } from "@/lib/overlay";
 import { cn } from "@/lib/utils";
 
 import { FilterDot, FilterSection, PILL_CLASS, SectionLabel, Segmented } from "./filter-controls";
 import {
-  ARTS,
   isFiltered,
   isWorksDisplay,
   LAYOUTS,
@@ -48,7 +46,6 @@ export function ViewMenu({
   const shown = isWorksDisplay(display)
     ? LAYOUTS.find((l) => l.value === display)!
     : VIEWS.find((v) => v.value === view)!;
-  const [art, setArt] = useNodeArt();
   const [open, setOpen] = useOverlay("view");
   const filtered = isFiltered(media, grouping);
 
@@ -105,12 +102,6 @@ export function ViewMenu({
               value={mode}
               onChange={onModeChange}
               options={ordersFor(display).map((o) => ({ ...o, label: t[o.label] }))}
-            />
-            <Segmented
-              label={t.nodeArt}
-              value={art}
-              onChange={setArt}
-              options={ARTS.map((a) => ({ ...a, label: t[a.label] }))}
             />
             <SectionLabel>{t.filterSection}</SectionLabel>
             <FilterSection
