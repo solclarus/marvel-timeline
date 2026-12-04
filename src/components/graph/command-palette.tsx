@@ -16,7 +16,15 @@ import { cn } from "@/lib/utils";
 import { toggleWatched, useWatched } from "@/lib/watched";
 
 import { Poster } from "./poster";
-import { ARTS, isWorksDisplay, LAYOUTS, ORDERS, viewOf, VIEWS, type DisplayTarget } from "./views";
+import {
+  ARTS,
+  isWorksDisplay,
+  LAYOUTS,
+  ordersFor,
+  viewOf,
+  VIEWS,
+  type DisplayTarget,
+} from "./views";
 
 interface Props {
   selectedId: string | null;
@@ -124,13 +132,13 @@ export function CommandPalette(props: Props) {
       keywords: "layout map list connections 表示形式 マップ リスト つながり",
       run: () => props.onDisplayChange(value),
     })),
-    ...ORDERS.map(({ value, label, icon }) => ({
+    ...ordersFor(props.display).map(({ value, label, icon }) => ({
       key: `mode-${value}`,
       label: `${t.orderLabel}: ${t[label]}`,
       icon,
       current: isWorksDisplay(props.display) && props.mode === value,
       keywords:
-        "order recommended release timeline chronology calendar 並び順 おすすめ 公開 公開日 時系列",
+        "order recommended connections release timeline chronology calendar 並び順 おすすめ つながり 公開 公開日 時系列",
       run: () => {
         props.onModeChange(value);
         if (!isWorksDisplay(props.display)) props.onDisplayChange("works");

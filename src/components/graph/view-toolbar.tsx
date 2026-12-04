@@ -12,7 +12,7 @@ import {
   isFiltered,
   isWorksDisplay,
   LAYOUTS,
-  ORDERS,
+  ordersFor,
   showsWorks,
   viewOf,
   VIEWS,
@@ -65,7 +65,7 @@ export function ViewToolbar({
             label={t.orderLabel}
             value={mode}
             onChange={onModeChange}
-            options={ORDERS.map((o) => ({ ...o, label: t[o.label] }))}
+            options={ordersFor(display).map((o) => ({ ...o, label: t[o.label] }))}
           />
           <Segmented
             inline

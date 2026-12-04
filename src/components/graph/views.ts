@@ -2,6 +2,7 @@ import {
   CalendarDays,
   Earth,
   Gauge,
+  GitFork,
   History,
   Image,
   LayoutGrid,
@@ -56,6 +57,15 @@ export const ORDERS: Choice<ViewMode>[] = [
   { value: "release", label: "modeRelease", icon: CalendarDays },
   { value: "chronology", label: "modeChronology", icon: History },
 ];
+
+// The orders as named where they show: the map's first isn't an order but
+// how the works connect, so it's called that there.
+export const ordersFor = (display: Display): Choice<ViewMode>[] =>
+  display === "map"
+    ? ORDERS.map((o) =>
+        o.value === "recommended" ? { ...o, label: "modeConnections", icon: GitFork } : o,
+      )
+    : ORDERS;
 
 // How works are drawn.
 export const ARTS: Choice<NodeArt>[] = [
