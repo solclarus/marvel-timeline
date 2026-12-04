@@ -64,7 +64,7 @@ export function Gauge({ works, minutes }: { works: Tally; minutes: Tally }) {
         </span>
       </div>
       <dl className="flex min-w-0 flex-col gap-1">
-        <Readout label={t.statWatched} value={t.worksOf(works.watched, works.total)} />
+        <Readout label={t.homeWatchedOut} value={t.worksOf(works.watched, works.total)} />
         <Readout label={t.statTime} value={t.duration(minutes.watched)} />
         <Readout label={t.homeTimeLeft} value={t.duration(minutes.total - minutes.watched)} />
       </dl>
@@ -75,7 +75,7 @@ export function Gauge({ works, minutes }: { works: Tally; minutes: Tally }) {
 function Readout({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-baseline gap-2">
-      <dt className="w-16 shrink-0 text-[0.6875rem] text-muted-foreground">{label}</dt>
+      <dt className="w-24 shrink-0 text-[0.6875rem] text-muted-foreground">{label}</dt>
       <dd className="font-mono text-sm font-medium whitespace-nowrap tabular-nums">{value}</dd>
     </div>
   );
@@ -139,7 +139,7 @@ export function YearBars({ watched }: { watched: ReadonlySet<string> }) {
   }, []);
   const most = Math.max(...years.map((y) => y.works.length));
   return (
-    <div className="flex h-20 shrink-0 flex-col gap-1 lg:h-auto lg:min-h-0 lg:flex-1">
+    <div className="flex h-20 shrink-0 flex-col gap-1 lg:h-auto lg:max-h-36 lg:min-h-0 lg:flex-1">
       <ol className="flex min-h-0 flex-1 items-end gap-px">
         {years.map(({ year, works }) => {
           const seen = works.filter((w) => watched.has(w.id)).length;

@@ -50,8 +50,9 @@ interface Props {
 // horizon, the whole order as a scale across the top. The readouts stand
 // either side, clear of them, mostly as pictures: on the left the viewer's
 // own (what to watch, how far through, what they watched last, routes); on
-// the right the universe's (what's coming, every work, the years). Each leads into its view. On a phone they stack, the map and
-// the globe as blocks of their own.
+// the right the universe's (what's coming, every work, the years). Most lead
+// into a view of their own. On a phone they stack, the map and the globe
+// as blocks of their own.
 export function HomeView({
   selectedId,
   onOpenWork,
@@ -85,7 +86,7 @@ export function HomeView({
       >
         {/* Left, the viewer's own: what to watch, how far through they are,
             what they watched last, and their routes. */}
-        <Column label={t.homeYou}>
+        <Column>
           <Widget
             icon={Play}
             title={t.homeNext}
@@ -126,8 +127,7 @@ export function HomeView({
               <Milestone className="size-3.5 self-center text-marquee" aria-hidden />
               <h2 className="text-marquee">{t.homeJourney}</h2>
               <span className="min-w-0 truncate text-muted-foreground tabular-nums">
-                {String(Math.min(index + 1, RECOMMENDED.length)).padStart(2, "0")} /{" "}
-                {RECOMMENDED.length}
+                {t.homeRailCount(Math.min(index + 1, RECOMMENDED.length), RECOMMENDED.length)}
                 {next && ` · ${titleOf(next)}`}
               </span>
             </div>
@@ -154,11 +154,14 @@ export function HomeView({
         </m.div>
 
         {/* Right, the universe's: what's coming, every work, and the years. */}
-        <Column label={t.homeUniverse}>
+        <Column>
           <Widget icon={CalendarClock} title={t.upcoming}>
             <Coming onOpen={onOpenWork} />
           </Widget>
-          <Widget icon={LayoutGrid} title={t.homeAllWorks(WORKS.length)}>
+          <Widget
+            icon={LayoutGrid}
+            title={t.homeAllWorks(progress.works.total, WORKS.length - progress.works.total)}
+          >
             <WorkCells watched={watched} onOpen={onOpenWork} />
           </Widget>
           <Widget
@@ -179,11 +182,7 @@ export function HomeView({
   );
 }
 
-// One side of home, named for screen readers only: whose readouts they are.
-function Column({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <section aria-label={label} className="flex min-h-0 flex-col gap-7 lg:gap-5 lg:overflow-hidden">
-      {children}
-    </section>
-  );
+// One side of home: its readouts, one under another.
+function Column({ children }: { children: React.ReactNode }) {
+  return <div className="flex min-h-0 flex-col gap-7 lg:gap-5 lg:overflow-hidden">{children}</div>;
 }
