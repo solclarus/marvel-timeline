@@ -62,15 +62,18 @@ test("the characters view shows who lives on which Earth, and opens their cards"
   await expect(page).toHaveURL(/view=characters/);
 });
 
-test("the characters view zooms with the map's controls, and fits back", async ({ page }) => {
+test("the characters view opens on the MCU's Earth, zooms, and fits the whole", async ({
+  page,
+}) => {
   await page.goto("./?view=characters");
   const fit = page.getByRole("button", { name: /^Fit to view: \d+%$/ }).first();
   const percent = async () => Number((await fit.getAttribute("aria-label"))!.match(/(\d+)%/)![1]);
   const start = await percent();
   await page.getByRole("button", { name: "Zoom in" }).click();
   await expect.poll(percent).toBeGreaterThan(start);
+  // Fitting shows every Earth: further out than it opens.
   await fit.click();
-  await expect.poll(percent).toBe(start);
+  await expect.poll(percent).toBeLessThan(start);
 });
 
 test("the places view puts the works on a globe, and opens one from a place", async ({ page }) => {
