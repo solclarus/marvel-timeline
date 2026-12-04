@@ -74,15 +74,16 @@ export function Gauge({ works, minutes }: { works: Tally; minutes: Tally }) {
 
 function Readout({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-baseline gap-2">
-      <dt className="w-24 shrink-0 text-[0.6875rem] text-muted-foreground">{label}</dt>
+    // Side by side where the column's wide enough, else the label above.
+    <div className="flex flex-col xl:flex-row xl:items-baseline xl:gap-2">
+      <dt className="shrink-0 text-[0.6875rem] text-muted-foreground xl:w-24">{label}</dt>
       <dd className="font-mono text-sm font-medium whitespace-nowrap tabular-nums">{value}</dd>
     </div>
   );
 }
 
-// The MCU phase by phase, as short columns of light, each its number
-// beneath (the figures on hover).
+// The MCU phase by phase, as short columns of light: each its number
+// inside, how many of how many beneath.
 export function PhaseBars({ phases }: { phases: Progress["phases"] }) {
   const { t } = useI18n();
   return (
@@ -98,6 +99,7 @@ export function PhaseBars({ phases }: { phases: Progress["phases"] }) {
           aria-label={`${t.phase(p.phase)}: ${t.worksOf(p.watched, p.total)}`}
           title={`${t.phase(p.phase)}: ${t.worksOf(p.watched, p.total)}`}
         >
+          {/* The phase's number inside its column, the figures beneath. */}
           <span
             aria-hidden
             className="relative flex h-7 w-full items-end overflow-hidden rounded-xs bg-marquee/10"
@@ -106,12 +108,15 @@ export function PhaseBars({ phases }: { phases: Progress["phases"] }) {
               className="w-full bg-marquee shadow-[0_0_8px_var(--marquee)] transition-[height] duration-700"
               style={{ height: `${share(p) * 100}%` }}
             />
+            <span className="absolute inset-0 flex items-center justify-center font-mono text-xs font-medium text-foreground [text-shadow:0_0_4px_rgb(0_0_0/0.9)]">
+              {p.phase}
+            </span>
           </span>
           <span
             aria-hidden
-            className="font-mono text-[0.625rem] text-muted-foreground tabular-nums"
+            className="font-mono text-[0.6875rem] whitespace-nowrap text-muted-foreground tabular-nums"
           >
-            {p.phase}
+            {p.watched}/{p.total}
           </span>
         </li>
       ))}
@@ -171,7 +176,7 @@ export function YearBars({ watched }: { watched: ReadonlySet<string> }) {
           );
         })}
       </ol>
-      <div className="flex justify-between font-mono text-[0.625rem] text-muted-foreground tabular-nums">
+      <div className="flex justify-between font-mono text-[0.6875rem] text-muted-foreground tabular-nums">
         <span>{years[0].year}</span>
         <span>{years[Math.floor(years.length / 2)].year}</span>
         <span>{years.at(-1)!.year}</span>
@@ -231,7 +236,7 @@ export function WorkCells({
           }),
         )}
       </ol>
-      <ul className="flex flex-wrap gap-x-2.5 gap-y-0.5 text-[0.625rem] text-muted-foreground">
+      <ul className="flex flex-wrap gap-x-2.5 gap-y-0.5 text-[0.6875rem] text-muted-foreground">
         {BY_FRANCHISE.map(({ franchise }) => (
           <li key={franchise} className="flex items-center gap-1">
             <span

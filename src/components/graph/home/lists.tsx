@@ -54,7 +54,7 @@ export function PosterTile({
         </span>
       )}
       {badge && (
-        <span className="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/90 to-transparent px-1 pt-3 pb-0.5 text-center font-mono text-[0.625rem] whitespace-nowrap text-marquee tabular-nums">
+        <span className="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/90 to-transparent px-1 pt-3 pb-0.5 text-center font-mono text-[0.6875rem] whitespace-nowrap text-marquee tabular-nums">
           {badge}
         </span>
       )}
