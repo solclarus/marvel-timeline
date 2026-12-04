@@ -79,7 +79,7 @@ test("the characters view opens on the MCU's Earth, zooms, and fits the whole", 
 test("the places view puts the works on a globe, and opens one from a place", async ({ page }) => {
   await page.goto("./?view=places");
   const view = page.getByRole("main", { name: "Places" });
-  await view.getByRole("button", { name: "Prague" }).click({ force: true });
+  await view.getByRole("button", { name: "Prague, Czechia", exact: true }).click({ force: true });
   const works = page.getByRole("list", { name: "Works set in Prague" });
   await expect(works.getByRole("listitem")).toHaveCount(1);
   await works.getByRole("button", { name: /Spider-Man: Far From Home/ }).click();
@@ -93,11 +93,35 @@ test("the places view goes up to space, where Earth is one world, and back", asy
   // A work mostly off Earth opens on space.
   await page.goto("./?view=places&work=guardians-of-the-galaxy-vol-2");
   const view = page.getByRole("main", { name: "Places" });
-  await view.getByRole("button", { name: "Berhert" }).click();
+  await view.getByRole("button", { name: "Berhert", exact: true }).click();
   await expect(page.getByRole("list", { name: "Works set in Berhert" })).toContainText(
     "Guardians of the Galaxy Vol. 2",
   );
   // Earth, picked in space, comes down to the globe.
   await view.getByRole("button", { name: "Earth", exact: true }).first().click();
-  await expect(view.getByRole("button", { name: "Missouri (1980)" })).toHaveCount(1);
+  await expect(
+    view.getByRole("button", { name: "Missouri (1980), United States", exact: true }),
+  ).toHaveCount(1);
+});
+
+test("on a computer the places stand beside the globe: every work, and every place", async ({
+  page,
+}) => {
+  await page.goto("./?view=places");
+  const places = page.getByRole("list", { name: "Every place, most works first" });
+  await places
+    .getByRole("button", { name: /^New York/ })
+    .first()
+    .click();
+  const works = page.getByRole("list", { name: /^Works set in New York/ });
+  await expect(works.getByRole("listitem").first()).toBeVisible();
+  await page.getByRole("button", { name: "Every place, most works first" }).click();
+  await expect(places).toBeVisible();
+
+  // The works with a place, on the left: one opens its card.
+  await page
+    .getByRole("list", { name: /^Works with a place/ })
+    .getByRole("button", { name: "Iron Man 2008", exact: true })
+    .click();
+  await expect(page.locator("[data-slot=detail-title]").first()).toHaveText("Iron Man");
 });
