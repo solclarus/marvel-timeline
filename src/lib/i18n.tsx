@@ -187,8 +187,8 @@ const en = {
   stanLee:
     "Co-creator of many of Marvel's heroes, here in the real world. He turns up in a cameo in almost every work.",
   appearsIn: (n: number) => `In ${n} works`,
-  collapseCard: "Minimize the card",
-  expandCard: "Show the whole card",
+  collapseCard: "Smaller card",
+  expandCard: "Larger card",
   shareProgress: "Share your progress",
   progressShareText: (watched: number, total: number, percent: number, time: string) =>
     `I've watched ${watched} of the ${total} Marvel works out so far (${percent}%, ${time}).`,
@@ -437,7 +437,7 @@ const ja: Messages = {
     "マーベルの多くのヒーローの生みの親。ここ現実世界の住人で、ほぼすべての作品にカメオ出演しています。",
   appearsIn: (n) => `${n}作品に登場`,
   collapseCard: "カードを小さくする",
-  expandCard: "カードを広げる",
+  expandCard: "カードを大きくする",
   shareProgress: "視聴記録を共有",
   progressShareText: (watched, total, percent, time) =>
     `マーベル作品 公開済み${total}本中 ${watched}本を観ました（${percent}%・${time}）`,

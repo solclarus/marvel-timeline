@@ -6,6 +6,8 @@ import type { ListFocus } from "@/lib/url-state";
 // characters folded out, or neither), a route or a character (their works
 // always listed), or the viewer's progress.
 export type WorkPanel = "before" | "cast";
+export type CardSize = "small" | "medium" | "large";
+export const CARD_SIZES: CardSize[] = ["small", "medium", "large"];
 export type CardView =
   | { kind: "work"; id: string; panel: WorkPanel | null }
   | { kind: "route"; id: string }
@@ -27,9 +29,10 @@ export function useCard(initial: { selectedId: string | null; listFocus: ListFoc
     return initial.selectedId ? { kind: "work", id: initial.selectedId, panel: null } : null;
   });
   const [history, setHistory] = useState<CardView[]>([]);
-  // Below the sidebar, the card can fold to a bar so the map shows: the
-  // selection stays, and the card stays folded for the next one too.
-  const [collapsed, setCollapsed] = useState(false);
+  // How much of the card shows: everything; down to its poster's height
+  // (what it is and what to do); or a bar with its name, so the view shows.
+  // The selection stays, and the size stays for the next card too.
+  const [size, setSize] = useState<CardSize>("large");
 
   const selectedId = current?.kind === "work" ? current.id : null;
   const startOver = (next: CardView | null) => {
@@ -61,8 +64,12 @@ export function useCard(initial: { selectedId: string | null; listFocus: ListFoc
       setCurrent(history.at(-1) ?? null);
       setHistory((stack) => stack.slice(0, -1));
     },
-    collapsed,
-    toggleCollapsed: () => setCollapsed((value) => !value),
+    size,
+    // A step smaller or larger.
+    resize: (step: -1 | 1) =>
+      setSize((now) => CARD_SIZES[Math.min(2, Math.max(0, CARD_SIZES.indexOf(now) + step))]),
+    // Folding out a list wants the whole card.
+    setSize,
     // The two fold out like tabs: one at a time, and again to fold away.
     togglePanel: (panel: WorkPanel) =>
       setCurrent((view) =>
