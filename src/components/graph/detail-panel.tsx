@@ -47,7 +47,7 @@ import { MEDIUM_META } from "./medium-badge";
 import { Portrait } from "./portrait";
 import { Poster } from "./poster";
 import { ProgressBreakdown, ProgressHeader, ProgressStats } from "./progress-card";
-import type { CardView, WorkPanel } from "./use-card";
+import type { CardSize, CardView, WorkPanel } from "./use-card";
 import { WorkRow } from "./work-row";
 
 interface Props {
@@ -60,9 +60,10 @@ interface Props {
   onTogglePanel: (panel: WorkPanel) => void;
   // A work picked from the card's list.
   onPick: (id: string) => void;
-  // Folded to a bar (phones and tablets only), and the toggle for it.
-  collapsed: boolean;
-  onToggleCollapsed: () => void;
+  // How much shows (a bar, down to the poster's height, or everything),
+  // and a step smaller or larger.
+  size: CardSize;
+  onResize: (step: -1 | 1) => void;
   // A character picked from a work's card.
   onCharacter: (id: string) => void;
 }
@@ -91,14 +92,15 @@ export function DetailPanel({
   onBack,
   onTogglePanel,
   onPick,
-  collapsed,
-  onToggleCollapsed,
+  size,
+  onResize,
   onCharacter,
 }: Props) {
   const { t, titleOf, locale } = useI18n();
   const wide = useWide();
-  // The sidebar has room to spare, so only a floating card folds.
-  const compact = collapsed && !wide;
+  // Small: a bar. Medium: what it is and what to do, as tall as its poster.
+  const compact = size === "small";
+  const brief = size === "medium";
   const work = view?.kind === "work" ? WORK_BY_ID.get(view.id) : undefined;
   const route = view?.kind === "route" ? ROUTES.find((r) => r.id === view.id) : undefined;
   const ja = locale === "ja";
@@ -134,8 +136,9 @@ export function DetailPanel({
     work && view?.kind === "work" && view.panel === "cast" ? charactersIn(work.id) : null;
   const cardKey = view ? (view.kind === "progress" ? view.kind : `${view.kind}:${view.id}`) : "";
 
-  // Along the card's top right: share (progress), fold or unfold (phones and
-  // tablets), and ✕. Folded, a work's watched toggle comes up beside them.
+  // Along the card's top right: share (progress), a step smaller or larger,
+  // and ✕ (the titles keep clear of all three). Folded to a bar, a work's
+  // watched toggle comes up beside them.
   const controls = view && (
     <m.div
       initial={{ opacity: 0 }}
@@ -149,17 +152,25 @@ export function DetailPanel({
         </span>
       )}
       {progress && !compact && <ShareProgress progress={progress} />}
-      {!wide && (
-        <button
-          type="button"
-          onClick={onToggleCollapsed}
-          className={ICON_BUTTON}
-          aria-expanded={!compact}
-          aria-label={compact ? t.expandCard : t.collapseCard}
-        >
-          {compact ? <ChevronDown className="size-4" /> : <ChevronUp className="size-4" />}
-        </button>
-      )}
+      {/* A step smaller, a step larger: bar, poster's height, everything. */}
+      <button
+        type="button"
+        onClick={() => onResize(-1)}
+        disabled={compact}
+        className={cn(ICON_BUTTON, "disabled:opacity-30")}
+        aria-label={t.collapseCard}
+      >
+        <ChevronUp className="size-4" />
+      </button>
+      <button
+        type="button"
+        onClick={() => onResize(1)}
+        disabled={size === "large"}
+        className={cn(ICON_BUTTON, "disabled:opacity-30")}
+        aria-label={t.expandCard}
+      >
+        <ChevronDown className="size-4" />
+      </button>
       <button type="button" onClick={onClose} className={ICON_BUTTON} aria-label={t.clearSelection}>
         <X className="size-4" />
       </button>
@@ -208,7 +219,7 @@ export function DetailPanel({
               <div className="relative flex items-center gap-2">
                 <button
                   type="button"
-                  onClick={onToggleCollapsed}
+                  onClick={() => onResize(1)}
                   data-slot="detail-title"
                   className="min-w-0 flex-1 truncate rounded-full py-1 text-left text-sm font-semibold focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none"
                 >
@@ -234,7 +245,16 @@ export function DetailPanel({
                         <span className="truncate">{labelOf(previous)}</span>
                       </button>
                     )}
-                    {work && view.kind === "work" && (
+                    {work && view.kind === "work" && brief && (
+                      <WorkBrief
+                        key={work.id}
+                        work={work}
+                        before={steps.length}
+                        panel={view.panel}
+                        onTogglePanel={onTogglePanel}
+                      />
+                    )}
+                    {work && view.kind === "work" && !brief && (
                       <WorkHeader
                         key={work.id}
                         work={work}
@@ -256,7 +276,7 @@ export function DetailPanel({
                   <div className="absolute top-0 right-0 z-20">{controls}</div>
                 </div>
 
-                {progress && (
+                {progress && !brief && (
                   <div className="relative -mx-2 min-h-0 overflow-y-auto overscroll-contain pb-1 lg:flex-1">
                     <ProgressStats progress={progress} />
                     <ProgressBreakdown progress={progress} />
@@ -264,44 +284,46 @@ export function DetailPanel({
                 )}
 
                 <AnimatePresence initial={false}>
-                  {!progress && ((items && items.length > 0) || (cast && cast.length > 0)) && (
-                    <m.div
-                      // Switching tabs replays the fold.
-                      key={`${cardKey}:${cast ? "cast" : "list"}`}
-                      // A list of a few keeps at least 10rem as the card
-                      // shortens, so it never folds to nothing; closing takes
-                      // that floor down with it, at once.
-                      initial={{ height: 0, minHeight: 0, opacity: 0 }}
-                      animate={{
-                        height: "auto",
-                        minHeight: (cast ?? items ?? []).length > 2 ? 160 : 0,
-                        opacity: 1,
-                      }}
-                      exit={{
-                        height: 0,
-                        minHeight: 0,
-                        opacity: 0,
-                        transition: { duration: 0.2, ease: "easeIn" },
-                      }}
-                      transition={{ ...FLOAT, opacity: { duration: 0.2 } }}
-                      className="relative -mx-2 flex flex-col overflow-hidden"
-                    >
-                      {cast ? (
-                        <CastList
-                          cast={cast}
-                          label={t.charactersIn(titleOf(work!))}
-                          onPick={onCharacter}
-                        />
-                      ) : (
-                        <CardList
-                          items={items!}
-                          label={work ? t.watchBefore(titleOf(work)) : labelOf(view)}
-                          showTotal={!!work || !!character}
-                          onPick={onPick}
-                        />
-                      )}
-                    </m.div>
-                  )}
+                  {!progress &&
+                    !brief &&
+                    ((items && items.length > 0) || (cast && cast.length > 0)) && (
+                      <m.div
+                        // Switching tabs replays the fold.
+                        key={`${cardKey}:${cast ? "cast" : "list"}`}
+                        // A list of a few keeps at least 10rem as the card
+                        // shortens, so it never folds to nothing; closing takes
+                        // that floor down with it, at once.
+                        initial={{ height: 0, minHeight: 0, opacity: 0 }}
+                        animate={{
+                          height: "auto",
+                          minHeight: (cast ?? items ?? []).length > 2 ? 160 : 0,
+                          opacity: 1,
+                        }}
+                        exit={{
+                          height: 0,
+                          minHeight: 0,
+                          opacity: 0,
+                          transition: { duration: 0.2, ease: "easeIn" },
+                        }}
+                        transition={{ ...FLOAT, opacity: { duration: 0.2 } }}
+                        className="relative -mx-2 flex flex-col overflow-hidden"
+                      >
+                        {cast ? (
+                          <CastList
+                            cast={cast}
+                            label={t.charactersIn(titleOf(work!))}
+                            onPick={onCharacter}
+                          />
+                        ) : (
+                          <CardList
+                            items={items!}
+                            label={work ? t.watchBefore(titleOf(work)) : labelOf(view)}
+                            showTotal={!!work || !!character}
+                            onPick={onPick}
+                          />
+                        )}
+                      </m.div>
+                    )}
                 </AnimatePresence>
               </div>
             )}
@@ -358,8 +380,6 @@ function WorkHeader({
   panel: WorkPanel | null;
   onTogglePanel: (panel: WorkPanel) => void;
 }) {
-  const open = panel === "before";
-  const castCount = charactersIn(work.id).length;
   const { t, titleOf, franchiseLabel, earthLabel, locale } = useI18n();
   const runtime = runtimeOf(work);
   const upcoming = isUpcoming(work);
@@ -379,7 +399,7 @@ function WorkHeader({
         <m.span variants={ITEM} className="block">
           <span
             data-slot="detail-title"
-            className="block pr-16 text-base/snug font-semibold text-balance sm:text-xl/snug lg:pr-8 lg:text-lg/snug"
+            className="block pr-24 text-base/snug font-semibold text-balance sm:text-xl/snug lg:text-lg/snug"
           >
             {titleOf(work)}
           </span>
@@ -455,56 +475,131 @@ function WorkHeader({
         variants={ITEM}
         className="col-span-2 flex items-center justify-between gap-3 border-t border-tint/10 pt-3"
       >
-        <span className="flex min-w-0 items-center gap-2">
-          {before > 0 ? (
-            <button
-              type="button"
-              onClick={() => onTogglePanel("before")}
-              aria-expanded={open}
-              // The name holds the count it shows, for voice control.
-              aria-label={`${open ? t.hideWatchFirst : t.showDetails(titleOf(work))}: ${t.watchFirstCount(before)}`}
-              title={`${t.watchFirst} · ${t.watchFirstCount(before)}`}
-              className={TAB}
-            >
-              <ListOrdered className="size-4 text-marquee" aria-hidden />
-              <span className="tabular-nums">{before}</span>
-              <ChevronDown
-                className={cn(
-                  "size-4 text-muted-foreground transition-transform duration-300",
-                  open && "rotate-180",
-                )}
-                aria-hidden
-              />
-            </button>
-          ) : (
-            <span className="inline-flex h-8 items-center gap-1.5 text-xs text-muted-foreground">
-              <ListOrdered className="size-4" aria-hidden />
-              {t.startHere}
-            </span>
-          )}
-          {castCount > 0 && (
-            <button
-              type="button"
-              onClick={() => onTogglePanel("cast")}
-              aria-expanded={panel === "cast"}
-              aria-label={`${panel === "cast" ? t.hideCast : t.showCast(titleOf(work))}: ${castCount}`}
-              title={`${t.characters} · ${castCount}`}
-              className={TAB}
-            >
-              <Users className="size-4 text-marquee" aria-hidden />
-              <span className="tabular-nums">{castCount}</span>
-              <ChevronDown
-                className={cn(
-                  "size-4 text-muted-foreground transition-transform duration-300",
-                  panel === "cast" && "rotate-180",
-                )}
-                aria-hidden
-              />
-            </button>
-          )}
-        </span>
+        <WorkTabs work={work} before={before} panel={panel} onTogglePanel={onTogglePanel} />
         <WatchedToggle work={work} />
       </m.div>
+    </m.div>
+  );
+}
+
+// What to watch first and who's in it, folding out like tabs.
+function WorkTabs({
+  work,
+  before,
+  panel,
+  onTogglePanel,
+}: {
+  work: WorkNode;
+  before: number;
+  panel: WorkPanel | null;
+  onTogglePanel: (panel: WorkPanel) => void;
+}) {
+  const { t, titleOf } = useI18n();
+  const open = panel === "before";
+  const castCount = charactersIn(work.id).length;
+  return (
+    <span className="flex min-w-0 items-center gap-2">
+      {before > 0 ? (
+        <button
+          type="button"
+          onClick={() => onTogglePanel("before")}
+          aria-expanded={open}
+          // The name holds the count it shows, for voice control.
+          aria-label={`${open ? t.hideWatchFirst : t.showDetails(titleOf(work))}: ${t.watchFirstCount(before)}`}
+          title={`${t.watchFirst} · ${t.watchFirstCount(before)}`}
+          className={TAB}
+        >
+          <ListOrdered className="size-4 text-marquee" aria-hidden />
+          <span className="tabular-nums">{before}</span>
+          <ChevronDown
+            className={cn(
+              "size-4 text-muted-foreground transition-transform duration-300",
+              open && "rotate-180",
+            )}
+            aria-hidden
+          />
+        </button>
+      ) : (
+        <span className="inline-flex h-8 items-center gap-1.5 text-xs text-muted-foreground">
+          <ListOrdered className="size-4" aria-hidden />
+          {t.startHere}
+        </span>
+      )}
+      {castCount > 0 && (
+        <button
+          type="button"
+          onClick={() => onTogglePanel("cast")}
+          aria-expanded={panel === "cast"}
+          aria-label={`${panel === "cast" ? t.hideCast : t.showCast(titleOf(work))}: ${castCount}`}
+          title={`${t.characters} · ${castCount}`}
+          className={TAB}
+        >
+          <Users className="size-4 text-marquee" aria-hidden />
+          <span className="tabular-nums">{castCount}</span>
+          <ChevronDown
+            className={cn(
+              "size-4 text-muted-foreground transition-transform duration-300",
+              panel === "cast" && "rotate-180",
+            )}
+            aria-hidden
+          />
+        </button>
+      )}
+    </span>
+  );
+}
+
+// The card at its poster's height: the poster, what it is in a line, and
+// what to do with it. Its facts and lists are the whole card's.
+function WorkBrief({
+  work,
+  before,
+  panel,
+  onTogglePanel,
+}: {
+  work: WorkNode;
+  before: number;
+  panel: WorkPanel | null;
+  onTogglePanel: (panel: WorkPanel) => void;
+}) {
+  const { t, titleOf, franchiseLabel } = useI18n();
+  const runtime = runtimeOf(work);
+  return (
+    <m.div
+      variants={CONTENTS}
+      initial="hidden"
+      animate="shown"
+      className="flex items-stretch gap-3 sm:gap-4"
+    >
+      <span className="relative z-10 block h-28 w-[4.7rem] shrink-0 overflow-hidden rounded-thumb bg-muted shadow-lg ring-1 shadow-black/50 ring-tint/15">
+        <Poster key={work.id} work={work} loading="eager" />
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col">
+        <m.span
+          variants={ITEM}
+          data-slot="detail-title"
+          className="line-clamp-2 pr-24 text-base/snug font-semibold"
+        >
+          {titleOf(work)}
+        </m.span>
+        <m.span
+          variants={ITEM}
+          className="mt-1 flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground"
+        >
+          <span
+            className={`size-2 shrink-0 rounded-full ${FRANCHISE_META[work.franchise].colorClass}`}
+            aria-hidden
+          />
+          {franchiseLabel(work.franchise)}
+          {work.phase !== undefined && <span>· {t.phase(work.phase)}</span>}
+          <span className="tabular-nums">· {work.releaseDate.slice(0, 4)}</span>
+          {runtime && <span className="tabular-nums">· {t.duration(runtime.minutes)}</span>}
+        </m.span>
+        <m.span variants={ITEM} className="mt-auto flex items-center justify-between gap-2 pt-2">
+          <WorkTabs work={work} before={before} panel={panel} onTogglePanel={onTogglePanel} />
+          <WatchedToggle work={work} />
+        </m.span>
+      </span>
     </m.div>
   );
 }
@@ -579,7 +674,7 @@ function RouteHeader({ route }: { route: (typeof ROUTES)[number] }) {
       >
         <Signpost className="size-5" aria-hidden />
       </m.span>
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5 pr-16">
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5 pr-24">
         <m.span variants={ITEM} className="text-xs text-muted-foreground">
           {t.routes}
         </m.span>
@@ -682,7 +777,7 @@ function CharacterHeader({ character, count }: { character: Character; count: nu
       <m.span variants={ITEM}>
         <Portrait character={character} className="size-14 shadow-md shadow-black/15" />
       </m.span>
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5 pr-16">
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5 pr-24">
         <m.span variants={ITEM} className="text-xs text-muted-foreground">
           {t.character}
         </m.span>

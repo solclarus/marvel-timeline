@@ -206,8 +206,8 @@ export function Graph() {
           display,
           grouping.by,
           [...grouping.visible].sort().join(","),
-          // Folding or unfolding the card changes the room left, so it refits.
-          card.collapsed,
+          // Resizing the card changes the room left, so it refits.
+          card.size,
         ].join("|")
       : null,
     selectedId,
@@ -524,10 +524,14 @@ export function Graph() {
         graph={graph}
         onClose={card.close}
         onBack={card.back}
-        onTogglePanel={card.togglePanel}
+        onTogglePanel={(panel) => {
+          card.togglePanel(panel);
+          // A list folds out in the whole card.
+          card.setSize("large");
+        }}
         onPick={(id) => reveal(id) && card.pick(id)}
-        collapsed={card.collapsed}
-        onToggleCollapsed={card.toggleCollapsed}
+        size={card.size}
+        onResize={card.resize}
         onCharacter={(id) => card.openCharacter(id, "card")}
       />
 
