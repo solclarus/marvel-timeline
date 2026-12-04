@@ -5,7 +5,6 @@ import {
   type ReactZoomPanPinchRef,
 } from "react-zoom-pan-pinch";
 
-import { Skeleton } from "@/components/ui/skeleton";
 import { ROUTES } from "@/data/routes";
 import { mediumOf, WORKS } from "@/data/works";
 import { characterWorks } from "@/lib/characters";
@@ -46,7 +45,7 @@ import { useNodeArt } from "@/lib/node-art";
 import { parseUrlState, withMedium } from "@/lib/url-state";
 
 // The globe and its map of the world load only when the places are first
-// shown.
+// shown, nothing in their place meanwhile: the globe fades in once drawn.
 const PlacesView = lazy(() =>
   import("./places-view").then((module) => ({ default: module.PlacesView })),
 );
@@ -492,7 +491,7 @@ export function Graph() {
       ) : display === "map" ? (
         map
       ) : display === "places" ? (
-        <Suspense fallback={<Skeleton className="m-auto mt-[20dvh] size-[50dvh] rounded-full" />}>
+        <Suspense fallback={null}>
           <PlacesView
             selectedId={selectedId}
             onSelect={(id) => card.select(id)}
@@ -500,7 +499,7 @@ export function Graph() {
           />
         </Suspense>
       ) : display === "characters" ? (
-        <Suspense fallback={<Skeleton className="m-auto mt-[20dvh] size-[50dvh] rounded-full" />}>
+        <Suspense fallback={null}>
           <CharacterMap
             currentId={current?.kind === "character" ? current.id : null}
             onPick={(id) => card.openCharacter(id, "search")}

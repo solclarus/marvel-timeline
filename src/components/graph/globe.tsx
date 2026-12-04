@@ -1,5 +1,5 @@
 import { geoEquirectangular, geoGraticule10, geoPath } from "d3-geo";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   AdditiveBlending,
   BackSide,
@@ -19,6 +19,7 @@ import { feature } from "topojson-client";
 import type { GeometryCollection, Topology } from "topojson-specification";
 import land110m from "world-atlas/land-110m.json";
 
+import { holdBoot } from "@/lib/boot";
 import { motionMs } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
@@ -205,6 +206,18 @@ export function Globe({
   const pinsRef = useRef<HTMLDivElement>(null);
   // Where it faces now, changed by dragging and turning.
   const facing = useRef<GlobeView>({ ...target });
+  const [drawn, setDrawn] = useState(false);
+  // While the app boots it holds the boot screen until it's drawn, so it
+  // never arrives a beat after everything else (see lib/boot.ts).
+  const releaseBoot = useRef<(() => void) | null>(null);
+  useEffect(() => {
+    const release = holdBoot();
+    releaseBoot.current = release;
+    return release;
+  }, []);
+  useEffect(() => {
+    if (drawn) releaseBoot.current?.();
+  }, [drawn]);
   const scene = useRef<{
     renderer: WebGLRenderer;
     camera: PerspectiveCamera;
@@ -272,7 +285,10 @@ export function Globe({
       }
     };
     scene.current = { renderer, camera, globe, meshes, render };
+    // It fades in once a frame's drawn, rather than showing up half made.
+    const frame = requestAnimationFrame(() => setDrawn(true));
     return () => {
+      cancelAnimationFrame(frame);
       scene.current = null;
       for (const mesh of Object.values(meshes)) dispose(mesh);
       renderer.dispose();
@@ -361,7 +377,10 @@ export function Globe({
   return (
     <div
       // In the hologram's cyan, for the instruments round it and the pins.
-      className="relative cursor-grab touch-none text-marquee select-none active:cursor-grabbing"
+      className={cn(
+        "relative cursor-grab touch-none text-marquee transition-opacity duration-700 select-none active:cursor-grabbing",
+        drawn ? "opacity-100" : "opacity-0",
+      )}
       style={{ width: size, height: size }}
       onPointerDown={(event) => {
         if ((event.target as HTMLElement).closest("button")) return;
